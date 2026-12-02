@@ -4,8 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Visor 3D de Alianzas</title>
-<!-- SYCCORO · visor3d · v0.28 (prototipo) · Un solo archivo: estilos, motor de sección, visor y Three.js (MIT) incrustado. No carga nada de fuera salvo las fuentes de Google (y en modo marco, ni eso). -->
+<!-- SYCCORO · visor3d · v0.29 (prototipo) · Un solo archivo: estilos, motor de sección, visor y Three.js (MIT) incrustado. No carga nada de fuera salvo las fuentes de Google (y en modo marco, ni eso). -->
 <script>
+/* v0.29 (02/12) · DATOS DEL TALLER. (1) El arenado suave (L) se hace donde se hace el arenado (H): las recetas que
+   llevaban la H llevan ahora también la L, y esa combinación sale ya como de catálogo, con su referencia. (2) El alto
+   de 0,70 mm vale para las tres lisas —media caña (400), plano (330) y gota (040)—, siempre hasta 3,0 mm de ancho;
+   antes la gota lisa empezaba en 0,85. (3) De 6,5 a 10 mm se hacen todos los modelos: esos anchos dejan de salir
+   como «a consultar» y enseñan su referencia, con la coletilla «ancho especial». El granulado (G) sigue solo donde
+   ya estaba. Nada más cambia: ni el dibujo ni el modo marco. */
 /* v0.28 · MODO MARCO. Con visor3d.html?marco=1 el visor enseña solo el escenario (la alianza, el giro, las vistas y
    el zoom), a toda la ventana: es como va dentro de un marco (iframe) de los configuradores de la web. No lleva
    cabecera, ficha, referencia, controles ni pie, y no pide las tipografías a Google. Se decide aquí, antes de pintar
@@ -378,7 +384,7 @@ html.marco.sin-pista .pista{display:none}
         <div class="chips" id="cAncho"></div>
         <span class="lab sub">Anchos especiales <em>hasta 10 mm</em></span>
         <div class="chips" id="cAnchoEsp"></div>
-        <p class="nota" id="notaAncho">Los habituales van de 2 a 6 mm. De 6,5 a 10 mm, que es el tope, se hace la gran mayoría de los modelos.</p>
+        <p class="nota" id="notaAncho">Los habituales van de 2 a 6 mm. De 6,5 a 10 mm, que es el tope, se hacen también todos los modelos.</p>
       </div>
       <div class="grupo">
         <span class="lab">Alto o grosor <em>mm</em></span>
@@ -5452,7 +5458,7 @@ return { construir:construir, P:P, _base:{mc:baseMediaCana, gt:baseGota, pl:base
    ============================================================ */
 (function(){
 "use strict";
-var VERSION = "0.28";
+var VERSION = "0.29";
 
 /* v0.28 · MODO MARCO (ver la nota de la cabecera). El configurador que lo aloja maneja el visor por window.Visor3D
    —es del mismo sitio— y se entera de lo que pasa por estos avisos: «listo» (con hay3D: si el 3D ha arrancado),
@@ -5491,8 +5497,8 @@ var COLORES = {
 };
 var ORO = ["A", "B", "R"];                /* los tres colores del oro: lo único de lo que puede ser una pieza */
 var ACABADOS = { B:"Brillo", E:"Esmeril", D:"Diamantado", R:"Rayado suave", N:"Rayado fuerte", L:"Arenado suave", H:"Arenado", G:"Granulado" };      /* en el orden en que se ofrecen: del más liso al de grano más grueso */
-/* Anchos: de medio en medio milímetro. Los habituales van de 2,0 a 6,0; de 6,5 a 10,0 son anchos especiales que admite
-   la mayoría de los modelos. La clave es el ancho en décimas, como en las referencias ("40" = 4,0 mm) */
+/* Anchos: de medio en medio milímetro. Los habituales van de 2,0 a 6,0; de 6,5 a 10,0 son anchos especiales que admiten
+   todos los modelos (v0.29: dato del taller). La clave es el ancho en décimas, como en las referencias ("40" = 4,0 mm) */
 var ANCHOS = [], ANCHO_HABITUAL_MAX = 60;
 (function(){ for(var a = 20; a <= 100; a += 5) ANCHOS.push([String(a), (a/10).toFixed(1).replace(".", ",")]); })();
 var GROSORES_STD = [0.70,0.85,1.00,1.15,1.30,1.40,1.50,1.80,2.00];
@@ -5763,7 +5769,7 @@ var LAPIDADO = { vaiven:0.31, anchoMax:0.20, anchoMin:0.06, radio:0.80, vuelco:0
    ajustada silueta contra silueta. Son cotas de imagen, no de plano: hay que contrastarlas con el taller (en media
    caña, la perspectiva corre las líneas hacia el canto de delante: las del 393, el 593 y el 093 ya están en su sitio
    por dato del taller). El canto de la izquierda del corte (x = 0) es el que queda al fondo en las imágenes del catálogo */
-var T6 = ["B","E","D","R","N","H"],      /* las seis texturas: el arenado (H) se hace donde se hacen el rayado y el diamantado */
+var T7 = ["B","E","D","R","N","L","H"],      /* v0.29 · las siete texturas: el arenado (H) se hace donde se hacen el rayado y el diamantado, y el arenado suave (L), donde el arenado */
      TRI = ["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"], SIM4 = ["A","B","R","ABA","BAB","BRB","RBR"],
     PAR4 = ["A","B","R","AB","BA","BR","RB"], PAR3 = ["A","B","R","AR","BA","BR"], PAR6 = ["A","B","R","AB","AR","BA","BR","RA","RB"],
     LIN12 = ["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],
@@ -5806,7 +5812,7 @@ var L196 = function(W){ return [[entreAnchos(W, [[4,0.68],[6,1.30]])/W, "s"], [e
 var S593 = [[3,0.51], [3.5,0.52], [4,0.53], [4.5,0.54], [5,0.54], [5.5,0.54], [6,0.55]],
     L593 = function(W){ var m = entreAnchos(W, S593)/2/W; return [[0.5 - m, "s"], [0.5 + m, "s"]]; };
 var RECETAS = {
-  "040":{ fam:"Gota lisa", base:"gt", a:anchosDe(20,100), x:T6, c:ORO, d:["40","A","B"], z:[0], mate:[1], lineas:sinLineas },
+  "040":{ fam:"Gota lisa", base:"gt", a:anchosDe(20,100), x:T7, c:ORO, d:["40","A","B"], z:[0], mate:[1], lineas:sinLineas },
   /* 066 y 071: una sola pieza, de un oro, con surcos anchos (1 mm) que van PINTADOS: la segunda letra de la combinación
      es el color de las líneas. No están en el configurador de la web: lo que sigue sale de imágenes.
      · 066: dos surcos. Medidos en las ocho imágenes de su página en la web (4,5 × 0,85, brillo): centros a 0,331 y
@@ -5828,34 +5834,34 @@ var RECETAS = {
        PDF, pág. 12, y 0,655 en la imagen de pareja de la carpeta). Anchos, de 3,5 a 6,0 (PDF y carpeta). En el PDF el
        surco se ve de 1,0 a 1,2 mm; en la imagen de la carpeta, de 0,75: se queda en 1,0, como el del 071.
      Combinaciones del 067, a falta de la lista de su carpeta, las doce de sus hermanos */
-  "063":{ fam:"Plano", base:"pl", a:anchosDe(50,60), x:T6, c:LIN12, d:["50","A","B"], grueso:0.55, z:[0,0,0], mate:[1,1,1], sim:true, lin:true, mx:"N",
+  "063":{ fam:"Plano", base:"pl", a:anchosDe(50,60), x:T7, c:LIN12, d:["50","A","B"], grueso:0.55, z:[0,0,0], mate:[1,1,1], sim:true, lin:true, mx:"N",
           lineas:function(){ return [[0.377, "s"], [0.623, "s"]]; } },
-  "066":{ fam:"Plano", base:"pl", a:anchosDe(45,60), x:T6, c:LIN12, d:["45","A","B"], grueso:1.00, z:[0,0,0], mate:[1,1,1], sim:true, lin:true,
+  "066":{ fam:"Plano", base:"pl", a:anchosDe(45,60), x:T7, c:LIN12, d:["45","A","B"], grueso:1.00, z:[0,0,0], mate:[1,1,1], sim:true, lin:true,
           lineas:function(W){ var m = entreAnchos(W, [[4.5,0.169],[5,0.1875]]); return [[0.5 - m, "s"], [0.5 + m, "s"]]; } },
-  "067":{ fam:"Plano", base:"pl", a:anchosDe(35,60), x:T6, c:LIN12, d:["45","A","B"], grueso:1.00, z:[0,0], mate:[1,1], lin:true, mx:"H",
+  "067":{ fam:"Plano", base:"pl", a:anchosDe(35,60), x:T7, c:LIN12, d:["45","A","B"], grueso:1.00, z:[0,0], mate:[1,1], lin:true, mx:"H",
           lineas:function(W){ return [[1 - 1.27/W, "s"]]; } },      /* v0.24: el centro del surco, siempre a 1,27 mm del canto de delante (0,637 a 3,5 mm; 0,746 a 5,0; 0,788 a 6,0), como en sus imágenes por referencia; hasta la v0.23 iba a 0,63 en todos los anchos, que solo vale a 3,5 */
-  "071":{ fam:"Plano", base:"pl", a:anchosDe(30,60), x:T6, c:LIN12, d:["45","A","B"], grueso:1.00, z:[0,0], mate:[1,1], sim:true, lin:true, mx:"R",
+  "071":{ fam:"Plano", base:"pl", a:anchosDe(30,60), x:T7, c:LIN12, d:["45","A","B"], grueso:1.00, z:[0,0], mate:[1,1], sim:true, lin:true, mx:"R",
           lineas:function(){ return [[0.5, "s"]]; } },
   /* 090, 092 y 097 (v0.17): las formas del 590, el 592 y el 597. Lo que cambia es el matizado, como en el 093 respecto
      del 593: en aquellos van matizadas todas las bandas; en estos, solo la principal (la del centro en el 090, la ancha
      en el 092 y en el 097), y lo demás en brillo. Salen de las páginas 16, 4 y 11 del catálogo en PDF, donde cada pareja
      comparte página, anchos e imágenes en la misma postura. Por eso no llevan el brillo: todo en brillo son el 590, el
      592 y el 597. Combinaciones de oro, a falta de dato, las de su pareja */
-  "090":{ fam:"Plano", base:"pl", a:anchosDe(40,60), x:["E","D","R","N","H"], c:SIM4, d:["50","A","E"], grueso:0.40, z:[2,1,0], mate:[0,1,0], sim:true,
+  "090":{ fam:"Plano", base:"pl", a:anchosDe(40,60), x:["E","D","R","N","L","H"], c:SIM4, d:["50","A","E"], grueso:0.40, z:[2,1,0], mate:[0,1,0], sim:true,
           lineas:function(W){ return [[1.05/W, "s"], [1 - 1.05/W, "s"]]; } },
-  "092":{ fam:"Media caña", base:"mc", a:anchosDe(35,60), x:["E","D","R","N","H"], c:PAR4, d:["40","A","E"], grueso:0.16, z:[0,1,1], mate:[1,0,0],
+  "092":{ fam:"Media caña", base:"mc", a:anchosDe(35,60), x:["E","D","R","N","L","H"], c:PAR4, d:["40","A","E"], grueso:0.16, z:[0,1,1], mate:[1,0,0],
           lineas:function(W){ return [[1 - 1.34/W, "s"], [1 - 0.88/W, "s"]]; } },
   /* 093: la misma forma que el 593 (dos surcos finos con un nervio entre ellos). Lo que cambia es el matizado: en el 593
      van matizadas las dos mitades; en el 093, solo la de la primera letra de la combinación (la del canto de delante en
      las imágenes), y la otra mitad en brillo. Sale de las nueve imágenes de su página en la web (5 mm, esmeril). Sus
      texturas (brillo, diamantado, esmeril y rayado fuerte) y sus anchos (de 3 a 6 mm) son los de esa página; el
      arenado, porque se hace donde se hacen el rayado y el diamantado */
-  "093":{ fam:"Media caña", base:"mc", a:anchosDe(30,60), x:["B","D","E","N","H"], c:PAR6, d:["50","A","E"], grueso:0.16, z:[1,1,0], nervio:[1], mate:[0,0,1], lineas:L593 },
-  "097":{ fam:"Plano", base:"pl", a:anchosDe(35,60), x:["E","D","R","N","H"], c:PAR4, d:["45","A","E"], grueso:0.40, z:[0,1], mate:[1,0], lineas:function(W){ return [[1 - 1.43/W, "s"]]; } },
+  "093":{ fam:"Media caña", base:"mc", a:anchosDe(30,60), x:["B","D","E","N","L","H"], c:PAR6, d:["50","A","E"], grueso:0.16, z:[1,1,0], nervio:[1], mate:[0,0,1], lineas:L593 },
+  "097":{ fam:"Plano", base:"pl", a:anchosDe(35,60), x:["E","D","R","N","L","H"], c:PAR4, d:["45","A","E"], grueso:0.40, z:[0,1], mate:[1,0], lineas:function(W){ return [[1 - 1.43/W, "s"]]; } },
   /* 099 y 176 (v0.17): planos de cantos rectos con un surco en el centro, de 3,0 a 6,0 mm (página 9 del catálogo en PDF).
      En el 099 van matizadas las dos mitades; en el 176, solo la de la primera letra, y la otra en brillo. El surco,
      medido en la imagen del 45-099B-E, que es pequeña: entre 0,35 y 0,45 mm, y en el centro: 0,40 */
-  "099":{ fam:"Plano", base:"pl", a:anchosDe(30,60), x:T6, c:PAR4, d:["45","A","B"], grueso:0.40, z:[0,1], mate:[1,1], sim:true, lineas:function(){ return [[0.5, "s"]]; } },
+  "099":{ fam:"Plano", base:"pl", a:anchosDe(30,60), x:T7, c:PAR4, d:["45","A","B"], grueso:0.40, z:[0,1], mate:[1,1], sim:true, lineas:function(){ return [[0.5, "s"]]; } },
   /* 100, 096 y 098: planos de un solo oro con el canto matado por un bisel en brillo, de menos a más. No están en el
      configurador de la web: el bisel del 096 y el del 098 están medidos en la imagen de su página (3,0 y 4,0 mm de ancho;
      0,47 y 0,98 mm de bisel); el del 100, estimado en dos fotos de la pieza (4,0 mm; unos 0,25). De cada uno solo se ha
@@ -5871,7 +5877,7 @@ var RECETAS = {
        que llega al canto. En su imagen el canto de ese lado mide algo menos de dos tercios del otro: la banda baja unos
        0,35 mm; el rellano, a ojo, 0,12. Las dos, del mismo color (segunda letra): otro oro o rodio negro.
      Lo que baja la banda del 080 y del 323 no se puede medir en las imágenes: llevan 0,15 mm, lo de la zona en rodio */
-  "070":{ fam:"Plano con escalón a un lado", base:"pl", a:anchosDe(35,60), x:T6, c:LIN12, d:["45","A","E"], z:[0,1,1], mate:[1,0,0], baja:[0,0.12,0.35], m:"AN", mx:"R",
+  "070":{ fam:"Plano con escalón a un lado", base:"pl", a:anchosDe(35,60), x:T7, c:LIN12, d:["45","A","E"], z:[0,1,1], mate:[1,0,0], baja:[0,0.12,0.35], m:"AN", mx:"R",
           lineas:function(){ return [[0.575, "l"], [0.705, "l"]]; } },
   /* v0.22 · DOS MODELOS DEL CATÁLOGO PDF (renders antiguos), medidos fila a fila sobre sus páginas a 400 puntos por pulgada.
      · 074 (pág. 33, 40-074AB-R): plano con UN borde a un lado, del otro oro: más bajo, redondeado y en brillo; la banda,
@@ -5883,15 +5889,15 @@ var RECETAS = {
        las tres): la ancha, en brillo; la estrecha, con el matizado. No lleva surco (ahí se separa del 176): en un solo
        oro, lo que la dibuja es el cambio de acabado. Combinaciones del PDF: A, B, R, AB, BR y RB.
      En los dos, lo que no sale del PDF (otros anchos, otras combinaciones) es provisional */
-  "074":{ fam:"Plano con borde suave", base:"pl", a:anchosDe(35,60), x:T6, c:PAR6, d:["40","A","B"], z:[0,1], mate:[1,0], canto:"suave", lados:"uno", borde:1.08, m:"AB", mx:"R", lineas:sinLineas },
-  "077":{ fam:"Plano", base:"pl", a:anchosDe(40,60), x:T6, c:PAR4, d:["45","A","E"], z:[0,1], mate:[0,1], mx:"N", lineas:function(){ return [[0.60, "l"]]; } },
-  "080":{ fam:"Plano con banda rebajada", base:"pl", a:anchosDe(40,60), x:T6, c:REB12, d:["45","A","E"], z:[2,1,0], mate:[1,0,1], baja:[0,0.15,0], sim:true, m:"BAB", mx:"R",
+  "074":{ fam:"Plano con borde suave", base:"pl", a:anchosDe(35,60), x:T7, c:PAR6, d:["40","A","B"], z:[0,1], mate:[1,0], canto:"suave", lados:"uno", borde:1.08, m:"AB", mx:"R", lineas:sinLineas },
+  "077":{ fam:"Plano", base:"pl", a:anchosDe(40,60), x:T7, c:PAR4, d:["45","A","E"], z:[0,1], mate:[0,1], mx:"N", lineas:function(){ return [[0.60, "l"]]; } },
+  "080":{ fam:"Plano con banda rebajada", base:"pl", a:anchosDe(40,60), x:T7, c:REB12, d:["45","A","E"], z:[2,1,0], mate:[1,0,1], baja:[0,0.15,0], sim:true, m:"BAB", mx:"R",
           alias:{ AN:"ANA", BN:"BNB", RN:"RNR" }, lineas:function(){ return [[0.265, "l"], [0.735, "l"]]; } },
   /* 083: el surco ancho del 071 (1,0 mm, pintado), sobre gota y CENTRADO. Hasta la v0.23 iba a 0,445 del ancho: era lo que
      se ve en las imágenes, tomadas de lado, donde el lomo corre a la vista hacia el canto del fondo todo lo que hay en el
      centro. En las imágenes por referencia de fábrica (3,0, 5,0 y 6,0 mm), descontado ese efecto, queda en el centro, y el
      visor dibujado con esa misma postura lo confirma (0,442 del ancho visto, frente a 0,444) */
-  "083":{ fam:"Gota", base:"gt", a:anchosDe(30,60), x:T6, c:LIN12, d:["45","A","B"], grueso:1.00, z:[0,0], mate:[1,1], sim:true, lin:true, mx:"R",
+  "083":{ fam:"Gota", base:"gt", a:anchosDe(30,60), x:T7, c:LIN12, d:["45","A","B"], grueso:1.00, z:[0,0], mate:[1,1], sim:true, lin:true, mx:"R",
           lineas:function(){ return [[0.5, "s"]]; } },
   /* v0.24 · SIETE MODELOS DE LA CARPETA DE FÁBRICA («Coleccion Colour»), medidos sobre sus imágenes por referencia (un
      anillo por imagen, con la misma cámara en todas) en dos o tres anchos cada uno, con la cara a las 9 y descontando lo
@@ -5905,19 +5911,19 @@ var RECETAS = {
      · 491: media caña con una banda central de 1,56 mm, de otro oro y en brillo, entre un surco de 0,36 mm (por el lado
        del fondo) y una línea fina. Sus combinaciones son las de su carpeta; en dos de ellas (BNA y BNR) la primera letra
        es la del lado del fondo, como en sus imágenes */
-  "050":{ fam:"Gota con banda rebajada", base:"gt", a:anchosDe(40,60), x:T6, c:REB18, d:["50","A","E"], z:[2,1,0], mate:[1,0,1], baja:[0,0.15,0], sim:true, m:"ABA", mx:"E",
+  "050":{ fam:"Gota con banda rebajada", base:"gt", a:anchosDe(40,60), x:T7, c:REB18, d:["50","A","E"], z:[2,1,0], mate:[1,0,1], baja:[0,0.15,0], sim:true, m:"ABA", mx:"E",
           alias:{ AN:"ANA", BN:"BNB", RN:"RNR" }, lineas:function(W){ var m = (0.47*W - 0.80)/2/W; return [[0.5 - m, "l"], [0.5 + m, "l"]]; } },
-  "060":{ fam:"Gota", base:"gt", a:anchosDe(35,60), x:T6, c:LIN12, d:["45","A","B"], grueso:0.75, z:[0,0,0], mate:[1,1,1], sim:true, lin:true, mx:"H",
+  "060":{ fam:"Gota", base:"gt", a:anchosDe(35,60), x:T7, c:LIN12, d:["45","A","B"], grueso:0.75, z:[0,0,0], mate:[1,1,1], sim:true, lin:true, mx:"H",
           lineas:function(){ return [[0.332, "s"], [0.668, "s"]]; } },
-  "064":{ fam:"Gota", base:"gt", a:anchosDe(40,60), x:T6, c:LIN12, d:["50","A","B"], grueso:1.15, z:[0,0], mate:[1,1], lin:true, mx:"H",
+  "064":{ fam:"Gota", base:"gt", a:anchosDe(40,60), x:T7, c:LIN12, d:["50","A","B"], grueso:1.15, z:[0,0], mate:[1,1], lin:true, mx:"H",
           lineas:function(W){ return [[1 - 1.42/W, "s"]]; } },
-  "065":{ fam:"Media caña", base:"mc", a:anchosDe(30,60), x:T6, c:LIN12, d:["40","A","B"], grueso:0.77, z:[0,0], mate:[1,1], sim:true, lin:true, mx:"R",
+  "065":{ fam:"Media caña", base:"mc", a:anchosDe(30,60), x:T7, c:LIN12, d:["40","A","B"], grueso:0.77, z:[0,0], mate:[1,1], sim:true, lin:true, mx:"R",
           lineas:function(){ return [[0.5, "s"]]; } },
-  "163":{ fam:"Plano", base:"pl", a:anchosDe(50,60), x:T6, c:LIN12, d:["50","A","B"], grueso:1.10, z:[0,0], mate:[1,1], sim:true, lin:true, mx:"N",
+  "163":{ fam:"Plano", base:"pl", a:anchosDe(50,60), x:T7, c:LIN12, d:["50","A","B"], grueso:1.10, z:[0,0], mate:[1,1], sim:true, lin:true, mx:"N",
           oblicua:function(W){ return (W/2 - 1.38)/W; }, lineas:function(){ return [[0.5, "s"]]; } },
-  "304":{ fam:"Media caña", base:"mc", a:anchosDe(50,60), x:T6, c:LIN12, d:["50","A","B"], grueso:1.10, z:[0,0], mate:[1,1], sim:true, lin:true, mx:"H",
+  "304":{ fam:"Media caña", base:"mc", a:anchosDe(50,60), x:T7, c:LIN12, d:["50","A","B"], grueso:1.10, z:[0,0], mate:[1,1], sim:true, lin:true, mx:"H",
           oblicua:function(W){ return (W/2 - 1.38)/W; }, lineas:function(){ return [[0.5, "s"]]; } },
-  "491":{ fam:"Media caña con banda", base:"mc", a:anchosDe(40,60), x:T6, c:BAN17, d:["50","A","E"], grueso:0.36, z:[2,1,0], zc:{ BNA:[0,1,2], BNR:[0,1,2] }, mate:[1,0,1], m:"BRB", mx:"E",
+  "491":{ fam:"Media caña con banda", base:"mc", a:anchosDe(40,60), x:T7, c:BAN17, d:["50","A","E"], grueso:0.36, z:[2,1,0], zc:{ BNA:[0,1,2], BNR:[0,1,2] }, mate:[1,0,1], m:"BRB", mx:"E",
           alias:{ AN:"ANA", BN:"BNB", RN:"RNR" }, lineas:function(W){ return [[0.5 - 0.60/W, "s"], [0.5 + 0.78/W, "f"]]; } },
   /* v0.26 · VEINTIDÓS MODELOS «EN FORMA BÁSICA». Jorge (29/11): lo importante es tener la ficha de cada modelo con su forma
      básica, para elegirlo y modificarlo; el detalle se irá concretando. Las medidas son a ojo sobre una sola imagen de
@@ -5928,28 +5934,28 @@ var RECETAS = {
      · El 061 (carpeta de fábrica): el 163 y el 304 con lomo de gota y dos acabados (una zona en brillo y la otra mate).
      · Siete de cinco cifras, de las fotos de Jorge (una foto y un ancho de cada uno).
      Los que llevan tallado (r.tallado) o les falta algo (r.basica) lo dicen en su ficha */
-  "061":{ fam:"Gota", base:"gt", a:anchosDe(50,60), x:["BE","BD","BR","BN","BH"], c:LIN12, d:["50","A","BE"], grueso:1.10, z:[0,0], mate:[1,1], doble:[1,0], lin:true, m:"AN",
+  "061":{ fam:"Gota", base:"gt", a:anchosDe(50,60), x:["BE","BD","BR","BN","BL","BH"], c:LIN12, d:["50","A","BE"], grueso:1.10, z:[0,0], mate:[1,1], doble:[1,0], lin:true, m:"AN",
           oblicua:function(W){ return (W/2 - 1.38)/W; }, lineas:function(){ return [[0.5, "s"]]; } },
-  "068":{ fam:"Gota", base:"gt", a:anchosDe(35,60), x:T6, c:PAR4, d:["45","A","E"], z:[0,1], mate:[1,0], m:"BR", lineas:function(){ return [[0.80, "f"]]; } },
-  "069":{ fam:"Gota con borde en escalón", base:"gt", a:anchosDe(50,60), x:T6, c:PAR4, d:["50","A","E"], z:[1,0,0], mate:[1,1,0], canto:"escalon", lados:"uno", borde:1.00, m:"RB",
+  "068":{ fam:"Gota", base:"gt", a:anchosDe(35,60), x:T7, c:PAR4, d:["45","A","E"], z:[0,1], mate:[1,0], m:"BR", lineas:function(){ return [[0.80, "f"]]; } },
+  "069":{ fam:"Gota con borde en escalón", base:"gt", a:anchosDe(50,60), x:T7, c:PAR4, d:["50","A","E"], z:[1,0,0], mate:[1,1,0], canto:"escalon", lados:"uno", borde:1.00, m:"RB",
           lineas:function(){ return [[0.15, "f"]]; } },
-  "072":{ fam:"Plano con bisel", base:"pl", a:anchosDe(40,60), x:T6, c:PAR4, d:["45","A","R"], z:[1,0], mate:[1,1], canto:"bisel", borde:0.35, m:"BA", basica:"el corte transversal",
+  "072":{ fam:"Plano con bisel", base:"pl", a:anchosDe(40,60), x:T7, c:PAR4, d:["45","A","R"], z:[1,0], mate:[1,1], canto:"bisel", borde:0.35, m:"BA", basica:"el corte transversal",
           lineas:function(){ return [[0.38, "f"]]; } },
-  "075":{ fam:"Gota con borde en escalón", base:"gt", a:anchosDe(35,60), x:T6, c:PAR6, d:["50","A","E"], z:[0,1], mate:[1,0], canto:"escalon", lados:"uno", borde:0.85, m:"BA", mx:"N", lineas:sinLineas },
-  "078":{ fam:"Plano", base:"pl", a:anchosDe(40,60), x:T6, c:C078, d:["50","A","R"], z:[0,1,2], zc:Z078, mate:[0,1,1], m:"BRA", mx:"D", lineas:L078 },
-  "079":{ fam:"Plano", base:"pl", a:anchosDe(40,60), x:T6, c:C078, d:["60","A","R"], z:[0,1,2], zc:Z078, mate:[1,1,1], m:"BRA", mx:"D", lineas:L078 },
-  "081":{ fam:"Plano con bisel", base:"pl", a:anchosDe(45,60), x:T6, c:LIN12, d:["45","A","B"], grueso:0.45, z:[0,0], mate:[1,1], sim:true, lin:true, canto:"bisel", borde:0.55, m:"RB", mx:"E",
+  "075":{ fam:"Gota con borde en escalón", base:"gt", a:anchosDe(35,60), x:T7, c:PAR6, d:["50","A","E"], z:[0,1], mate:[1,0], canto:"escalon", lados:"uno", borde:0.85, m:"BA", mx:"N", lineas:sinLineas },
+  "078":{ fam:"Plano", base:"pl", a:anchosDe(40,60), x:T7, c:C078, d:["50","A","R"], z:[0,1,2], zc:Z078, mate:[0,1,1], m:"BRA", mx:"D", lineas:L078 },
+  "079":{ fam:"Plano", base:"pl", a:anchosDe(40,60), x:T7, c:C078, d:["60","A","R"], z:[0,1,2], zc:Z078, mate:[1,1,1], m:"BRA", mx:"D", lineas:L078 },
+  "081":{ fam:"Plano con bisel", base:"pl", a:anchosDe(45,60), x:T7, c:LIN12, d:["45","A","B"], grueso:0.45, z:[0,0], mate:[1,1], sim:true, lin:true, canto:"bisel", borde:0.55, m:"RB", mx:"E",
           oblicua:function(W){ return (W/2 - 1.05)/W; }, lineas:function(){ return [[0.5, "s"]]; } },
-  "082":{ fam:"Gota", base:"gt", a:anchosDe(45,60), x:T6, c:LIN12, d:["45","A","B"], grueso:0.60, z:[0,0], mate:[1,1], sim:true, lin:true, m:"AB", mx:"N",
+  "082":{ fam:"Gota", base:"gt", a:anchosDe(45,60), x:T7, c:LIN12, d:["45","A","B"], grueso:0.60, z:[0,0], mate:[1,1], sim:true, lin:true, m:"AB", mx:"N",
           oblicua:function(W){ return (W/2 - 1.30)/W; }, lineas:function(){ return [[0.5, "s"]]; } },
-  "084":{ fam:"Gota", base:"gt", a:anchosDe(35,60), x:T6, c:LIN12, d:["45","A","B"], grueso:0.40, z:[0,0], mate:[1,1], sim:true, lin:true, m:"AB", mx:"R",
+  "084":{ fam:"Gota", base:"gt", a:anchosDe(35,60), x:T7, c:LIN12, d:["45","A","B"], grueso:0.40, z:[0,0], mate:[1,1], sim:true, lin:true, m:"AB", mx:"R",
           oblicua:function(W){ return (W/2 - 1.20)/W; }, lineas:function(){ return [[0.5, "s"]]; } },
   "094":{ fam:"Plano con bisel", base:"pl", a:["50"], x:["B"], tallado:{ B:"R" }, c:ORO, d:["50","B","B"], z:[0,0,0], mate:[1,0,1], sim:true, sinLetra:true, canto:"bisel", borde:0.35, m:"B", basica:"el rayado de líneas de las dos tiras",
           lineas:function(){ return [[0.21, "f"], [0.79, "f"]]; } },
-  "191":{ fam:"Gota con bordes en escalón", base:"gt", a:anchosDe(30,60), x:T6, c:SIM4, d:["40","A","B"], z:[2,1,0], mate:[0,1,0], sim:true, altoMc:true, canto:"escalon", lados:"dos", borde:0.60, m:"BAB", mx:"N", lineas:sinLineas },
+  "191":{ fam:"Gota con bordes en escalón", base:"gt", a:anchosDe(30,60), x:T7, c:SIM4, d:["40","A","B"], z:[2,1,0], mate:[0,1,0], sim:true, altoMc:true, canto:"escalon", lados:"dos", borde:0.60, m:"BAB", mx:"N", lineas:sinLineas },
   "339":{ fam:"Media caña", base:"mc", a:["45"], x:["W"], tallado:{ W:"N" }, c:PAR4, d:["45","A","W"], z:[1,0,0], mate:[0,1,0], m:"AB", basica:"el rayado en diagonal de la banda",
           lineas:function(){ return [[0.64, "f"], [0.90, "f"]]; } },
-  "373":{ fam:"Plano", base:"pl", a:anchosDe(40,60), x:T6, c:["A","B","R","ABA","BAB","BAR","BNA","BNR","RBR"], d:["50","A","E"], z:[0,1,2], mate:[1,0,0], m:"ABA", lineas:function(){ return [[0.60, "f"], [0.77, "f"]]; } },
+  "373":{ fam:"Plano", base:"pl", a:anchosDe(40,60), x:T7, c:["A","B","R","ABA","BAB","BAR","BNA","BNR","RBR"], d:["50","A","E"], z:[0,1,2], mate:[1,0,0], m:"ABA", lineas:function(){ return [[0.60, "f"], [0.77, "f"]]; } },
   "390":{ fam:"Plano", base:"pl", a:["40"], x:["W"], tallado:{ W:"N" }, c:ORO, d:["40","B","W"], z:[0,0,0], mate:[0,1,0], m:"B", basica:"el rayado en diagonal del centro",
           lineas:function(){ return [[0.18, "f"], [0.74, "f"]]; } },
   "10308":{ fam:"Plano con bordes suaves", base:"pl", a:["40"], x:["S"], tallado:{ S:"R" }, c:SIM4, d:["40","A","S"], z:[2,1,0], mate:[0,1,0], sim:true, altoMc:true, canto:"suave", borde:0.55, m:"ABA", basica:"el tallado del centro", lineas:sinLineas },
@@ -5957,7 +5963,7 @@ var RECETAS = {
   "10340":{ fam:"Plano", base:"pl", a:["40"], x:["Z"], tallado:{ Z:"D" }, c:ORO, d:["40","A","Z"], grueso:0.35, z:[0,0,0], mate:[1,1,1], sim:true, basica:"el tallado en aguas",
           lineas:function(){ return [[0.36, "s"], [0.64, "s"]]; } },
   "10501":{ fam:"Plano con bordes en escalón", base:"pl", a:["40"], x:["F"], tallado:{ F:"D" }, c:ORO, d:["40","A","F"], z:[2,1,0], mate:[0,1,0], sim:true, altoMc:true, canto:"escalon", lados:"dos", borde:0.50, basica:"el facetado del centro", lineas:sinLineas },
-  "10511":{ fam:"Plano con bisel", base:"pl", a:["40"], x:["D","H"], c:ORO, d:["40","A","D"], grueso:0.70, z:[0,0], mate:[1,1], sim:true, canto:"bisel", borde:0.52,
+  "10511":{ fam:"Plano con bisel", base:"pl", a:["40"], x:["D","L","H"], c:ORO, d:["40","A","D"], grueso:0.70, z:[0,0], mate:[1,1], sim:true, canto:"bisel", borde:0.52,
           oblicua:function(W){ return (W/2 - 1.20)/W; }, lineas:function(){ return [[0.5, "s"]]; } },
   "10520":{ fam:"Plano con bisel", base:"pl", a:["45"], x:["Z"], tallado:{ Z:"D" }, c:ORO, d:["45","A","Z"], z:[0], mate:[1], canto:"bisel", borde:0.60, basica:"el tallado en aguas del centro", lineas:sinLineas },
   "10543":{ fam:"Plano con bisel", base:"pl", a:["35"], x:["G"], c:ORO, d:["35","A","G"], z:[0], mate:[1], canto:"bisel", borde:0.70, lineas:sinLineas },
@@ -5979,9 +5985,9 @@ var RECETAS = {
   /* 096: sus anchos, los de su página del catálogo PDF (32): de 2,5 a 6,0. En sus renders (3,0, 4,0, 5,0 y 5,5 mm) el
      bisel se ve del mismo tamaño en todos los anchos: se queda en los 0,47 mm medidos a 3,0. En la pieza real de 4,0 mm
      de las fotos de Jorge mide más (unos 0,64): a consultar */
-  "096":{ fam:"Plano con bisel", base:"pl", a:anchosDe(25,60), x:T6, c:ORO, d:["30","A","B"], z:[0], mate:[1], canto:"bisel", borde:0.47, lineas:sinLineas },
-  "098":{ fam:"Plano con bisel", base:"pl", a:["40"], x:T6, c:ORO, d:["40","A","B"], z:[0], mate:[1], canto:"bisel", borde:0.98, lineas:sinLineas },
-  "100":{ fam:"Plano con bisel", base:"pl", a:["40"], x:T6, c:ORO, d:["40","A","B"], z:[0], mate:[1], canto:"bisel", borde:0.25, lineas:sinLineas },
+  "096":{ fam:"Plano con bisel", base:"pl", a:anchosDe(25,60), x:T7, c:ORO, d:["30","A","B"], z:[0], mate:[1], canto:"bisel", borde:0.47, lineas:sinLineas },
+  "098":{ fam:"Plano con bisel", base:"pl", a:["40"], x:T7, c:ORO, d:["40","A","B"], z:[0], mate:[1], canto:"bisel", borde:0.98, lineas:sinLineas },
+  "100":{ fam:"Plano con bisel", base:"pl", a:["40"], x:T7, c:ORO, d:["40","A","B"], z:[0], mate:[1], canto:"bisel", borde:0.25, lineas:sinLineas },
   /* 170 y 091: planos de cantos rectos, de tres bandas separadas por dos surcos medianos, en brillo (Jorge, 25/11).
      · 170: las tres bandas, iguales y a la misma altura; al ensanchar la alianza, el ancho se reparte entre las tres
        (los surcos no cambian). Normalmente, tricolor. Matizado, en las tres bandas.
@@ -5992,58 +5998,58 @@ var RECETAS = {
      su centro mide allí entre 1,15 y 1,35 veces lo que cada lado: 1,25; y va 0,08 mm más alto, a ojo.
      Anchos, de 4,5 a 6,0 mm (los de esa página). Combinaciones, a falta de dato, las del 601. Son los ST-6036 (170 en
      brillo) y ST-6046 (170 arenado) del catálogo antiguo, según la tabla de equivalencias de la calculadora */
-  "091":{ fam:"Plano", base:"pl", a:anchosDe(45,60), x:T6, c:TRI, d:["45","A","E"], grueso:0.60, z:[2,1,0], mate:[0,1,0], sim:true, resalte:0.08,
+  "091":{ fam:"Plano", base:"pl", a:anchosDe(45,60), x:T7, c:TRI, d:["45","A","E"], grueso:0.60, z:[2,1,0], mate:[0,1,0], sim:true, resalte:0.08,
           lineas:function(W){ var l = ((W - 1.20)/3.25 + 0.30)/W; return [[l, "s"], [1 - l, "s"]]; } },
-  "170":{ fam:"Plano", base:"pl", a:anchosDe(45,60), x:T6, c:TRI, d:["45","A","B"], grueso:0.50, z:[2,1,0], mate:[1,1,1], sim:true, mx:"E",
+  "170":{ fam:"Plano", base:"pl", a:anchosDe(45,60), x:T7, c:TRI, d:["45","A","B"], grueso:0.50, z:[2,1,0], mate:[1,1,1], sim:true, mx:"E",
           lineas:function(W){ var l = ((W - 1.00)/3 + 0.25)/W; return [[l, "s"], [1 - l, "s"]]; } },
-  "176":{ fam:"Plano", base:"pl", a:anchosDe(30,60), x:["E","D","R","N","H"], c:PAR4, d:["45","A","E"], grueso:0.40, z:[0,1], mate:[1,0], sim:true, lineas:function(){ return [[0.5, "s"]]; } },
-  "196":{ fam:"Plano", base:"pl", a:anchosDe(40,60), x:T6, c:PAR4, d:["40","A","B"], grueso:0.40, z:[0,0,0,1], mate:[1,1,1,1], lineas:L196, mx:"E" },
-  "199":{ fam:"Plano", base:"pl", a:anchosDe(50,60), x:["E","D","R","N","H"], c:PAR4, d:["50","A","E"], z:[0,1,0], mate:[0,1,0],
+  "176":{ fam:"Plano", base:"pl", a:anchosDe(30,60), x:["E","D","R","N","L","H"], c:PAR4, d:["45","A","E"], grueso:0.40, z:[0,1], mate:[1,0], sim:true, lineas:function(){ return [[0.5, "s"]]; } },
+  "196":{ fam:"Plano", base:"pl", a:anchosDe(40,60), x:T7, c:PAR4, d:["40","A","B"], grueso:0.40, z:[0,0,0,1], mate:[1,1,1,1], lineas:L196, mx:"E" },
+  "199":{ fam:"Plano", base:"pl", a:anchosDe(50,60), x:["E","D","R","N","L","H"], c:PAR4, d:["50","A","E"], z:[0,1,0], mate:[0,1,0],
           lineas:function(W){ return [[0.22, "l"], [0.22 + 1.5/W, "l"]]; } },
-  "200":{ fam:"Media caña", base:"mc", a:anchosDe(35,60), x:T6.concat(["BE"]), c:TRI, d:["40","A","B"], grueso:0.40, z:[2,1,0], mate:[1,1,1], doble:[0,1,0], sim:true,
+  "200":{ fam:"Media caña", base:"mc", a:anchosDe(35,60), x:T7.concat(["BE"]), c:TRI, d:["40","A","B"], grueso:0.40, z:[2,1,0], mate:[1,1,1], doble:[0,1,0], sim:true,
           lineas:function(W){ var l = entreAnchos(W, [[3.5,0.95],[4,1.08],[6,1.255]])/W; return [[l, "s"], [1 - l, "s"]]; } },
-  "301":{ fam:"Media caña", base:"mc", a:anchosDe(45,60), x:T6.concat(["BE","EB"]), c:["A","B","R","BA","BR"], d:["45","A","B"], z:[1,0], mate:[1,1], doble:[1,0],
+  "301":{ fam:"Media caña", base:"mc", a:anchosDe(45,60), x:T7.concat(["BE","EB"]), c:["A","B","R","BA","BR"], d:["45","A","B"], z:[1,0], mate:[1,1], doble:[1,0],
           oblicua:function(W){ return entreAnchos(W, [[4.5,0.87],[6,1.61]])/W; }, lineas:function(){ return [[0.5, "f"]]; } },
-  "302":{ fam:"Plano", base:"pl", a:anchosDe(45,60), x:T6.concat(["BE","EB"]), c:["A","B","R","BA","BR"], d:["45","A","B"], grueso:0.40, z:[1,0], mate:[1,1], doble:[1,0],
+  "302":{ fam:"Plano", base:"pl", a:anchosDe(45,60), x:T7.concat(["BE","EB"]), c:["A","B","R","BA","BR"], d:["45","A","B"], grueso:0.40, z:[1,0], mate:[1,1], doble:[1,0],
           oblicua:function(W){ return entreAnchos(W, [[4.5,0.87],[6,1.99]])/W; }, lineas:function(W){ return [[entreAnchos(W, [[4.5,1.97],[6,2.41]])/W, "s"]]; } },
   /* 312: la misma forma que el 196. Lo que cambia es dónde va el matizado: en el 196, en toda la alianza; en el 312, solo
      en la parte de las líneas (del canto al segundo surco), y el resto en brillo */
-  "312":{ fam:"Plano", base:"pl", a:anchosDe(40,60), x:T6, c:PAR4, d:["40","A","B"], grueso:0.40, z:[0,0,0,1], mate:[1,1,0,0], lineas:L196, mx:"E" },
-  "323":{ fam:"Plano con banda rebajada", base:"pl", a:anchosDe(45,60), x:T6, c:REB12, d:["50","A","E"], z:[2,1,0], mate:[1,0,1], baja:[0,0.15,0], m:"BAB", mx:"H",
+  "312":{ fam:"Plano", base:"pl", a:anchosDe(40,60), x:T7, c:PAR4, d:["40","A","B"], grueso:0.40, z:[0,0,0,1], mate:[1,1,0,0], lineas:L196, mx:"E" },
+  "323":{ fam:"Plano con banda rebajada", base:"pl", a:anchosDe(45,60), x:T7, c:REB12, d:["50","A","E"], z:[2,1,0], mate:[1,0,1], baja:[0,0.15,0], m:"BAB", mx:"H",
           alias:{ AN:"ANA", BN:"BNB", RN:"RNR" }, lineas:function(){ return [[0.49, "l"], [0.81, "l"]]; } },
-  "330":{ fam:"Plano liso", base:"pl", a:anchosDe(20,100), x:T6, c:ORO, d:["40","A","B"], z:[0], mate:[1], lineas:sinLineas },
-  "331":{ fam:"Plano", base:"pl", a:anchosDe(30,60), x:T6, c:PAR3, d:["40","A","B"], z:[1,0], zc:{ BA:[0,1] }, mate:[1,1], sim:true, lineas:function(){ return [[0.5, "f"]]; } },
-  "332":{ fam:"Plano", base:"pl", a:anchosDe(30,60), x:T6, c:PAR6, d:["40","A","B"], z:[0,1], mate:[1,1],
+  "330":{ fam:"Plano liso", base:"pl", a:anchosDe(20,100), x:T7, c:ORO, d:["40","A","B"], z:[0], mate:[1], lineas:sinLineas },
+  "331":{ fam:"Plano", base:"pl", a:anchosDe(30,60), x:T7, c:PAR3, d:["40","A","B"], z:[1,0], zc:{ BA:[0,1] }, mate:[1,1], sim:true, lineas:function(){ return [[0.5, "f"]]; } },
+  "332":{ fam:"Plano", base:"pl", a:anchosDe(30,60), x:T7, c:PAR6, d:["40","A","B"], z:[0,1], mate:[1,1],
           lineas:function(W){ return [[1 - entreAnchos(W, [[3,0.95],[4,1.08]])/W, "f"]]; } },
-  "340":{ fam:"Gota", base:"gt", a:anchosDe(40,60), x:T6, c:TRI, d:["40","A","B"], z:[2,1,0], mate:[1,1,1], sim:true, lineas:L340 },
-  "341":{ fam:"Gota", base:"gt", a:anchosDe(35,60), x:T6, c:TRI, d:["40","A","B"], z:[2,1,0], mate:[1,1,1], sim:true, lineas:function(){ return [[0.2375, "f"], [0.7625, "f"]]; } },
-  "342":{ fam:"Gota", base:"gt", a:anchosDe(35,60), x:T6, c:PAR6, d:["40","A","B"], z:[1,0,0], mate:[1,1,1],
+  "340":{ fam:"Gota", base:"gt", a:anchosDe(40,60), x:T7, c:TRI, d:["40","A","B"], z:[2,1,0], mate:[1,1,1], sim:true, lineas:L340 },
+  "341":{ fam:"Gota", base:"gt", a:anchosDe(35,60), x:T7, c:TRI, d:["40","A","B"], z:[2,1,0], mate:[1,1,1], sim:true, lineas:function(){ return [[0.2375, "f"], [0.7625, "f"]]; } },
+  "342":{ fam:"Gota", base:"gt", a:anchosDe(35,60), x:T7, c:PAR6, d:["40","A","B"], z:[1,0,0], mate:[1,1,1],
           lineas:function(W){ return [[0.5, "f"], [entreAnchos(W, [[4,0.775],[6,0.76]]), "f"]]; } },
-  "344":{ fam:"Gota", base:"gt", a:anchosDe(40,60), x:T6.concat(["EB"]), c:TRI, d:["40","A","B"], z:[2,1,0], mate:[1,1,1], doble:[0,1,0], sim:true,
+  "344":{ fam:"Gota", base:"gt", a:anchosDe(40,60), x:T7.concat(["EB"]), c:TRI, d:["40","A","B"], z:[2,1,0], mate:[1,1,1], doble:[0,1,0], sim:true,
           lineas:function(W){ var m = entreAnchos(W, [[4,0.605],[6,0.7325]])/W; return [[0.5 - m, "f"], [0.5 + m, "f"]]; } },
   "346":{ fam:"Gota", base:"gt", a:anchosDe(40,60), x:["E"], c:TRI, d:["40","A","E"], z:[2,1,0], mate:[1,0,1], sim:true, lineas:L340 },
   "347":{ fam:"Gota", base:"gt", a:anchosDe(40,60), x:["B","E"], c:["A","B","R","ABA","ABR","ARA","ARB","BAB","BAR","BRA","BRB","RAB","RAR","RBA","RBR"], d:["40","A","E"],
           z:[0,1,2], mate:[1,0,1], lineas:L347 },
-  "348":{ fam:"Gota", base:"gt", a:anchosDe(40,60), x:T6, c:["A","B","R","ABA","ABR","ANA","ANB","ANR","ARA","ARB","BAB","BAR","BNA","BNB","BNR","BRA","BRB","RAB","RAR","RBA","RBR","RNA","RNB","RNR"],
+  "348":{ fam:"Gota", base:"gt", a:anchosDe(40,60), x:T7, c:["A","B","R","ABA","ABR","ANA","ANB","ANR","ARA","ARB","BAB","BAR","BNA","BNB","BNR","BRA","BRB","RAB","RAR","RBA","RBR","RNA","RNB","RNR"],
           d:["40","A","B"], z:[0,1,2], mate:[1,1,1], lineas:L347, m:"ANA" },
   "349":{ fam:"Gota", base:"gt", a:anchosDe(40,60), x:["B","E"], c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"], d:["40","A","B"], z:[0,1], mate:[0,1],
           lineas:function(W){ return [[1 - 1.55/W, "f"]]; }, m:"AN" },
-  "350":{ fam:"Gota con borde en escalón", base:"gt", a:anchosDe(35,60), x:T6, c:PAR6, d:["40","A","B"], z:[0,1], mate:[1,0], canto:"escalon", lados:"uno", borde:1.08, lineas:sinLineas },
-  "351":{ fam:"Gota con bordes en escalón", base:"gt", a:anchosDe(35,60), x:T6, c:TRI, d:["40","A","B"], z:[2,1,0], mate:[0,1,0], sim:true, altoMc:true, canto:"escalon", lados:"dos", borde:0.80, lineas:sinLineas },
-  "352":{ fam:"Plano con bordes en escalón", base:"pl", a:anchosDe(35,60), x:T6, c:TRI, d:["40","A","B"], z:[2,1,0], mate:[0,1,0], sim:true, altoMc:true, canto:"escalon", lados:"dos", borde:0.80, lineas:sinLineas },
-  "360":{ fam:"Gota con bordes suaves", base:"gt", a:anchosDe(30,60), x:T6, c:SIM4, d:["40","A","B"], z:[2,1,0], mate:[0,1,0], sim:true, altoMc:true, canto:"suave", borde:0.85, lineas:sinLineas },
-  "362":{ fam:"Plano con bordes suaves", base:"pl", a:anchosDe(30,60), x:T6, c:TRI, d:["40","A","B"], z:[2,1,0], mate:[0,1,0], sim:true, altoMc:true, canto:"suave", borde:0.65, lineas:sinLineas },
-  "370":{ fam:"Plano", base:"pl", a:anchosDe(50,60), x:T6, c:["A","B","R","ABA","ABR","BAB","BAR","BRA","BRB","RBR"], d:["50","A","B"], z:[2,1,0], mate:[1,1,1], sim:true,
+  "350":{ fam:"Gota con borde en escalón", base:"gt", a:anchosDe(35,60), x:T7, c:PAR6, d:["40","A","B"], z:[0,1], mate:[1,0], canto:"escalon", lados:"uno", borde:1.08, lineas:sinLineas },
+  "351":{ fam:"Gota con bordes en escalón", base:"gt", a:anchosDe(35,60), x:T7, c:TRI, d:["40","A","B"], z:[2,1,0], mate:[0,1,0], sim:true, altoMc:true, canto:"escalon", lados:"dos", borde:0.80, lineas:sinLineas },
+  "352":{ fam:"Plano con bordes en escalón", base:"pl", a:anchosDe(35,60), x:T7, c:TRI, d:["40","A","B"], z:[2,1,0], mate:[0,1,0], sim:true, altoMc:true, canto:"escalon", lados:"dos", borde:0.80, lineas:sinLineas },
+  "360":{ fam:"Gota con bordes suaves", base:"gt", a:anchosDe(30,60), x:T7, c:SIM4, d:["40","A","B"], z:[2,1,0], mate:[0,1,0], sim:true, altoMc:true, canto:"suave", borde:0.85, lineas:sinLineas },
+  "362":{ fam:"Plano con bordes suaves", base:"pl", a:anchosDe(30,60), x:T7, c:TRI, d:["40","A","B"], z:[2,1,0], mate:[0,1,0], sim:true, altoMc:true, canto:"suave", borde:0.65, lineas:sinLineas },
+  "370":{ fam:"Plano", base:"pl", a:anchosDe(50,60), x:T7, c:["A","B","R","ABA","ABR","BAB","BAR","BRA","BRB","RBR"], d:["50","A","B"], z:[2,1,0], mate:[1,1,1], sim:true,
           lineas:function(){ return [[0.3225, "f"], [0.6775, "f"]]; } },      /* a la misma distancia de cada canto (medidas: 0,33 y 0,685) */
-  "393":{ fam:"Media caña", base:"mc", a:anchosDe(30,60), x:T6, c:PAR3, d:["40","A","B"], z:[1,0], mate:[1,1], lineas:function(){ return [[0.5, "f"]]; } },      /* la línea, en el centro (dato del taller; en las imágenes se ve 0,3 mm corrida hacia el canto de delante) */
-  "400":{ fam:"Media caña lisa", base:"mc", a:anchosDe(20,100), x:T6, c:ORO, d:["40","A","B"], z:[0], mate:[1], lineas:sinLineas },
-  "590":{ fam:"Plano", base:"pl", a:anchosDe(40,60), x:T6, c:SIM4, d:["50","A","B"], grueso:0.40, z:[2,1,0], mate:[1,1,1], sim:true,
+  "393":{ fam:"Media caña", base:"mc", a:anchosDe(30,60), x:T7, c:PAR3, d:["40","A","B"], z:[1,0], mate:[1,1], lineas:function(){ return [[0.5, "f"]]; } },      /* la línea, en el centro (dato del taller; en las imágenes se ve 0,3 mm corrida hacia el canto de delante) */
+  "400":{ fam:"Media caña lisa", base:"mc", a:anchosDe(20,100), x:T7, c:ORO, d:["40","A","B"], z:[0], mate:[1], lineas:sinLineas },
+  "590":{ fam:"Plano", base:"pl", a:anchosDe(40,60), x:T7, c:SIM4, d:["50","A","B"], grueso:0.40, z:[2,1,0], mate:[1,1,1], sim:true,
           lineas:function(W){ return [[1.05/W, "s"], [1 - 1.05/W, "s"]]; } },
-  "592":{ fam:"Media caña", base:"mc", a:anchosDe(35,60), x:T6, c:PAR4, d:["40","A","B"], grueso:0.16, z:[0,1,1], mate:[1,0,1],
+  "592":{ fam:"Media caña", base:"mc", a:anchosDe(35,60), x:T7, c:PAR4, d:["40","A","B"], grueso:0.16, z:[0,1,1], mate:[1,0,1],
           lineas:function(W){ return [[1 - 1.34/W, "s"], [1 - 0.88/W, "s"]]; } },
-  "593":{ fam:"Media caña", base:"mc", a:anchosDe(30,60), x:T6, c:PAR3, d:["40","A","B"], grueso:0.16, z:[1,1,0], nervio:[1], mate:[1,0,1], lineas:L593 },
-  "597":{ fam:"Plano", base:"pl", a:anchosDe(35,60), x:T6, c:PAR4, d:["40","A","B"], grueso:0.40, z:[0,1], mate:[1,1], lineas:function(W){ return [[1 - 1.43/W, "s"]]; } },
-  "601":{ fam:"Media caña", base:"mc", a:anchosDe(35,60), x:T6, c:TRI, d:["40","A","B"], grueso:0.40, z:[2,1,0], mate:[1,1,1], sim:true,
+  "593":{ fam:"Media caña", base:"mc", a:anchosDe(30,60), x:T7, c:PAR3, d:["40","A","B"], grueso:0.16, z:[1,1,0], nervio:[1], mate:[1,0,1], lineas:L593 },
+  "597":{ fam:"Plano", base:"pl", a:anchosDe(35,60), x:T7, c:PAR4, d:["40","A","B"], grueso:0.40, z:[0,1], mate:[1,1], lineas:function(W){ return [[1 - 1.43/W, "s"]]; } },
+  "601":{ fam:"Media caña", base:"mc", a:anchosDe(35,60), x:T7, c:TRI, d:["40","A","B"], grueso:0.40, z:[2,1,0], mate:[1,1,1], sim:true,
           lineas:function(){ return [[0.305, "s"], [0.695, "s"]]; } }
 };
 var MODELOS = Object.keys(RECETAS).sort(function(a, b){ return (a.length - b.length) || (a < b ? -1 : (a > b ? 1 : 0)); });      /* los de tres cifras, delante; después, los de cinco */
@@ -6143,15 +6149,16 @@ function puedeRodio(z){
 }
 function piezasMax(){ return PIEZAS_MAX_ANCHO[estado.ancho] || PIEZAS_MAX; }
 
-/* Altos que ofrece el taller. Casi todos los modelos empiezan en 0,85 mm: el 0,70 queda para la media caña lisa (400) y
-   el plano liso (330), hasta 3,0 mm de ancho. En media caña, el 0,85 llega hasta 4,5 mm de ancho incluido y, de 5,0 mm
+/* Altos que ofrece el taller. Casi todos los modelos empiezan en 0,85 mm: el 0,70 queda para las tres lisas —la media
+   caña (400), el plano (330) y, desde la v0.29, también la gota (040)—, hasta 3,0 mm de ancho. En media caña, el 0,85 llega hasta 4,5 mm de ancho incluido y, de 5,0 mm
    en adelante, el alto es de 1,00 como poco; cuentan también como media caña para esto, igual que en el configurador y
    en la calculadora del taller, los modelos de bordes a los dos lados (351, 352, 360 y 362: altoMc en su receta), aunque
    su ficha los describa como gota o plano. Y los modelos de picos piden 1,30 mm como poco */
 var ALTO_PICOS_MIN = 1.30;
 function altoDeMediaCana(){ var r = estado.modelo && RECETAS[estado.modelo]; return estado.base === "mc" || !!(r && r.altoMc); }
-/* ¿es una de las dos lisas que admiten 0,70? Media caña o plano, sin líneas, bordes, picos, banda ni carril (el 400 y el 330) */
-function esLisaFina(){ return (estado.base === "mc" || estado.base === "pl") && !estado.surcos.length && estado.canto === "normal" && !estado.banda.on; }
+/* ¿es una de las tres lisas que admiten 0,70? Media caña, plano o gota, sin líneas, bordes, picos, banda ni carril (el 400,
+   el 330 y el 040). v0.29: la gota lisa también (dato del taller, 02/12) */
+function esLisaFina(){ return !estado.surcos.length && estado.canto === "normal" && !estado.banda.on; }
 function grosoresDisponibles(){
   var mcAlto = altoDeMediaCana(), a = anchoMm(), fina = esLisaFina() && a <= 3, picos = estado.canto === "picos";
   return GROSORES_STD.filter(function(g){
@@ -6755,7 +6762,7 @@ function reconocer(){
     if(!esForma(num)) continue;
     r = RECETAS[num]; comb = combinacion(r);
     if(comb){
-      hallado = { num:num, ref:{ color:comb.color, acabado:comb.acabado, cat:r.a.indexOf(estado.ancho) !== -1 } };
+      hallado = { num:num, ref:{ color:comb.color, acabado:comb.acabado, cat:r.a.indexOf(estado.ancho) !== -1 || parseInt(estado.ancho, 10) > ANCHO_HABITUAL_MAX } };      /* v0.29 · los anchos especiales (6,5 a 10 mm) se hacen en todos los modelos */
       if(num === estado.modelo || comb.acabado === r.d[2]) return hallado;
       if(!primero) primero = hallado;
     } else if(!sinComb) sinComb = { num:num, ref:null };
@@ -8556,8 +8563,8 @@ function pintarBase(){
 }
 function pintarAncho(){
   /* en un modelo, de los anchos habituales salen los suyos del catálogo (y el que tenga puesto, si es otro); los
-     especiales, todos, que son a consultar. En edición libre, todos */
-  var r = (!esLibre() && estado.modelo) ? RECETAS[estado.modelo] : null, nota = "Los habituales van de 2 a 6 mm. De 6,5 a 10 mm, que es el tope, se hace la gran mayoría de los modelos.";
+     especiales, todos (v0.29: se hacen en todos los modelos). En edición libre, todos */
+  var r = (!esLibre() && estado.modelo) ? RECETAS[estado.modelo] : null, nota = "Los habituales van de 2 a 6 mm. De 6,5 a 10 mm, que es el tope, se hacen también todos los modelos.";
   function fila(especiales){
     return ANCHOS.filter(function(a){ return (parseInt(a[0], 10) > ANCHO_HABITUAL_MAX) === especiales && (especiales || !r || r.a.indexOf(a[0]) !== -1 || a[0] === estado.ancho); })
                  .map(function(a){ return chip('data-ancho="' + a[0] + '"', a[1], estado.ancho === a[0]); }).join("");
@@ -8568,7 +8575,7 @@ function pintarAncho(){
     var hab = r.a.map(function(a){ return parseInt(a, 10); }).filter(function(v){ return v <= ANCHO_HABITUAL_MAX; }).sort(function(p, q){ return p - q; });
     var seguidos = hab.every(function(v, i){ return !i || v - hab[i-1] === 5; });
     if(hab.length) nota = "El modelo " + estado.modelo + " está en el catálogo " + (hab.length === 1 ? "en " + fmt1(hab[0]/10) : seguidos ? "de " + fmt1(hab[0]/10) + " a " + fmt1(hab[hab.length-1]/10) : "en " + hab.map(function(v){ return fmt1(v/10); }).join(" · "))
-                         + " mm. De 6,5 a 10 mm, que es el tope, se hace la gran mayoría de los modelos: a consultar.";
+                         + " mm. De 6,5 a 10 mm, que es el tope, se hace también, como todos los modelos.";
   }
   $("notaAncho").textContent = nota.replace(/ mm/g, "\u00a0mm");
 }
@@ -8581,7 +8588,7 @@ function pintarAlto(){
   var lisa = esLisaFina();
   $("notaAlto").textContent = ((estado.base === "mc" ? "En media caña, el alto mínimo es 0,85 mm hasta 4,5 mm de ancho y 1,00 de 5,0 mm en adelante" + (lisa ? "; la lisa (400) admite además 0,70 mm hasta 3,0 mm de ancho. " : ". ")
     : altoDeMediaCana() ? "El " + estado.modelo + " sigue la regla de la media caña: alto mínimo de 0,85 mm hasta 4,5 mm de ancho y de 1,00 de 5,0 mm en adelante. "
-    : lisa ? "El plano liso (330) admite 0,70 mm de alto hasta 3,0 mm de ancho; los demás modelos empiezan en 0,85. "
+    : lisa ? (estado.base === "gt" ? "La gota lisa (040)" : "El plano liso (330)") + " admite 0,70 mm de alto hasta 3,0 mm de ancho; los demás modelos empiezan en 0,85. "
     : estado.canto === "picos" ? "Con picos, el alto mínimo es 1,30 mm. " : "")
     + "2,00 mm es el alto máximo, en cualquier modelo.").replace(/ mm/g, "\u00a0mm");      /* cada medida, pegada a su unidad */
 }
@@ -8991,9 +8998,9 @@ function txtBano(varias){
    que no es suya, con su aviso; las muestras, con el suyo; y lo demás, como diseño fuera de catálogo */
 function rotuloModelo(){
   var m = estado.modelo, r = estado.ref;
-  if(m && r && r.cat) return { clase:"modelo", txt:"Modelo " + m + " · ref. " + referencia() + (RECETAS[m].basica ? " · forma básica: falta " + RECETAS[m].basica : "") };
-  if(m && r) return { clase:"tipo", txt:"Modelo " + m + (parseInt(estado.ancho, 10) > ANCHO_HABITUAL_MAX ? " · " + fmt1(anchoMm()) + " mm es un ancho especial, a consultar"      /* de 6,5 a 10 mm se hace la gran mayoría de los modelos */
-                                                                                                           : " · en " + fmt1(anchoMm()) + " mm no está en el catálogo, a consultar") };
+  if(m && r && r.cat) return { clase:"modelo", txt:"Modelo " + m + " · ref. " + referencia() + (parseInt(estado.ancho, 10) > ANCHO_HABITUAL_MAX ? " · ancho especial" : "")      /* v0.29 · de 6,5 a 10 mm se hacen todos los modelos */
+                                                         + (RECETAS[m].basica ? " · forma básica: falta " + RECETAS[m].basica : "") };
+  if(m && r) return { clase:"tipo", txt:"Modelo " + m + " · en " + fmt1(anchoMm()) + " mm no está en el catálogo, a consultar" };
   if(m) return { clase:"tipo", txt:"Modelo " + m + " · esta combinación de color y acabado no está en el catálogo, a consultar" };
   var e = MUESTRAS.filter(function(x){ return x.id === estado.ejemplo; })[0];
   if(e && e.rot) return { clase:"tipo", txt:e.rot };
