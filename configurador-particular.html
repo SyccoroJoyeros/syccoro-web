@@ -17,7 +17,29 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO · configurador-particular.html · v0.4.18
+   SYCCORO · configurador-particular.html · v0.4.19
+   v0.4.19 (02/12): cuatro arreglos de la auditoría del 1/12.
+   (1) PAREJA «IGUALES» CON DOS GRABADOS: el paso promete «Si dejáis
+   uno en blanco, esa alianza va sin grabado», pero la alianza del
+   cuadro vacío salía con «Grabado tradicional (texto a indicar)» y
+   la joyería le presupuestaba un grabado que la pareja no quería.
+   Ahora se cumple: con un texto escrito y el otro en blanco, la del
+   blanco va sin grabado (sea la primera o la segunda). Con los dos en
+   blanco, las dos siguen con su grabado «a indicar», igual que con un
+   solo cuadro. La huella y los diseños compartidos no llevan texto y
+   no cambian. El resumen del guiado dice lo mismo que luego sale.
+   (2) MODO GUIADO, PASO DEL MODELO: el nombre («Modelo 601») salía
+   cruzado por la línea de la tarjeta, como tachado. El pie de la
+   tarjeta era un elemento en línea; ahora es un bloque.
+   (3) MODO GUIADO, PASO DEL COLOR: al elegir un combinado después de
+   un color liso (o al revés) quedaban los dos marcados. Hay dos
+   filas y solo se desmarcaba en una.
+   (4) PDF DEL DISEÑO: «DISEÑO», «joyería», «fabricación», «días», con
+   sus tildes (la letra del PDF las pinta: el nombre de la pareja ya
+   salía con ellas), y el nombre del archivo ya no se come letras
+   («Lucía y Begoña Núñez» quedaba en Luca_y_Begoa_Nez); el archivo
+   .json para la joyería, igual.
+   Va junto con el profesional v0.5.17 y Mis pedidos v0.3.3.
    v0.4.18 (09/10): la regla de los altos finos, entera. Regla del
    taller (Jorge, 09/10): la media caña se hace en 0,85 mm hasta 4,5 mm
    de ancho incluido; de 5,0 mm en adelante el alto mínimo es 1,00 mm.
@@ -1033,7 +1055,7 @@
   </button>
 
   <div class="nota-pie">
-    Configurador Particular Syccoro · v0.4.18 (base v0.23.1).
+    Configurador Particular Syccoro · v0.4.19 (base v0.23.1).
   </div>
 </main>
 
@@ -1807,7 +1829,9 @@ function descargarJSON(e){
     lineas:(e.lineas||[]).map(function(le){ return {cfg:le.cfg, cant:le.cant||1}; })};
   var blob=new Blob([JSON.stringify(datos,null,2)],{type:'application/json'});
   var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-  a.download='diseno-syccoro-'+String(e.cliente||'alianzas').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')+'.json';
+  var nomJ=String(e.cliente||'alianzas').toLowerCase();   /* v0.4.19 · sin comerse la ñ ni las vocales con tilde */
+  if(nomJ.normalize) nomJ=nomJ.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  a.download='diseno-syccoro-'+(nomJ.replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'alianzas')+'.json';
   document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(a.href);
   toastCarrito('Descargado. Llevad el PDF o este archivo a vuestra joyería y podrán pedir exactamente este diseño.');
 }
@@ -1935,7 +1959,7 @@ doc.setTextColor.apply(doc,GR); doc.text('+34 91 604 85 81',FC-11,FY+9.5);
   var HDR_H=25;
   var iso=document.querySelector('.iso');
   if(iso && iso.naturalWidth){ var lh=HDR_H-8, lw=lh*(iso.naturalWidth/iso.naturalHeight); try{ doc.addImage(iso.src,'PNG',MARG,(HDR_H-lh)/2,lw,lh); }catch(e){} }
-  doc.setFont('helvetica','bold'); doc.setFontSize(6); doc.setTextColor.apply(doc,VE); doc.text('DISENO DE ALIANZAS',W-MARG,7.5,{align:'right'});
+  doc.setFont('helvetica','bold'); doc.setFontSize(6); doc.setTextColor.apply(doc,VE); doc.text('DISEÑO DE ALIANZAS',W-MARG,7.5,{align:'right'});
   doc.setFontSize(19); doc.setTextColor.apply(doc,AZ); doc.text('#'+String(entry.id).slice(-6),W-MARG,18,{align:'right'});
   doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.setTextColor.apply(doc,GR); doc.text('Fecha: '+fechaStr,W-MARG,23,{align:'right'});
   doc.setDrawColor.apply(doc,VE); doc.setLineWidth(0.2); doc.line(MARG,HDR_H+0.5,W-MARG,HDR_H+0.5);
@@ -1947,7 +1971,7 @@ doc.setTextColor.apply(doc,GR); doc.text('+34 91 604 85 81',FC-11,FY+9.5);
   doc.setFillColor.apply(doc,GRC); doc.roundedRect(MARG,y,W-MARG*2,BLK_H,1.5,1.5,'F');
   doc.setDrawColor.apply(doc,GRB); doc.setLineWidth(0.12); doc.roundedRect(MARG,y,W-MARG*2,BLK_H,1.5,1.5,'S');
   doc.setFont('helvetica','bold'); doc.setFontSize(6); doc.setTextColor.apply(doc,VE);
-  doc.setCharSpace(0.5); doc.text('DISENO',MARG+5,y+5); doc.setCharSpace(0);
+  doc.setCharSpace(0.5); doc.text('DISEÑO',MARG+5,y+5); doc.setCharSpace(0);
   doc.setFontSize(10.5); doc.setTextColor.apply(doc,NG); doc.text(pdfTxt(entry.cliente||'--'),MARG+5,y+12.5);
   y+=BLK_H+5;
 
@@ -2030,11 +2054,12 @@ doc.setTextColor.apply(doc,GR); doc.text('+34 91 604 85 81',FC-11,FY+9.5);
   y+=3;
 
   /* Condiciones (según el modo) */
-  var URGENTE = 'Servicio de fabricacion urgente disponible (desde 5 dias laborables), sujeto a disponibilidad y costes adicionales.';
+  /* v0.4.19 · con tildes: la helvetica del PDF es Latin-1 y las pinta (el nombre de la pareja ya salía con ellas) */
+  var URGENTE = 'Servicio de fabricación urgente disponible (desde 5 días laborables), sujeto a disponibilidad y costes adicionales.';
   var bullets = [
-    'Diseno orientativo: vuestra joyeria confirmara medidas y detalles antes de fabricar.',
-    'Solicitad presupuesto de este diseno en vuestra joyeria de confianza, de las que trabajan con Syccoro.',
-    'Plazo orientativo de entrega: 10-20 dias (20-30 dias para modelos con grabados o engastes especiales).',
+    'Diseño orientativo: vuestra joyería confirmará medidas y detalles antes de fabricar.',
+    'Solicitad presupuesto de este diseño en vuestra joyería de confianza, de las que trabajan con Syccoro.',
+    'Plazo orientativo de entrega: 10-20 días (20-30 días para modelos con grabados o engastes especiales).',
     URGENTE];
   var INNERW = W-MARG*2-9;
   doc.setFont('helvetica','normal'); doc.setFontSize(6.5);
@@ -2045,14 +2070,18 @@ doc.setTextColor.apply(doc,GR); doc.text('+34 91 604 85 81',FC-11,FY+9.5);
   doc.setFillColor.apply(doc,GRC); doc.roundedRect(MARG,y,W-MARG*2,COND_H,1.5,1.5,'F');
   doc.setDrawColor.apply(doc,GRB); doc.setLineWidth(0.1); doc.roundedRect(MARG,y,W-MARG*2,COND_H,1.5,1.5,'S');
   doc.setFillColor.apply(doc,VE); doc.rect(MARG,y,1.0,COND_H,'F');
-  doc.setFont('helvetica','bold'); doc.setFontSize(6.5); doc.setTextColor.apply(doc,VE); doc.text('SOBRE ESTE DISENO',MARG+5,y+5);
+  doc.setFont('helvetica','bold'); doc.setFontSize(6.5); doc.setTextColor.apply(doc,VE); doc.text('SOBRE ESTE DISEÑO',MARG+5,y+5);
   doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.setTextColor.apply(doc,GR);
   var cyc=y+9;
   bLines.forEach(function(lines){ doc.text(lines,MARG+5,cyc); cyc+=lines.length*3.4; });
 
   /* v0.4.11 · «Diseno», no «Presupuesto_Coste»: esta hoja no lleva precios
      y el presupuesto lo da siempre la joyería. Mismo criterio que el .json. */
-  var nombre=(entry.cliente||'alianzas').replace(/[^a-zA-Z0-9 _-]/g,'').trim().replace(/ +/g,'_');
+  /* v0.4.19 · primero se quitan los acentos (ñ → n, ú → u) y luego lo que no valga para un nombre de archivo:
+     «Lucía y Begoña Núñez» quedaba en Luca_y_Begoa_Nez */
+  var nombreLimpio=String(entry.cliente||'alianzas');
+  if(nombreLimpio.normalize) nombreLimpio=nombreLimpio.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  var nombre=nombreLimpio.replace(/[^a-zA-Z0-9 _-]/g,'').trim().replace(/ +/g,'_') || 'alianzas';
   doc.save('Syccoro_Diseno_'+nombre+'_'+fechaStr.replace(/\//g,'-')+'.pdf');
 }
 
@@ -3355,7 +3384,7 @@ refrescar();
   .wmod.sel{border-color:var(--oro);box-shadow:0 0 0 1px var(--oro)}
   .wmod-thumb{aspect-ratio:1/1;background:var(--img-bg);display:flex;align-items:center;justify-content:center}
   .wmod-thumb img{width:86%;height:86%;object-fit:contain}
-  .wmod-meta{padding:10px 12px;border-top:1px solid var(--borde)}
+  .wmod-meta{display:block;padding:10px 12px;border-top:1px solid var(--borde)}   /* v0.4.19 · en línea, el borde cruzaba el nombre */
   .wmod-meta b{font-family:"Playfair Display",serif;font-size:16px;font-weight:600;display:block;color:var(--tinta)}
   .wmod-meta span{font-size:10.5px;color:var(--mute)}
 
@@ -3616,8 +3645,12 @@ window.SyccoroGuiado = (function(){
     if(!wiz.grabadoTipo) return 'Sin grabado (se puede añadir)';
     var n = escWiz(grabNombre(wiz) || nomGrabado(wiz.grabadoTipo));
     if(dos && wiz.modo === 'iguales' && !wiz.grabadoMismo){
-      var t1 = wiz.grabadoTxt  ? '«' + escWiz(wiz.grabadoTxt)  + '»' : 'sin texto';
-      var t2 = wiz.grabadoTxt2 ? '«' + escWiz(wiz.grabadoTxt2) + '»' : 'sin texto';
+      /* v0.4.19 · mismas palabras que el resultado: con un texto y el otro en blanco, la del blanco
+         va «sin grabado»; con los dos en blanco, «texto a indicar» (ver grabadoEnBlanco) */
+      var g1 = String(wiz.grabadoTxt  || '').trim(), g2 = String(wiz.grabadoTxt2 || '').trim();
+      var vacio = !grabPideTexto(wiz.grabadoTipo) ? 'sin texto' : ((!g1) !== (!g2) ? 'sin grabado' : 'texto a indicar');
+      var t1 = g1 ? '«' + escWiz(g1) + '»' : vacio;
+      var t2 = g2 ? '«' + escWiz(g2) + '»' : vacio;
       return n + ' · Alianza 1: ' + t1 + ' · Alianza 2: ' + t2;
     }
     return n + (wiz.grabadoTxt ? ' · «' + escWiz(wiz.grabadoTxt) + '»' : '');
@@ -3648,6 +3681,10 @@ window.SyccoroGuiado = (function(){
       + '</div>';
   }
   function nomGrabado(t){ var g=GRABADOS[t]; return g?g.n:t; }
+  var NOTA_GRAB_DOS = 'Un clásico del taller: cada alianza lleva grabado el nombre del otro. Si dejáis uno en blanco, esa alianza va sin grabado.';
+  var NOTA_GRAB_UNO = 'Si aún no lo tenéis claro, seguid sin grabado: se puede añadir al diseño en cualquier momento.';
+  /* v0.4.19 · ¿este grabado lleva un texto que escribir? Una huella o un diseño compartido, no. */
+  function grabPideTexto(t){ return !!t && t!=='huella' && t!=='corazon'; }
   /* v0.4.17 · variante del grabado en el asistente (posición o diseño), con las mismas
      claves que el configurador (GRAB_VARS). Se pinta bajo los tipos y se repinta sola. */
   function wizGrabVarHTML(){
@@ -3920,8 +3957,8 @@ window.SyccoroGuiado = (function(){
         + ((wiz.modo==='diferentes' && wiz.fase===2)
             ? '<p class="wiz-nota">Un clásico del taller: cada alianza lleva grabado el nombre del otro.</p>'
             : (wiz.tipo==='pareja' && wiz.modo==='iguales' && !wiz.grabadoMismo)
-              ? '<p class="wiz-nota">Un clásico del taller: cada alianza lleva grabado el nombre del otro. Si dejáis uno en blanco, esa alianza va sin grabado.</p>'
-              : '<p class="wiz-nota">Si aún no lo tenéis claro, seguid sin grabado: se puede añadir al diseño en cualquier momento.</p>');
+              ? '<p class="wiz-nota" id="wizGrabNota">'+NOTA_GRAB_DOS+'</p>'
+              : '<p class="wiz-nota" id="wizGrabNota">'+NOTA_GRAB_UNO+'</p>');
     }
     else if(base==='segunda'){
       html = '<div class="wiz-alian">Alianza 1 · lista</div>'
@@ -4037,6 +4074,9 @@ window.SyccoroGuiado = (function(){
           }
           if(uno) uno.hidden = !wiz.grabadoMismo;
           if(dos) dos.hidden =  wiz.grabadoMismo;
+          /* v0.4.19 · la nota cambia con la casilla: antes solo se leía «Si dejáis uno en blanco…»
+             al volver al paso, no al separar los grabados */
+          var nt=$('wizGrabNota'); if(nt) nt.textContent = wiz.grabadoMismo ? NOTA_GRAB_UNO : NOTA_GRAB_DOS;
           var foco = wiz.grabadoMismo ? t0 : t1;
           if(foco) foco.focus();
         });
@@ -4103,6 +4143,8 @@ window.SyccoroGuiado = (function(){
   /* ---------- elección y navegación ---------- */
   function elegir(base, valor, btn){
     var contenedor=btn.parentElement;
+    /* v0.4.19 · «color» pinta dos filas (un color / combinados): hay que desmarcar en las dos */
+    if(base==='color' && contenedor.parentElement) contenedor=contenedor.parentElement;
     contenedor.querySelectorAll('.sel').forEach(function(x){ x.classList.remove('sel'); });
     btn.classList.add('sel');
     switch(base){
@@ -4199,14 +4241,24 @@ window.SyccoroGuiado = (function(){
       estado.a2 = volcar(B, B.talla);
     } else {
       var D = snapshot();
-      estado.a1 = volcar(D, D.talla);
       /* v0.4.12 · si la pareja pidió dos grabados distintos, la segunda alianza
          se lleva el suyo. Y si lo dejaron en blanco a propósito, va sin grabado:
          no hereda el de la primera. */
       var D2 = snapshot();
       if(wiz.tipo==='pareja' && wiz.modo==='iguales' && !wiz.grabadoMismo){
         D2.grabadoTxt = wiz.grabadoTxt2 || '';
+        /* v0.4.19 · …y ahora de verdad. Solo se vaciaba el texto: el tipo seguía puesto y la alianza
+           salía con «Grabado tradicional (texto a indicar)». Con un texto escrito y el otro en
+           blanco, la del blanco se queda sin grabado, sea la primera o la segunda. Con los dos en
+           blanco no se toca nada: siguen «a indicar», como con un solo cuadro. Los grabados sin
+           texto (huella, diseños compartidos) tampoco se tocan. */
+        var b1 = !String(D.grabadoTxt||'').trim(), b2 = !String(D2.grabadoTxt||'').trim();
+        if(grabPideTexto(D.grabadoTipo) && b1 !== b2){
+          var enBlanco = b1 ? D : D2;
+          enBlanco.grabadoTipo=''; enBlanco.grabadoVar=''; enBlanco.grabadoTxt='';
+        }
       }
+      estado.a1 = volcar(D, D.talla);
       estado.a2 = volcar(D2, (wiz.tipo==='pareja') ? wiz.talla2 : D.talla);
     }
     cerrarWiz();

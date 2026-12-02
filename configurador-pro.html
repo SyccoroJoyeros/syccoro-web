@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Configurador de Alianzas · Syccoro</title>
 <!-- ============================================================
-   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.5.16
+   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.5.17
    (base v0.23.1 · la versión visible está también en el pie de la página)
 
    Herramienta EXCLUSIVA de joyerías aprobadas y del administrador. Es el
@@ -23,6 +23,30 @@
      el pedido NO se escribe. Antes de añadir ninguno, republicar reglas.
 
    HISTORIAL RECIENTE
+   v0.5.17 · (02/12) tanda 9 de la auditoría del 1/12: el modo PVP no enseña
+             nada del coste y un reintento no duplica el pedido.
+             (1) Diálogo «Tramitar pedido»: en PVP solo dice el total PVP
+             (antes decía «Total PRO … · Total PVP …» en los dos modos, con
+             la pareja delante).
+             (2) En PVP no se ve la referencia de fábrica: ni en el resumen
+             («Referencia completa» y su botón de copiar), ni en el grupo,
+             ni en las tarjetas de presupuestos. Es la regla del 29/08, que
+             el PDF ya cumplía y la pantalla no.
+             (3) Reintento seguro: el número WP se fija y se guarda en el
+             presupuesto ANTES de enviar. Si la respuesta se perdió, el
+             reintento busca ese número en `pedidosPro` y, si el pedido ya
+             está, lo da por tramitado en vez de crear otro. No añade ningún
+             campo al documento del pedido (la regla hasOnly sigue valiendo).
+             (4) Se cuentan alianzas (unidades), no líneas: en el diálogo, en
+             la tarjeta del presupuesto y en el aviso a Syccoro.
+             (5) Si el aviso por correo a Syccoro no puede salir, se dice
+             (antes el fallo se callaba). El pedido no se pierde: ya está en
+             Firestore.
+             (6) Tras tramitar, enlace «Ver en Mis pedidos».
+             (7) Modo guiado: el nombre del modelo ya no sale tachado y en
+             «color» no quedan dos opciones marcadas a la vez.
+             (8) PDF: condiciones con tildes, importes con coma decimal y un
+             nombre de archivo que ya no se come eñes ni vocales acentuadas.
    v0.5.16 · (09/10) la regla de los altos finos, entera.
              Regla del taller (Jorge, 09/10): la media caña se hace en
              0,85 mm hasta 4,5 mm de ancho incluido; de 5,0 mm en adelante
@@ -672,6 +696,11 @@
   .cc-tram:hover{filter:brightness(1.08)}
   .cc-tram-ok{display:block;width:100%;box-sizing:border-box;padding:9px;text-align:center;font-size:12px;font-weight:700;
     color:var(--verde);border:1px solid var(--verde);border-radius:8px;background:#f1f8f3}
+  /* v0.5.17 · enlace al historial bajo el sello, y nota de envío sin confirmar */
+  .cc-tram-ver{display:block;margin-top:8px;padding:10px;text-align:center;font-size:13px;font-weight:600;color:var(--tinta);
+    border:1px solid var(--borde);border-radius:8px;text-decoration:none;background:#fff}
+  .cc-tram-ver:hover{border-color:var(--tinta)}
+  .cc-tram-nota{display:block;margin-top:6px;font-size:12px;line-height:1.4;color:var(--mute);text-align:center}
 
   /* ---------- Modal guardar ---------- */
   .modal-ov{position:fixed;inset:0;z-index:200;background:rgba(18,55,129,.32);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -1017,7 +1046,7 @@
   </section>
 
   <div class="nota-pie">
-    Configurador Profesional Syccoro · v0.5.16 (base v0.23.1).
+    Configurador Profesional Syccoro · v0.5.17 (base v0.23.1).
   </div>
 </main>
 
@@ -2173,11 +2202,11 @@ function confirmarGuardar(){
     toastCarrito((reemplazarId!=null?'Actualizado: «':'Guardado para «')+cliente+'»'+sufijo);
   }
 }
-function toastCarrito(msg){
+function toastCarrito(msg, ms){   /* v0.5.17 · ms opcional: los avisos que importan duran más */
   var t=document.getElementById('toastCarrito');
   if(!t){ t=document.createElement('div'); t.id='toastCarrito'; t.className='toast-carrito'; document.body.appendChild(t); }
   t.textContent=msg; t.classList.add('on');
-  clearTimeout(t._to); t._to=setTimeout(function(){ t.classList.remove('on'); }, 2600);
+  clearTimeout(t._to); t._to=setTimeout(function(){ t.classList.remove('on'); }, ms||2600);
 }
 
 /* ---- Comparador (panel carrito), filtrado por el modo activo ---- */
@@ -2205,10 +2234,11 @@ function coincideBusqueda(e, q){
 function cardCarrito(e){
   var fecha=new Date(e.fecha);
   var fstr=fecha.toLocaleDateString('es-ES')+' · '+fecha.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
-  var nAl=e.lineas.length;
+  var nAl=unidadesDe(e.lineas), nLin=e.lineas.length;   /* v0.5.17 · alianzas = unidades, no líneas */
   var tipoTxt = e.tipo==='pareja' ? ('Pareja · '+nAl+' alianzas')
-              : e.tipo==='varias' ? ('Grupo · '+nAl+' alianza'+(nAl>1?'s':''))
+              : e.tipo==='varias' ? ('Grupo · '+nAl+' alianza'+(nAl>1?'s':'')+(nLin!==nAl?(' en '+nLin+' línea'+(nLin>1?'s':'')):''))
               : (nAl+' alianza'+(nAl>1?'s':''));
+  var verRef=(e.modo!=='pvp');   /* v0.5.17 · en PVP no se enseña la referencia de fábrica */
   var lineasHTML = e.lineas.map(function(le, li){
     var c=le.cfg, m=MODELO_POR_NUM[c.modelo];
     var nom = m?('Modelo '+m.num):('Modelo '+c.modelo);
@@ -2217,7 +2247,7 @@ function cardCarrito(e){
     return '<div class="cc-linea">'
       + '<div class="cc-thumb"><img data-cimg="'+e.id+'-'+li+'" alt=""></div>'
       + '<div class="cc-linea-info"><b>'+esc(nom)+' · Talla '+esc(c.talla)+(le.cant>1?(' · ×'+le.cant):'')+'</b>'
-      +   '<span>'+esc(det)+'</span><span class="cc-ref">'+esc(refCompleta(c))+'</span></div>'
+      +   '<span>'+esc(det)+'</span>'+(verRef?'<span class="cc-ref">'+esc(refCompleta(c))+'</span>':'')+'</div>'
       + '<div class="cc-linea-precio">'+eur(le.conIva*(le.cant||1))+'</div>'
       + '</div>';
   }).join('');
@@ -2243,7 +2273,13 @@ function cardTramitar(e){
   if(e.tramitado){
     var f=new Date(e.tramitado.fecha);
     var fstr=f.toLocaleDateString('es-ES')+' · '+f.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
-    return '<span class="cc-tram-ok">✅ Pedido '+esc(e.tramitado.numero)+' enviado ('+fstr+')</span>';
+    return '<span class="cc-tram-ok">✅ Pedido '+esc(e.tramitado.numero)+' enviado ('+fstr+')</span>'
+         + '<a class="cc-tram-ver" href="mis-pedidos.html">Ver en Mis pedidos</a>';   /* v0.5.17 */
+  }
+  /* v0.5.17 · un envío anterior no se llegó a confirmar: el reintento usa el mismo número y no duplica */
+  if(e.numeroPendiente){
+    return '<button type="button" class="cc-btn cc-tram" data-ctram="'+e.id+'">📤 Reintentar el envío</button>'
+         + '<span class="cc-tram-nota">El envío anterior no se confirmó. Al reintentar no se duplica el pedido.</span>';
   }
   return '<button type="button" class="cc-btn cc-tram" data-ctram="'+e.id+'">📤 Tramitar pedido</button>';
 }
@@ -2368,6 +2404,19 @@ function numeroPedidoPro(){
   var azar=Math.random().toString(36).slice(2,6).toUpperCase();
   return 'WP-'+String(d.getFullYear()).slice(2)+p2(d.getMonth()+1)+p2(d.getDate())+'-'+azar;
 }
+/* v0.5.17 · alianzas de un presupuesto o pedido = suma de cantidades (una línea «×3» son tres). */
+function unidadesDe(lineas){
+  var n=0;
+  (lineas||[]).forEach(function(le){ var c=parseInt(le && le.cant,10); n += (c>0 ? c : 1); });
+  return n;
+}
+/* v0.5.17 · ¿x es el presupuesto que se tramita (id) o su versión gemela (el mismo guardado en
+   el otro modo, coste↔PVP)? Para presupuestos antiguos sin lote, la gemela se reconoce por
+   cliente + fecha exacta. Es la misma regla que ya usaba el marcado de «tramitado». */
+function esMismoPresupuesto(x, e, id){
+  if(x.id===id) return true;
+  return (e.lote!=null) ? (x.lote===e.lote) : (x.cliente===e.cliente && x.fecha===e.fecha);
+}
 /* Recalcula coste Y pvp de cada línea desde su cfg real (snapshotPrecios
    ya lo hace de fábrica), con la cotización actual — no usa los importes
    guardados en el carrito, que pueden haber quedado desfasados. */
@@ -2407,8 +2456,14 @@ function abrirTramitar(id){
   if(build.error){ alert('Alguna alianza no tiene precio disponible (revisa la cotización del oro). No se puede tramitar todavía.'); return; }
   window._tramitarPendiente={id:id, entry:e, build:build};
   var res=document.getElementById('tramitarResumen');
-  if(res) res.textContent = 'Cliente: '+(e.cliente||'—')+' · '+e.lineas.length+' alianza'+(e.lineas.length>1?'s':'')
-    +' · Total PRO '+eur(build.totales.costeConIva)+' · Total PVP '+eur(build.totales.pvpConIva)
+  /* v0.5.17 · el resumen dice solo lo que el modo deja ver. En PVP se tramita con la pareja
+     delante: total PVP y nada más. El coste sigue viajando dentro del pedido (a Syccoro le
+     llega siempre) y se consulta pasando a PRO. Y se cuentan alianzas, no líneas. */
+  var nUd=unidadesDe(e.lineas);
+  if(res) res.textContent = 'Cliente: '+(e.cliente||'—')+' · '+nUd+' alianza'+(nUd>1?'s':'')
+    +(e.modo==='pvp'
+        ? ' · Total PVP '+eur(build.totales.pvpConIva)+' (IVA incluido)'
+        : ' · Total PRO '+eur(build.totales.costeConIva)+' · Total PVP '+eur(build.totales.pvpConIva))
     +'. Se enviará a Syccoro para su fabricación y confirmación.';
   var nota=document.getElementById('tramitarNota'); if(nota) nota.value='';
   var btn=document.getElementById('tramitarOK'); if(btn) btn.disabled=false;
@@ -2421,37 +2476,72 @@ function confirmarTramitar(){
   var btn=document.getElementById('tramitarOK'); if(btn) btn.disabled=true;
   var notaEl=document.getElementById('tramitarNota');
   var nota=(notaEl?notaEl.value:'').trim();
-  var numero=numeroPedidoPro();
   var e=pend.entry, build=pend.build, u=window.usuarioPro;
+  /* v0.5.17 · REINTENTO SEGURO. El número se fija UNA vez y se guarda en el presupuesto (y en
+     su gemelo) antes de enviar. Si un envío anterior llegó a Syccoro pero su respuesta se
+     perdió por el camino (mala cobertura, pestaña cerrada), el reintento encuentra ese número
+     en pedidosPro y lo da por tramitado: no nace un segundo pedido con otro número. El número
+     pendiente vive solo en este navegador; el documento del pedido no cambia de forma. */
+  var yaIntentado=!!e.numeroPendiente;
+  var numero=e.numeroPendiente || numeroPedidoPro();
+  if(!yaIntentado){
+    var arr0=cargarCarrito();
+    arr0.forEach(function(x){ if(esMismoPresupuesto(x, e, pend.id) && !x.tramitado) x.numeroPendiente=numero; });
+    guardarCarrito(arr0);
+    e.numeroPendiente=numero;
+  }
   var pedidoDoc={
     numero:numero, uid:u.uid, email:u.email||'', comercial:u.comercial||'',
     cliente:e.cliente||'', modoOrigen:e.modo,
     lineas:build.lineas, totales:build.totales, cotizacion:COTIZACION,
     nota:nota, estado:'pendiente', creado:firebase.firestore.FieldValue.serverTimestamp()
   };
-  window.db.collection('pedidosPro').add(pedidoDoc).then(function(ref){
-    /* Se marca en el archivo local — Y TAMBIÉN su versión gemela (el mismo
-       guardado en el otro modo, coste↔PVP): un presupuesto tramitado no puede
-       volver a enviarse desde ninguna de sus dos versiones. Para presupuestos
-       antiguos sin lote, la gemela se reconoce por cliente + fecha exacta. */
+  /* Se marca en el archivo local — Y TAMBIÉN su versión gemela (el mismo guardado en el otro
+     modo, coste↔PVP): un presupuesto tramitado no puede volver a enviarse desde ninguna de
+     sus dos versiones. */
+  function marcar(pedidoId){
     var arr=cargarCarrito();
-    var marca={numero:numero, fecha:new Date().toISOString(), pedidoId:ref.id};
+    var marca={numero:numero, fecha:new Date().toISOString(), pedidoId:pedidoId};
     arr.forEach(function(x){
-      if(x.id===pend.id){ x.tramitado=marca; return; }
-      var gemela = (e.lote!=null) ? (x.lote===e.lote)
-                                  : (x.cliente===e.cliente && x.fecha===e.fecha);
-      if(gemela && !x.tramitado) x.tramitado=marca;
+      if(!esMismoPresupuesto(x, e, pend.id)) return;
+      if(x.id===pend.id || !x.tramitado) x.tramitado=marca;
+      delete x.numeroPendiente;
     });
     guardarCarrito(arr);
     _tramitarEnviando=false;
     cerrarTramitar(); pintarCarrito();
-    toastCarrito('Pedido '+numero+' enviado a Syccoro.');
-    avisarTramitarPorEmail(numero, pedidoDoc, e, build);
-  }).catch(function(){
+  }
+  function fallo(){
     _tramitarEnviando=false;
     if(btn) btn.disabled=false;
-    toastCarrito('No se pudo enviar el pedido. Revisa la conexión e inténtalo de nuevo.');
-  });
+    pintarCarrito();   /* la tarjeta pasa a «Reintentar el envío» */
+    toastCarrito('No se pudo confirmar el envío. Revisa la conexión y pulsa «Reintentar»: el pedido no se duplicará.', 6000);
+  }
+  /* Si el aviso por correo a Syccoro no ha salido, se dice: el pedido está, pero nadie ha sido avisado. */
+  function trasAvisos(r){
+    if(r && r.syccoro===0)
+      toastCarrito('El pedido '+numero+' está recibido, pero el aviso por correo a Syccoro no ha podido salir. Si corre prisa, avísanos por teléfono.', 9000);
+  }
+  function crear(){
+    window.db.collection('pedidosPro').add(pedidoDoc).then(function(ref){
+      marcar(ref.id);
+      toastCarrito('Pedido '+numero+' enviado a Syccoro.', 4000);
+      avisarTramitarPorEmail(numero, pedidoDoc, e, build).then(trasAvisos);
+    }).catch(fallo);
+  }
+  if(!yaIntentado){ crear(); return; }
+  /* Reintento: ¿llegó el envío anterior? (la consulta va por uid, como en Mis pedidos) */
+  window.db.collection('pedidosPro').where('uid','==',u.uid).where('numero','==',numero).limit(1).get().then(function(qs){
+    if(qs && !qs.empty){
+      var d0=qs.docs[0], guardado=d0.data()||pedidoDoc;
+      marcar(d0.id);
+      toastCarrito('El pedido '+numero+' ya estaba recibido en Syccoro: no se ha duplicado.', 6000);
+      /* los avisos de aquel envío no llegaron a salir (su respuesta se perdió): salen ahora, con lo que se guardó */
+      avisarTramitarPorEmail(numero, guardado, e,
+        {lineas:(guardado.lineas&&guardado.lineas.length===build.lineas.length)?guardado.lineas:build.lineas,
+         totales:guardado.totales||build.totales}).then(trasAvisos);
+    } else crear();
+  }).catch(function(){ crear(); });   /* si la consulta falla, se envía como siempre */
 }
 /* Doble aviso a Syccoro con el JSON del pedido adjunto (respaldo si Drive
    fallara) + email al profesional con SU PDF adjunto (el mismo modo con el
@@ -2466,18 +2556,20 @@ function avisarTramitarPorEmail(numero, pedidoDoc, entry, build){
   var textoSyc = 'Pedido profesional '+numero+'\n'
     + 'Profesional: '+(pedidoDoc.comercial?pedidoDoc.comercial+' · ':'')+(pedidoDoc.email||'')+'\n'
     + 'Cliente de la joyería: '+(pedidoDoc.cliente||'—')+'\n'
-    + 'Alianzas: '+entry.lineas.length+'\n'
+    + 'Alianzas: '+unidadesDe(pedidoDoc.lineas)+(pedidoDoc.lineas.length!==unidadesDe(pedidoDoc.lineas)?(' (en '+pedidoDoc.lineas.length+' líneas)'):'')+'\n'   /* v0.5.17 · unidades, no líneas */
     + 'Total COSTE (con IVA): '+eur(pedidoDoc.totales.costeConIva)+'\n'
     + 'Total PVP dado al cliente (con IVA): '+eur(pedidoDoc.totales.pvpConIva)+'\n'
     + (pedidoDoc.nota?('Nota del profesional: '+pedidoDoc.nota+'\n'):'')
     + '\nRevisa y confirma en la calculadora. JSON del pedido adjunto.';
   var envios=[];
+  var avisosSyc=[];   /* v0.5.17 · cada aviso resuelve a true/false: así se sabe si alguno salió */
   EMAILS_SYCCORO_PRO.forEach(function(correo){
-    envios.push(db.collection('mail').add({
+    var pr=db.collection('mail').add({
       to:[correo],
       message:{subject:('Pedido profesional '+numero+' · '+(pedidoDoc.comercial||pedidoDoc.email||'')).slice(0,180), text:textoSyc,   /* v0.5.14 · tope: la extensión corta el asunto en 200 */
         attachments:[{filename:'pedido_'+numero+'.json', content:jsonTxt}]}
-    }).catch(function(){}));
+    }).then(function(){ return true; }).catch(function(){ return false; });
+    avisosSyc.push(pr); envios.push(pr);
   });
   if(pedidoDoc.email){
     /* Entrada «fresca»: mismas alianzas, importes del pedido (recalculados con
@@ -2505,7 +2597,10 @@ function avisarTramitarPorEmail(numero, pedidoDoc, entry, build){
       return db.collection('mail').add(m);
     }).catch(function(){}));
   }
-  return Promise.allSettled ? Promise.allSettled(envios) : Promise.all(envios).catch(function(){});
+  /* v0.5.17 · ninguna de estas promesas rechaza; se devuelve cuántos avisos a Syccoro salieron */
+  return Promise.all(envios).then(function(){
+    return Promise.all(avisosSyc).then(function(rs){ return {syccoro: rs.filter(function(ok){ return ok===true; }).length}; });
+  }).catch(function(){ return {syccoro:-1}; });
 }
 
 /* ====== PDF del presupuesto ======
@@ -2544,6 +2639,8 @@ function pdfTxt(s){
   s=s.replace(/[\u{1F000}-\u{1FFFF}]/gu,'').replace(/[\u{2600}-\u{27BF}]/gu,'');
   return s.replace(/[^\x09\x0A\x0D\x20-\xFF]/g,'');
 }
+/* v0.5.17 · importes del PDF con coma decimal, como las medidas y como la pantalla (antes «342.92 EUR») */
+function pdfImp(n){ return (Math.round(Number(n)*100)/100).toFixed(2).replace('.',','); }
 function pesoTxtPDF(le){ return (le.peso!=null) ? (Math.round(le.peso*1000)/1000).toFixed(3).replace('.',',')+' g' : '—'; }
 function descPDFLinea(c){
   var m=MODELO_POR_NUM[c.modelo];
@@ -2630,9 +2727,9 @@ doc.setTextColor.apply(doc,GR); doc.text(esPVP ? '+34 91 604 85 81' : '+34 630 9
        cifra que imprime: el 18K sale de aplicarle ley y recargo. */
     doc.setDrawColor.apply(doc,GRB); doc.line(W/2+4,y+3,W/2+4,y+BLK_H-3);
     doc.setFont('helvetica','bold'); doc.setFontSize(6); doc.setTextColor.apply(doc,VE);
-    doc.setCharSpace(0.5); doc.text('COTIZACION ORO FINO',W/2+10,y+5); doc.setCharSpace(0);
-    doc.setFontSize(10.5); doc.setTextColor.apply(doc,NG); doc.text(Number(entry.cotiz).toFixed(2)+' EUR/g',W/2+10,y+12.5);
-    doc.setFont('helvetica','italic'); doc.setFontSize(6.2); doc.setTextColor.apply(doc,GRL); doc.text('El precio puede variar si cambia la cotizacion',W/2+10,y+16);
+    doc.setCharSpace(0.5); doc.text('COTIZACIÓN ORO FINO',W/2+10,y+5); doc.setCharSpace(0);
+    doc.setFontSize(10.5); doc.setTextColor.apply(doc,NG); doc.text(pdfImp(entry.cotiz)+' EUR/g',W/2+10,y+12.5);
+    doc.setFont('helvetica','italic'); doc.setFontSize(6.2); doc.setTextColor.apply(doc,GRL); doc.text('El precio puede variar si cambia la cotización',W/2+10,y+16);
   }
   y+=BLK_H+5;
 
@@ -2706,8 +2803,8 @@ doc.setTextColor.apply(doc,GR); doc.text(esPVP ? '+34 91 604 85 81' : '+34 630 9
     var lineSin=le.sinIva*(le.cant||1), lineCon=le.conIva*(le.cant||1), lineY=bodyY+topHc+0.5, py=lineY+4.7;
     doc.setDrawColor.apply(doc,VE); doc.setLineWidth(0.2); doc.line(BOX_X+3,lineY,BOX_X+BOX_W-3,lineY);
     if(le.cant>1){ doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor.apply(doc,GRL); doc.text(le.cant+' uds',BOX_X+5,py); }
-    doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc,GR); doc.text('Sin IVA: '+lineSin.toFixed(2)+' EUR',BOX_X+BOX_W-58,py);
-    doc.setFont('helvetica','bold'); doc.setFontSize(9.5); doc.setTextColor.apply(doc,NG); doc.text(lineCon.toFixed(2)+' EUR',BOX_X+BOX_W-5,py,{align:'right'});
+    doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc,GR); doc.text('Sin IVA: '+pdfImp(lineSin)+' EUR',BOX_X+BOX_W-58,py);
+    doc.setFont('helvetica','bold'); doc.setFontSize(9.5); doc.setTextColor.apply(doc,NG); doc.text(pdfImp(lineCon)+' EUR',BOX_X+BOX_W-5,py,{align:'right'});
     /* marco + acento verde */
     doc.setDrawColor.apply(doc,GRB); doc.setLineWidth(0.12); doc.rect(BOX_X,bodyY,BOX_W,BODY_HC);
     doc.setFillColor.apply(doc,VE); doc.rect(BOX_X,bodyY,1.0,BODY_HC,'F');
@@ -2719,26 +2816,27 @@ doc.setTextColor.apply(doc,GR); doc.text(esPVP ? '+34 91 604 85 81' : '+34 630 9
   var sub=entry.totalSinIva||0, iva=sub*0.21, total=entry.totalConIva||0;
   var TX=W*0.50;
   doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor.apply(doc,GR);
-  doc.text('Subtotal sin IVA',TX,y+4); doc.setTextColor.apply(doc,NG); doc.text(sub.toFixed(2)+' EUR',W-MARG,y+4,{align:'right'});
-  doc.setTextColor.apply(doc,GR); doc.text('IVA 21%',TX,y+9.5); doc.setTextColor.apply(doc,NG); doc.text('+ '+iva.toFixed(2)+' EUR',W-MARG,y+9.5,{align:'right'});
+  doc.text('Subtotal sin IVA',TX,y+4); doc.setTextColor.apply(doc,NG); doc.text(pdfImp(sub)+' EUR',W-MARG,y+4,{align:'right'});
+  doc.setTextColor.apply(doc,GR); doc.text('IVA 21%',TX,y+9.5); doc.setTextColor.apply(doc,NG); doc.text('+ '+pdfImp(iva)+' EUR',W-MARG,y+9.5,{align:'right'});
   y+=13;
   var TOT_W=W-MARG-TX, TOT_H=11;
   doc.setFillColor.apply(doc,AZ); doc.roundedRect(TX,y,TOT_W,TOT_H,1,1,'F');
   doc.setTextColor.apply(doc,WHT); doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.text('TOTAL CON IVA',TX+5,y+TOT_H/2+0.5,{baseline:'middle'});
-  doc.setFontSize(13); doc.text(total.toFixed(2)+' EUR',TX+TOT_W-4,y+TOT_H/2+0.5,{align:'right',baseline:'middle'});
+  doc.setFontSize(13); doc.text(pdfImp(total)+' EUR',TX+TOT_W-4,y+TOT_H/2+0.5,{align:'right',baseline:'middle'});
   y+=TOT_H+5;
 
   /* Condiciones (según el modo) */
-  var URGENTE = 'Servicio de fabricacion urgente disponible (desde 5 dias laborables), sujeto a disponibilidad y costes adicionales.';
+  /* v0.5.17 · con tildes: la helvetica del PDF es Latin-1 y las pinta (el nombre del cliente ya salía con ellas) */
+  var URGENTE = 'Servicio de fabricación urgente disponible (desde 5 días laborables), sujeto a disponibilidad y costes adicionales.';
   var bullets = esPVP
-    ? ['Fabricacion personalizada segun la configuracion seleccionada.',
-       'Presupuesto valido durante la semana de la fecha de calculo.',
-       'Plazo orientativo de entrega: 10-20 dias (20-30 dias para modelos con grabados o engastes especiales).',
+    ? ['Fabricación personalizada según la configuración seleccionada.',
+       'Presupuesto válido durante la semana de la fecha de cálculo.',
+       'Plazo orientativo de entrega: 10-20 días (20-30 días para modelos con grabados o engastes especiales).',
        URGENTE]
-    : ['Presupuesto valido durante la semana de la fecha de calculo.',
-       'El peso indicado es una aproximacion; el peso definitivo se confirma una vez fabricada la alianza.',
-       'El precio definitivo sera calculado con la media de la cotizacion semanal del oro.',
-       'Plazo orientativo de entrega: 10-20 dias (20-30 dias para modelos con grabados o engastes especiales).',
+    : ['Presupuesto válido durante la semana de la fecha de cálculo.',
+       'El peso indicado es una aproximación; el peso definitivo se confirma una vez fabricada la alianza.',
+       'El precio definitivo será calculado con la media de la cotización semanal del oro.',
+       'Plazo orientativo de entrega: 10-20 días (20-30 días para modelos con grabados o engastes especiales).',
        URGENTE];
   var INNERW = W-MARG*2-9;
   doc.setFont('helvetica','normal'); doc.setFontSize(6.5);
@@ -2754,7 +2852,11 @@ doc.setTextColor.apply(doc,GR); doc.text(esPVP ? '+34 91 604 85 81' : '+34 630 9
   var cyc=y+9;
   bLines.forEach(function(lines){ doc.text(lines,MARG+5,cyc); cyc+=lines.length*3.4; });
 
-  var nombre=(entry.cliente||'presupuesto').replace(/[^a-zA-Z0-9 _-]/g,'').trim().replace(/ +/g,'_');
+  /* v0.5.17 · primero se quitan los acentos (ñ → n, ú → u) y luego lo que no valga para un nombre de archivo:
+     «Lucía y Begoña Núñez» quedaba en Luca_y_Begoa_Nez */
+  var nombreLimpio=String(entry.cliente||'presupuesto');
+  if(nombreLimpio.normalize) nombreLimpio=nombreLimpio.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  var nombre=nombreLimpio.replace(/[^a-zA-Z0-9 _-]/g,'').trim().replace(/ +/g,'_') || 'presupuesto';
   var filename='Syccoro_Presupuesto_'+nombre+'_'+(esPVP?'PVP':'PRO')+'_'+fechaStr.replace(/\//g,'-')+'.pdf';
   if(salida==='base64'){
     return { filename:filename, base64: doc.output('datauristring').split(',')[1] };
@@ -3440,13 +3542,14 @@ function resumenCard(c, etiqueta, extraDerecha){
     +     (etiqueta?'<div class="res-eti">'+esc(etiqueta)+(extraDerecha?' · '+esc(extraDerecha):'')+'</div>':'')
     +   '</div>'
     +   '<dl class="res-grid">'+filasHTML+'</dl>'
-    +   '<div class="res-foot">'
+    +   (MODO_PRECIO==='pvp' ? '' :   /* v0.5.17 · en PVP (vista de cliente) no se enseña la referencia de fábrica */
+          '<div class="res-foot">'
     +     '<div class="res-code"><div class="rotulo">Referencia completa</div><div class="valor">'+esc(ref)+'</div></div>'
     +     '<button class="res-copiar" type="button" data-copiar="'+esc(ref)+'">'
     +       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>'
     +       '<span class="cp-txt">Copiar referencia</span>'
     +     '</button>'
-    +   '</div>'
+    +   '</div>')
     +   bloquePrecioCard(c)
     + '</div></div>';
 }
@@ -3489,7 +3592,7 @@ function pintarGrupoLista(){
       + '<div class="gitem-info">'
       +   '<b>'+esc(nom)+' · Talla '+esc(c.talla)+(it.cant>1?(' · ×'+it.cant):'')+'</b>'
       +   '<span>'+esc(det)+'</span>'
-      +   '<span class="gitem-ref">'+esc(refCompleta(c))+'</span>'
+      +   (MODO_PRECIO==='pvp' ? '' : '<span class="gitem-ref">'+esc(refCompleta(c))+'</span>')   /* v0.5.17 */
       +   (function(){ var v=precioVista(c); if(v.sinCotiz||v.error) return ''; var n=it.cant||1; return '<span class="gitem-precio">'+(n>1?(eur(v.conIva)+' × '+n+' = '):'')+'<b>'+eur(v.conIva*n)+'</b> con IVA</span>'; })()
       + '</div>'
       + '<div class="gitem-acc">'
@@ -4025,7 +4128,7 @@ refrescar();
   .wmod.sel{border-color:var(--oro);box-shadow:0 0 0 1px var(--oro)}
   .wmod-thumb{aspect-ratio:1/1;background:var(--img-bg);display:flex;align-items:center;justify-content:center}
   .wmod-thumb img{width:86%;height:86%;object-fit:contain}
-  .wmod-meta{padding:10px 12px;border-top:1px solid var(--borde)}
+  .wmod-meta{display:block;padding:10px 12px;border-top:1px solid var(--borde)}   /* v0.5.17 · display:block: en línea, el filete tachaba el nombre del modelo */
   .wmod-meta b{font-family:"Playfair Display",serif;font-size:16px;font-weight:600;display:block;color:var(--tinta)}
   .wmod-meta span{font-size:10.5px;color:var(--mute)}
 
@@ -4760,6 +4863,8 @@ window.SyccoroGuiado = (function(){
   /* ---------- elección y navegación ---------- */
   function elegir(base, valor, btn){
     var contenedor=btn.parentElement;
+    /* v0.5.17 · «color» pinta dos filas (un color / combinados): hay que desmarcar en las dos */
+    if(base==='color' && contenedor.parentElement) contenedor=contenedor.parentElement;
     contenedor.querySelectorAll('.sel').forEach(function(x){ x.classList.remove('sel'); });
     btn.classList.add('sel');
     switch(base){

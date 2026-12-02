@@ -6,7 +6,21 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Mis pedidos · Syccoro</title>
 <!-- ============================================================
-   MIS PEDIDOS · mis-pedidos.html · v0.3.2
+   MIS PEDIDOS · mis-pedidos.html · v0.3.3
+   v0.3.3 (02/12): (1) VISTA PRO / PVP. Esta página enseñaba «tu coste»
+   y el peso de cada alianza también en los pedidos tramitados en PVP,
+   y desde el configurador profesional v0.5.17 se llega aquí con un
+   toque nada más tramitar —muchas veces con la pareja delante—. Ahora
+   hay un conmutador PRO | PVP con el mismo significado que el del
+   configurador, y arranca en el modo en que se dejó aquel (misma clave
+   de este navegador, 'syccoro_cfg_modo'). En PVP no sale ni un coste
+   ni un peso: los pedidos tramitados en PVP enseñan su total PVP y los
+   tramitados en PRO no enseñan importe (su PVP no tiene por qué ser el
+   que se dio al cliente). En PRO todo sigue como estaba.
+   (2) ALIANZAS, NO LÍNEAS. «Ver detalle (2 alianzas)» contaba líneas:
+   un grupo de 3 + 2 decía 2. Ahora suma las cantidades: «5 alianzas en
+   2 líneas», igual que el configurador y el aviso que recibe Syccoro.
+   La página sigue siendo de solo lectura: no escribe nada en la nube.
    v0.3.2 (09/10): el detalle de cada alianza cuenta también las piedras
    adicionales (cfg.engExtra) y nombra el grabado con su tipo y variante
    —«grabado tradicional (interior)», «grabado mapamundi»—, lleve ya
@@ -149,6 +163,16 @@ a.serv:hover .abrir{background:var(--oro);border-color:var(--oro)}
 .ped-linea span{display:block;color:var(--gris);font-size:.82rem;margin-top:2px}
 .ped-vacio{color:var(--gris);font-style:italic;font-size:.9rem}
 
+/* ---- v0.3.3 · conmutador de vista PRO | PVP ---- */
+.vista{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+.vista-rot{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);font-weight:600}
+.vista-seg{display:inline-flex;background:#EFEBE2;border:1px solid var(--linea);border-radius:24px;padding:3px}
+.vista-seg button{appearance:none;border:0;background:transparent;font-family:inherit;font-size:.9rem;font-weight:600;
+  color:var(--gris);min-width:72px;min-height:44px;padding:0 20px;border-radius:21px;cursor:pointer;letter-spacing:.04em}
+.vista-seg button[aria-pressed="true"]{background:var(--az);color:#fff}
+.vista-seg button:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+.vista-nota{font-size:.86rem;color:var(--gris);flex:1 1 220px}
+
 /* ---- Menú de navegación (desplegable de cabecera) ---- */
 .menu-nav{position:relative;display:inline-block}
 .menu-nav>button{appearance:none;background:none;border:0;font-family:inherit;font-size:.88rem;font-weight:600;
@@ -240,6 +264,15 @@ footer #redesEnlaces a:hover{color:var(--oro)}
       <h1>Mis pedidos</h1>
       <p>Aquí tienes los pedidos que has tramitado desde la web, con su estado al día:
       los del configurador con tarifas y los del servicio Alianzas&nbsp;Express.</p>
+      <!-- v0.3.3 · mismo conmutador y mismo significado que en el configurador profesional -->
+      <div class="vista" id="vistaCaja">
+        <span class="vista-rot" id="vistaRot">Vista</span>
+        <div class="vista-seg" role="group" aria-labelledby="vistaRot">
+          <button type="button" data-vista="coste" aria-pressed="true">PRO</button>
+          <button type="button" data-vista="pvp" aria-pressed="false">PVP</button>
+        </div>
+        <span class="vista-nota" id="vistaNota" aria-live="polite"></span>
+      </div>
     </div>
 
     <div class="bloque">
@@ -468,11 +501,50 @@ const REDES_SYCCORO = {
     }
     return partes.join(' · ');
   }
+  /* v0.3.3 · VISTA PRO | PVP. Es la misma preferencia que el conmutador del configurador
+     profesional (misma clave de este navegador): quien está trabajando en PVP con la pareja
+     delante llega aquí en PVP. Solo se guarda en este navegador; en la nube no se escribe nada. */
+  const MODO_KEY = 'syccoro_cfg_modo';
+  let VISTA = (function(){ try{ return localStorage.getItem(MODO_KEY) === 'pvp' ? 'pvp' : 'coste'; }catch(e){ return 'coste'; } })();
+  let redibujaPro = null;   /* la deja cargarPedidos(): repinta la lista sin volver a leer */
+  function pintaVista(){
+    document.querySelectorAll('#vistaCaja [data-vista]').forEach(function(b){
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-vista') === VISTA));
+    });
+    const nota = document.getElementById('vistaNota');
+    if(nota) nota.textContent = (VISTA === 'pvp')
+      ? 'Sin costes ni pesos: para consultarlo con el cliente delante.'
+      : 'Con tus costes y los pesos de cada alianza.';
+  }
+  document.querySelectorAll('#vistaCaja [data-vista]').forEach(function(b){
+    b.addEventListener('click', function(){
+      const v = b.getAttribute('data-vista') === 'pvp' ? 'pvp' : 'coste';
+      if(v === VISTA) return;
+      VISTA = v;
+      try{ localStorage.setItem(MODO_KEY, v); }catch(e){}
+      pintaVista();
+      if(redibujaPro) redibujaPro();
+    });
+  });
+  pintaVista();
+  /* v0.3.3 · alianzas = suma de cantidades (una línea «×3» son tres), como en el configurador v0.5.17 */
+  function unidadesDe(lineas){
+    let n = 0;
+    (lineas || []).forEach(function(l){ const c = parseInt(l && l.cant, 10); n += (c > 0 ? c : 1); });
+    return n;
+  }
   function cardPro(p){
     const esPvp = p.modoOrigen === 'pvp';
+    const vistaPvp = (VISTA === 'pvp');
     const t = p.totales || {};
     let tot;
-    if(esPvp){
+    if(vistaPvp){
+      /* Vista PVP: ni un coste ni un peso en toda la lista. El pedido tramitado en PRO no enseña
+         importe: su PVP calculado no tiene por qué ser el que la joyería dio a su cliente. */
+      tot = esPvp
+        ? 'Total PVP: <b>' + eur(t.pvpConIva) + '</b> con IVA'
+        : '<span class="sec">Tramitado en PRO · el importe se ve en la vista PRO</span>';
+    } else if(esPvp){
       tot = 'Total PVP: <b>' + eur(t.pvpConIva) + '</b> con IVA' +
         (t.costeConIva > 0 ? ' <span class="sec">· tu coste: ' + eur(t.costeSinIva) +
           ' sin IVA · ' + eur(t.costeConIva) + ' con IVA</span>' : '');
@@ -483,9 +555,9 @@ const REDES_SYCCORO = {
       const c = l.cfg || {};
       return '<div class="ped-linea"><b>Modelo ' + esc(c.modelo || '—') + ' · Talla ' + esc(c.talla || '—') +
         ((l.cant || 1) > 1 ? ' · ×' + l.cant : '') + '</b>' +
-        '<span>' + esc(descLinea(c)) + (l.peso > 0 ? ' · peso≈ ' + esc(gr(l.peso)) : '') + '</span></div>';
+        '<span>' + esc(descLinea(c)) + (l.peso > 0 && !vistaPvp ? ' · peso≈ ' + esc(gr(l.peso)) : '') + '</span></div>';
     }).join('');
-    const n = (p.lineas || []).length;
+    const nLin = (p.lineas || []).length, n = unidadesDe(p.lineas);   /* v0.3.3 · unidades, no líneas */
     return '<div class="ped-card">' +
       '<div class="ped-cab"><span class="ped-fecha"><b>' + esc(p.numero || '') + '</b> · ' +
         esc(fechaTxt(p.creado)) + '</span>' +
@@ -495,7 +567,8 @@ const REDES_SYCCORO = {
       '<div class="ped-tot">' + tot + '</div>' +
       (p.nota ? '<div class="ped-nota">📝 ' + esc(p.nota) + '</div>' : '') +
       (lineas ? '<details class="ped-det"><summary>Ver detalle (' + n +
-        (n === 1 ? ' alianza' : ' alianzas') + ')</summary>' + lineas + '</details>' : '') +
+        (n === 1 ? ' alianza' : ' alianzas') +
+        (nLin !== n ? ' en ' + nLin + (nLin === 1 ? ' línea' : ' líneas') : '') + ')</summary>' + lineas + '</details>' : '') +
       '</div>';
   }
   function cardExpress(p){
@@ -539,6 +612,7 @@ const REDES_SYCCORO = {
       if(b){ b.addEventListener('click', function(){ n = Math.min(n + POR_BLOQUE, pedidos.length); dibuja(); }); }
     }
     dibuja();
+    return dibuja;   /* v0.3.3 · para repintar al cambiar de vista sin perder cuántos se están viendo */
   }
   function fallo(id){
     document.getElementById(id).innerHTML =
@@ -548,8 +622,8 @@ const REDES_SYCCORO = {
     /* where por uid SIN orderBy: el orden se hace aquí (sin índice compuesto) */
     db.collection('pedidosPro').where('uid', '==', uid).get().then(function(snap){
       const arr = []; snap.forEach(function(d){ arr.push(d.data() || {}); });
-      pintar('listaPro', ordenar(arr), cardPro,
-        'Aún no has tramitado ningún pedido desde el configurador.');
+      redibujaPro = pintar('listaPro', ordenar(arr), cardPro,
+        'Aún no has tramitado ningún pedido desde el configurador.') || null;
     }).catch(function(){ fallo('listaPro'); });
     db.collection('pedidosExpress').where('uid', '==', uid).get().then(function(snap){
       const arr = []; snap.forEach(function(d){ arr.push(d.data() || {}); });

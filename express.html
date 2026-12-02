@@ -2,7 +2,18 @@
 <html lang="es">
 <head>
 <!-- ============================================================
-   ALIANZAS EXPRESS · express.html · v0.5.7
+   ALIANZAS EXPRESS · express.html · v0.5.8
+   v0.5.8 (02/12): dos arreglos de la auditoría del 1/12.
+   (1) UN REINTENTO YA NO DUPLICA EL PEDIDO. Si el envío fallaba (o
+   llegaba a Syccoro y lo que se perdía era la respuesta, que con mala
+   cobertura pasa), al pulsar otra vez «Tramitar» nacía un segundo
+   pedido con otro número, y el stock se habría descontado dos veces
+   al importarlos. Ahora el número se fija una vez y se guarda en este
+   navegador mientras el envío no se confirme; el reintento del mismo
+   pedido usa ese número y antes mira si ya está recibido: si lo está,
+   lo da por tramitado. El documento del pedido no cambia de forma.
+   (2) UN PORTE DE 0 € ES 0 €. Si el taller publica el envío a 0, la
+   página ponía 10 €. Los 10 € quedan solo para cuando no hay dato.
    v0.5.7 (29/08): tanda de la auditoría, tres arreglos.
    (1) «Tus pedidos» habla claro: el distintivo de estado enseñaba la
    clave interna («aceptado», «pendiente»). Ahora dice lo mismo que
@@ -454,7 +465,7 @@ function precioTalla(t){
   var x = ps[String(t)];
   return (x && x.e > 0 && x.p > 0) ? x : null;
 }
-function envioWeb(){ return (semDoc && semDoc.envio > 0) ? semDoc.envio : 10; }
+function envioWeb(){ return (semDoc && typeof semDoc.envio === 'number' && isFinite(semDoc.envio) && semDoc.envio >= 0) ? semDoc.envio : 10; }   /* v0.5.8 · 0 € es 0 €; 10 € solo si no hay dato */
 function ivaWeb(){ return (semDoc && semDoc.ivaPct > 0) ? semDoc.ivaPct : 21; }
 function fmtEur(n){ return n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
 function fmtPeso(n){ return n.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 3 }) + ' g'; }
@@ -606,29 +617,52 @@ function guardarPedido(){
     pintarTallas(); pintarResumen();
     return;
   }
-  var numero = numeroPedido();
   var nota = (el('pedNota').value || '').trim();
-  db.collection('pedidosExpress').add({
-    numero: numero,
-    uid: usuario.uid,
-    email: usuario.email || '',
-    producto: PRODUCTO_ID,
-    lineas: lineas,
-    unidades: total,
-    nota: nota,
-    estado: 'pendiente',
-    creado: firebase.firestore.FieldValue.serverTimestamp()
-  }).then(function(){
+  /* v0.5.8 · REINTENTO SEGURO. El número se fija una vez y se guarda en este navegador (con lo que
+     se pide) hasta que el envío se confirme. Si se reintenta el MISMO pedido, se usa ese número y
+     antes se mira si el envío anterior llegó: entonces no se crea otro. El pedido que se escribe en
+     la nube es el de siempre, con los mismos campos. */
+  var clave = JSON.stringify([usuario.uid, lineas, nota]);
+  var previo = leerIntento();
+  var reintento = !!(previo && previo.clave === clave && previo.numero);
+  var numero = reintento ? previo.numero : numeroPedido();
+  if(!reintento) guardarIntento({ clave: clave, numero: numero });
+  function hecho(yaEstaba){
+    guardarIntento(null);
     pedido = {}; el('pedNota').value = '';
     pintarTallas(); pintarResumen(); cargarMisPedidos();
-    toast('Pedido ' + numero + ' tramitado. Te llegará una copia por email.');
+    toast(yaEstaba ? ('El pedido ' + numero + ' ya estaba recibido: no se ha duplicado. Te llegará una copia por email.')
+                   : ('Pedido ' + numero + ' tramitado. Te llegará una copia por email.'));
     avisarPorEmail(numero, lineas, total, nota);
-  }).catch(function(){
+  }
+  function fallo(){
     el('btnGuardarPedido').disabled = false;
-    toast('No se pudo guardar el pedido. Revisa la conexión e inténtalo de nuevo.');
-  });
+    toast('No se pudo confirmar el envío. Revisa la conexión y vuelve a pulsar: el pedido no se duplicará.');
+  }
+  function crear(){
+    db.collection('pedidosExpress').add({
+      numero: numero,
+      uid: usuario.uid,
+      email: usuario.email || '',
+      producto: PRODUCTO_ID,
+      lineas: lineas,
+      unidades: total,
+      nota: nota,
+      estado: 'pendiente',
+      creado: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(function(){ hecho(false); }).catch(fallo);
+  }
+  if(!reintento){ crear(); return; }
+  /* ¿llegó el envío anterior? (la consulta va por uid, como la lista «Mis pedidos» de esta página) */
+  db.collection('pedidosExpress').where('uid', '==', usuario.uid).where('numero', '==', numero).limit(1).get()
+    .then(function(qs){ if(qs && !qs.empty) hecho(true); else crear(); })
+    .catch(function(){ crear(); });   /* si la consulta falla, se envía como siempre */
   }, 0);
 }
+/* v0.5.8 · el intento de envío sin confirmar: { clave, numero }. Solo vive en este navegador. */
+var INTENTO_KEY = 'syccoro_express_intento';
+function leerIntento(){ try{ return JSON.parse(localStorage.getItem(INTENTO_KEY) || 'null'); }catch(e){ return null; } }
+function guardarIntento(v){ try{ if(v) localStorage.setItem(INTENTO_KEY, JSON.stringify(v)); else localStorage.removeItem(INTENTO_KEY); }catch(e){} }
 
 /* ============ Mis pedidos ============ */
 function fechaTxt(ts){
