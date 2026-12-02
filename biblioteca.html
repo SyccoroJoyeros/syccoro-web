@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Biblioteca Syccoro · Aprende todo sobre alianzas de boda</title>
+<title>Biblioteca Syccoro · Guías para elegir alianzas de boda</title>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -160,7 +160,30 @@ function cdnSustituye(im, url){
 </script>
 <style>
 /* ============================================================
-   BIBLIOTECA SYCCORO · biblioteca.html · v0.26.10
+   BIBLIOTECA SYCCORO · biblioteca.html · v0.27.0
+   v0.27.0 (02/12): LA GUÍA DE TALLAS, COMPLETA Y EN SU SITIO. A
+   petición de Jorge la guía de tallas sale de la portada y vive aquí:
+   (1) El conversor azul de la portada (tallas 06 a 36, diámetro,
+   contorno, EE. UU., Reino Unido, Francia/Alemania, Países Bajos y la
+   talla antigua del Tatum de madera, con la misma tabla oficial)
+   sustituye a la «Tabla de referencia», que solo traía las pares de la
+   06 a la 30 y mandaba al conversor de la portada. Ancla interior
+   #conversor (dada de alta en ANCLAS) y ?talla=NN para abrirlo con un
+   número ya puesto: biblioteca.html?talla=16#conversor.
+   (2) La regla de la casa, dictada por Jorge: fina o de ancho normal,
+   la más ajustada (que no gire ni se salga); muy ancha, media o una
+   talla más; con piedras, la exacta (una alianza engastada no se
+   agranda: cede por la perforación). Ante la duda, mejor justa que
+   grande: medio número se da con la lastra; achicar obliga a cortar y
+   soldar y se pierde el matizado. Si no está clara la talla, sin
+   piedras y engaste después.
+   (3) Cada idea, una vez: la resta del 40 queda en «¿Qué es la talla?»
+   y en el paso 3; la hora y la temperatura, solo en el paso 1; los
+   recuadros fijos (consejo, taller, error frecuente, mesa del joyero)
+   cuentan ahora cosas distintas. FAQ sin repetir lo de arriba.
+   (4) Trato: vosotros a la pareja en toda la biblioteca («Lo que
+   aprenderéis», «vuestra garantía»…; el menú dice «Diseñar alianza»); el
+   profesional sigue de tú. Sello de actualización por guía (MES_GUIA).
    v0.26.10 (29/08): REMATES DE LA AUDITORÍA, en cuatro frentes.
    (1) ANCLAS INTERIORES. Los enlaces a #contraste (Guías 01 y 02) y a
    #acabados-resistencia (FAQ de la Guía 05) CERRABAN la guía y devolvían
@@ -975,13 +998,43 @@ details .resp{padding:0 20px 18px;color:var(--gris);font-size:.94rem}
 .medidor .cota-d{font-family:'Playfair Display',serif;font-size:15px;fill:var(--az-noche)}
 .medidor .leyenda{font-family:'Source Sans 3',sans-serif;font-size:10px;letter-spacing:1.2px;fill:#8A8578;text-transform:uppercase}
 
-/* Tabla de tallas */
-.tallas-tabla{overflow-x:auto;margin:24px 0 6px}
-.tallas-tabla table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:360px}
-.tallas-tabla th,.tallas-tabla td{padding:10px 12px;border-bottom:1px solid var(--linea);text-align:center}
-.tallas-tabla th{font-family:'Source Sans 3',sans-serif;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--oro-texto);font-weight:700}
-.tallas-tabla td:first-child{font-family:'Playfair Display',serif;font-size:1.06rem;color:var(--az-noche)}
-.tallas-tabla tr:last-child td{border-bottom:none}
+/* v0.27 · Conversor de tallas (viene de la portada) */
+.conversor{background:var(--az-noche);color:#fff;border:1px solid rgba(229,211,168,.5);border-radius:4px;padding:30px 28px 26px;margin:22px 0 10px;position:relative;overflow:hidden}
+.conversor::before{content:"";position:absolute;width:280px;height:280px;border:32px solid rgba(255,255,255,.04);border-radius:50%;right:-110px;top:-120px;pointer-events:none}
+.conv-lb{display:block;position:relative;text-align:center;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--oro-claro);font-weight:600}
+.talla-sel{display:flex;align-items:center;justify-content:center;gap:24px;margin:16px 0 24px;position:relative}
+.talla-sel button{width:52px;height:52px;border-radius:50%;border:1px solid rgba(229,211,168,.55);background:transparent;color:var(--oro-claro);font-size:1.5rem;line-height:1;cursor:pointer;transition:background .2s,opacity .2s;font-family:inherit;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.talla-sel button:hover{background:rgba(229,211,168,.15)}
+.talla-sel button:disabled{opacity:.3;cursor:default;background:transparent}
+.talla-sel button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.talla-num{font-family:'Playfair Display',serif;font-size:3.6rem;color:#fff;min-width:120px;text-align:center;line-height:1}
+.talla-num small{display:block;font-family:'Source Sans 3',sans-serif;font-size:.72rem;letter-spacing:.18em;color:#A9B7D6;text-transform:uppercase;margin-top:8px}
+.equiv{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.14);position:relative}
+.equiv div{background:var(--az-noche);padding:13px 16px}
+.equiv .k{display:block;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:#A9B7D6}
+.equiv .v{display:block;font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--oro-claro);margin-top:2px}
+@media(max-width:600px){.equiv{grid-template-columns:repeat(2,1fr)}.conversor{padding:26px 18px 22px}}
+.madera-caja{margin-top:14px;background:rgba(255,255,255,.06);border:1px solid rgba(229,211,168,.35);border-radius:4px;padding:12px 14px;position:relative}
+.madera-tog{display:flex;gap:10px;align-items:center;font-size:.9rem;color:#C7D2E8;cursor:pointer;user-select:none;min-height:32px}
+.madera-tog input{accent-color:var(--oro);width:20px;height:20px;min-width:20px;cursor:pointer}
+.madera-eq{margin-top:9px;font-size:.92rem;color:#E8ECF4;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:9px 13px;border-radius:3px}
+.madera-eq b{font-family:'Playfair Display',serif;color:var(--oro-claro);font-size:1.1rem}
+.conv-nota{font-size:.82rem;color:var(--gris);margin:8px 0 0!important}
+/* el foco que enfoca() deja en un ancla interior (#conversor, #contraste…)
+   sirve al lector de pantalla; el recuadro negro sobre el título, no */
+.art [tabindex="-1"]:focus{outline:none}
+
+/* v0.27 · Entre dos tallas: la regla de la casa en tres casos */
+.dos-tallas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.dt{border:1px solid var(--linea);background:var(--marfil);padding:16px 14px;text-align:center}
+.dt svg{width:72px;height:42px;display:block;margin:0 auto 10px}
+.dt b{display:block;font-family:'Playfair Display',serif;font-weight:500;color:var(--az-noche);font-size:1.02rem;margin-bottom:4px}
+.dt span{display:block;font-size:.88rem;color:var(--gris);line-height:1.45}
+@media(max-width:640px){
+  .dos-tallas{grid-template-columns:1fr;gap:10px}
+  .dt{display:grid;grid-template-columns:72px 1fr;gap:2px 14px;text-align:left;align-items:center}
+  .dt svg{grid-row:span 2;margin:0}
+}
 
 /* Pasos para medir */
 .pasos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:26px 0}
@@ -1068,7 +1121,7 @@ footer a{color:#C7D2E8}
     <nav class="nav-links">
       <a href="index.html">Inicio</a>
       <button type="button" onclick="irHub()">Biblioteca</button>
-      <a href="index.html#servicios">Diseña tu alianza</a>
+      <a href="index.html#servicios">Diseñar alianza</a>
       <a href="index.html#contacto">Contacto</a>
     </nav>
   </div>
@@ -1169,7 +1222,7 @@ footer a{color:#C7D2E8}
       </a>
       <a class="tema" href="#tallas" style="border-top:2px solid #8FA2C4">
         <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M7 12 h10 M9 10 7 12 l2 2 M15 10 17 12 l-2 2"/></svg></span><div class="num">11</div><h3>Guía de tallas</h3>
-        <p>Cómo medir bien, errores frecuentes y equivalencias internacionales.</p>
+        <p>Cómo medirla, qué número pedir y su equivalencia en otros países.</p>
         <div class="pie"><span class="min">2 min · Muy fácil</span><span class="estado">Leer guía →</span></div>
       </a>
       <a class="tema" href="#cuidados" style="border-top:2px solid #D8DBE0">
@@ -1196,7 +1249,7 @@ footer a{color:#C7D2E8}
     <div class="art-body">
 
       <div class="aprenderas">
-        <div class="eyebrow">Lo que aprenderás</div>
+        <div class="eyebrow">Lo que aprenderéis</div>
         <ul>
           <li>Qué significan realmente los quilates y las milésimas.</li>
           <li>Por qué el oro puro no sirve para fabricar alianzas.</li>
@@ -1306,7 +1359,7 @@ footer a{color:#C7D2E8}
 
       <div class="pregunta">
         <h3>Quilates y milésimas: dos formas de decir lo mismo</h3>
-        <p>Los quilates dividen el metal en 24 partes: 18 quilates = 18/24 = 75&nbsp;% de oro. Las milésimas lo dividen en 1000: ese mismo oro es «de 750». En España las joyas llevan grabado su contraste con la ley en milésimas (750, 375, 925), tu garantía oficial de pureza.</p>
+        <p>Los quilates dividen el metal en 24 partes: 18 quilates = 18/24 = 75&nbsp;% de oro. Las milésimas lo dividen en 1000: ese mismo oro es «de 750». En España las joyas llevan grabado su contraste con la ley en milésimas (750, 375, 925), vuestra garantía oficial de pureza.</p>
       </div>
 
       <h2>Comparativa rápida</h2>
@@ -1350,7 +1403,7 @@ footer a{color:#C7D2E8}
       </details>
       <details>
         <summary>¿Cómo sé que una alianza es realmente del oro que dice?</summary>
-        <div class="resp">Por el contraste: un pequeño sello grabado por laboratorio autorizado que certifica la ley del metal (750, 375 o 925). En España es obligatorio y es tu garantía legal.</div>
+        <div class="resp">Por el contraste: un pequeño sello grabado por laboratorio autorizado que certifica la ley del metal (750, 375 o 925). En España es obligatorio y es vuestra garantía legal.</div>
       </details>
       <details>
         <summary>¿La alianza de 18K se rayará con el uso?</summary>
@@ -1397,7 +1450,7 @@ footer a{color:#C7D2E8}
     <div class="art-body">
 
       <div class="aprenderas">
-        <div class="eyebrow">Lo que aprenderás</div>
+        <div class="eyebrow">Lo que aprenderéis</div>
         <ul>
           <li>Por qué existen distintos colores de oro.</li>
           <li>Si un color vale más que otro.</li>
@@ -1570,7 +1623,7 @@ footer a{color:#C7D2E8}
     <div class="art-body">
 
       <div class="aprenderas">
-        <div class="eyebrow">Lo que aprenderás</div>
+        <div class="eyebrow">Lo que aprenderéis</div>
         <ul>
           <li>Qué es exactamente el perfil de una alianza.</li>
           <li>Cómo se diferencian la media caña, el plano y la gota.</li>
@@ -1634,7 +1687,7 @@ footer a{color:#C7D2E8}
       </div>
 
       <h2>La misma alianza, tres perfiles</h2>
-      <p>Para que la diferencia se vea de verdad, aquí tienes tres alianzas fabricadas con la misma anchura, el mismo color y el mismo acabado. Solo cambia el perfil.</p>
+      <p>Para que la diferencia se vea de verdad, aquí tenéis tres alianzas fabricadas con la misma anchura, el mismo color y el mismo acabado. Solo cambia el perfil.</p>
       <div class="misma">
         <figure>
           <div class="foto"><img loading="lazy" width="600" height="600" src="https://syccorojoyeros.github.io/syccoro-img/200/45-200A-B.webp" onerror="cdnSustituye(this,&#39;https://syccorojoyeros.github.io/syccoro-img/200/40-200A-B.webp&#39;)" alt="Alianza de perfil media caña en oro amarillo"></div>
@@ -1673,7 +1726,7 @@ footer a{color:#C7D2E8}
       <h2>El interior: plano o confort</h2>
       <p>Todos los perfiles se fabrican de serie con <strong>interior plano</strong>, y cualquiera puede pedirse con
       <strong>interior confort</strong> (suavizado): un ligero redondeo interior que hace la alianza más cómoda de poner,
-      quitar y llevar. Cómo es cada interior, con sus cortes dibujados y el grosor mínimo que necesita, lo tienes en la
+      quitar y llevar. Cómo es cada interior, con sus cortes dibujados y el grosor mínimo que necesita, lo tenéis en la
       <a class="lnk" href="#anchos-grosores">guía de anchos y grosores</a>.</p>
 
       <div class="pregunta">
@@ -1756,7 +1809,7 @@ footer a{color:#C7D2E8}
     <div class="art-body">
 
       <div class="aprenderas">
-        <div class="eyebrow">Lo que aprenderás</div>
+        <div class="eyebrow">Lo que aprenderéis</div>
         <ul>
           <li>Qué es el ancho y qué es el grosor.</li>
           <li>Cómo cambia la alianza al variar cada medida.</li>
@@ -1777,7 +1830,7 @@ footer a{color:#C7D2E8}
 
       <div class="pregunta">
         <h3>¿Qué diferencia hay entre ancho y grosor?</h3>
-        <p>El <strong>ancho</strong> es lo que la alianza ocupa a lo largo del dedo: es la medida que más se ve. El <strong>grosor</strong> es la distancia entre el interior y el exterior del aro: apenas se aprecia a simple vista, pero aporta cuerpo y solidez. En los planos de la <a class="lnk" href="#perfiles">guía de perfiles</a> puedes ver ambas cotas dibujadas.</p>
+        <p>El <strong>ancho</strong> es lo que la alianza ocupa a lo largo del dedo: es la medida que más se ve. El <strong>grosor</strong> es la distancia entre el interior y el exterior del aro: apenas se aprecia a simple vista, pero aporta cuerpo y solidez. En los planos de la <a class="lnk" href="#perfiles">guía de perfiles</a> podéis ver ambas cotas dibujadas.</p>
       </div>
 
       <h2>La escala de anchos, a tamaño comparado</h2>
@@ -1911,7 +1964,7 @@ footer a{color:#C7D2E8}
     <div class="art-body">
 
       <div class="aprenderas">
-        <div class="eyebrow">Lo que aprenderás</div>
+        <div class="eyebrow">Lo que aprenderéis</div>
         <ul>
           <li>Qué es el acabado de una alianza.</li>
           <li>Cómo refleja la luz cada acabado.</li>
@@ -2113,7 +2166,7 @@ footer a{color:#C7D2E8}
     <div class="art-body">
 
       <div class="aprenderas">
-        <div class="eyebrow">Lo que aprenderás</div>
+        <div class="eyebrow">Lo que aprenderéis</div>
         <ul>
           <li>Qué elementos de la alianza podéis cambiar.</li>
           <li>Cómo afecta cada elección al resultado final.</li>
@@ -2229,7 +2282,7 @@ footer a{color:#C7D2E8}
     <div class="art-body">
 
       <div class="aprenderas">
-        <div class="eyebrow">Lo que aprenderás</div>
+        <div class="eyebrow">Lo que aprenderéis</div>
         <ul>
           <li>Diferencias reales entre diamante y circonita.</li>
           <li>Qué significa Color H y Pureza VS.</li>
@@ -2423,7 +2476,7 @@ footer a{color:#C7D2E8}
     <div class="art-body">
 
       <div class="aprenderas">
-        <div class="eyebrow">Lo que aprenderás</div>
+        <div class="eyebrow">Lo que aprenderéis</div>
         <ul>
           <li>Qué diferencias existen entre el grabado interior y el exterior.</li>
           <li>Cómo funcionan los grabados especiales: huellas, mapas y grecas.</li>
@@ -2628,7 +2681,7 @@ footer a{color:#C7D2E8}
     <div class="art-body">
 
       <div class="aprenderas">
-        <div class="eyebrow">Lo que aprenderás</div>
+        <div class="eyebrow">Lo que aprenderéis</div>
         <ul>
           <li>Las cinco etapas por las que pasa cada alianza.</li>
           <li>Qué significa que nace de una sola pieza, sin soldaduras.</li>
@@ -2783,7 +2836,7 @@ footer a{color:#C7D2E8}
     <div class="art-body">
 
       <div class="aprenderas">
-        <div class="eyebrow">Lo que aprenderás</div>
+        <div class="eyebrow">Lo que aprenderéis</div>
         <ul>
           <li>Qué es exactamente el Servicio Express.</li>
           <li>En qué se diferencia de la fabricación bajo pedido.</li>
@@ -2895,20 +2948,20 @@ footer a{color:#C7D2E8}
       <p style="margin-bottom:18px"><a class="volver" href="#" onclick="irHub();return false">← Biblioteca Syccoro</a></p>
       <div class="eyebrow">Guía 11 de 12 · Guía de tallas · 2 min</div>
       <h2 class="art-titulo">Guía de tallas: acertar<br>con la medida exacta</h2>
-      <p class="intro">Una alianza perfecta en todo lo demás puede estropearse por una sola cosa: la talla. En un minuto sabréis cómo se mide, cómo evitar los errores más comunes y qué hacer si dudáis entre dos números.</p>
+      <p class="intro">Una alianza perfecta en todo lo demás puede estropearse por una sola cosa: la talla. En dos minutos sabréis cómo se mide, cuál es la vuestra en cualquier sistema y qué número pedir si dudáis entre dos.</p>
       <div class="portada-ilus"><svg viewBox="0 0 560 182" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="La talla española es el contorno interior en milímetros menos 40: un aro de 56 milímetros de contorno es una talla 16"><defs><marker id="cotaTA" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto"><path d="M1.4 4.5 L7.6 2 M1.4 4.5 L7.6 7" stroke="#123781" stroke-width="1.15" fill="none" stroke-linecap="round"/></marker><marker id="curvTA" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto"><path d="M1.4 4.5 L7.6 2 M1.4 4.5 L7.6 7" stroke="#C4A15A" stroke-width="1.15" fill="none" stroke-linecap="round"/></marker></defs><text x="280" y="16" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-size="11" letter-spacing="2" fill="#8A8578">LA TALLA ESPAÑOLA ES UNA RESTA</text><circle cx="102" cy="86" r="50" fill="none" stroke="#C4A15A" stroke-width="2.4"/><circle cx="102" cy="86" r="38" fill="#FBF9F4" stroke="#123781" stroke-width="1.6"/><path d="M158,72 C194,42 232,42 262,72" fill="none" stroke="#C4A15A" stroke-width="1.1" stroke-dasharray="4 4" marker-end="url(#curvTA)" opacity=".8"/><rect x="272" y="76" width="248" height="20" ry="4" fill="rgba(196,161,90,.10)" stroke="#C4A15A" stroke-width="1.6"/><line x1="272" y1="68" x2="272" y2="122" stroke="#123781" stroke-width="1.1" opacity=".5"/><line x1="520" y1="68" x2="520" y2="122" stroke="#123781" stroke-width="1.1" opacity=".5"/><line x1="272" y1="115" x2="520" y2="115" stroke="#123781" stroke-width="1.2" marker-start="url(#cotaTA)" marker-end="url(#cotaTA)"/><text x="396" y="137" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-size="11" font-weight="600" letter-spacing="1.5" fill="#8A6522">CONTORNO INTERIOR</text><text x="280" y="172" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-size="21" fill="#0B2255">56 mm &#8722; 40 = talla 16</text></svg></div>
     </div>
     <div class="art-body">
 
       <div class="aprenderas">
-        <div class="eyebrow">Lo que aprenderás</div>
+        <div class="eyebrow">Lo que aprenderéis</div>
         <ul>
-          <li>Qué significa la talla de una alianza.</li>
-          <li>Cómo medir el dedo correctamente.</li>
-          <li>Qué errores evitar al tomar la medida.</li>
-          <li>Qué hacer si estáis entre dos tallas.</li>
+          <li>Qué significa el número de una talla.</li>
+          <li>Cómo medir el dedo en casa, para orientaros.</li>
+          <li>Vuestra talla en otros países y en el Tatum antiguo de madera.</li>
+          <li>Qué número pedir según el ancho y si lleva piedras.</li>
         </ul>
-        <p class="resumen"><b>En resumen:</b> Ante la duda, mejor ligeramente justa que grande: agrandar un poco se puede; achicar, no. La talla definitiva, siempre con anillero en vuestra joyería.</p>
+        <p class="resumen"><b>En resumen:</b> la medida buena se toma con anillero en vuestra joyería. Ante la duda, mejor ligeramente justa que grande; en las muy anchas, media o una talla más, y con piedras, la exacta.</p>
       </div>
 
       <figure class="guia-foto">
@@ -2923,13 +2976,13 @@ footer a{color:#C7D2E8}
 
       <h2>Cómo se mide una talla</h2>
       <div class="medidor"><svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cómo se mide una talla: diámetro interior del anillo"><defs><marker id="pf" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1 4 L7 1.5 M1 4 L7 6.5" stroke="#123781" stroke-width="1.2" fill="none"/></marker></defs><circle class="aro-med" cx="150" cy="100" r="78"/><circle class="aro-int" cx="150" cy="100" r="60"/><line class="flecha" x1="90" y1="100" x2="210" y2="100"/><rect x="128" y="88" width="44" height="24" fill="#FBF9F4"/><text class="cota-d" x="150" y="105" text-anchor="middle">Ø interior</text><text class="leyenda" x="150" y="205" text-anchor="middle">MIDE EL DIÁMETRO INTERIOR, DE BORDE A BORDE</text></svg></div>
-      <p class="alea-nota">Si ya tenéis un anillo que os va bien, medir su diámetro interior es la forma más fiable de acertar.</p>
+      <p class="alea-nota">¿Tenéis ya un anillo que os quede bien en ese dedo? Medid su diámetro interior y buscadlo en el <a class="lnk" href="#conversor">conversor</a>: es la forma más fiable de acertar en casa.</p>
 
       <div class="pasos">
         <div class="paso">
           <div class="pn">1</div>
           <h3>Elegid el momento</h3>
-          <p>Medid el dedo al final del día y con las manos templadas: es cuando tiene su tamaño más estable.</p>
+          <p>Al final del día y con las manos templadas: con frío el dedo encoge, y con calor o después de hacer deporte se hincha.</p>
         </div>
         <div class="paso">
           <div class="pn">2</div>
@@ -2943,69 +2996,76 @@ footer a{color:#C7D2E8}
         </div>
       </div>
 
-      <h2>Tabla de referencia Syccoro</h2>
-      <p>Nuestras alianzas se fabrican en tallas de la <strong>06 a la 36</strong>. Estas son las equivalencias más habituales:</p>
-      <div class="tallas-tabla">
-        <table>
-          <tr><th>Talla</th><th>Contorno interior</th><th>Diámetro interior</th></tr>
-          <tr><td>06</td><td>46 mm</td><td>14,64 mm</td></tr>
-          <tr><td>08</td><td>48 mm</td><td>15,27 mm</td></tr>
-          <tr><td>10</td><td>50 mm</td><td>15,91 mm</td></tr>
-          <tr><td>12</td><td>52 mm</td><td>16,55 mm</td></tr>
-          <tr><td>14</td><td>54 mm</td><td>17,18 mm</td></tr>
-          <tr><td>16</td><td>56 mm</td><td>17,82 mm</td></tr>
-          <tr><td>18</td><td>58 mm</td><td>18,46 mm</td></tr>
-          <tr><td>20</td><td>60 mm</td><td>19,10 mm</td></tr>
-          <tr><td>22</td><td>62 mm</td><td>19,73 mm</td></tr>
-          <tr><td>24</td><td>64 mm</td><td>20,37 mm</td></tr>
-          <tr><td>26</td><td>66 mm</td><td>21,00 mm</td></tr>
-          <tr><td>28</td><td>68 mm</td><td>21,64 mm</td></tr>
-          <tr><td>30</td><td>70 mm</td><td>22,28 mm</td></tr>
-        </table>
+      <h2 id="conversor">Conversor de tallas</h2>
+      <p>Fabricamos de la talla <strong>06 a la 36</strong>. Elegid vuestro número y veréis su medida y su equivalencia en otros países.</p>
+      <div class="conversor">
+        <span class="conv-lb" id="tallaLbl">Talla española · Tatum metálico</span>
+        <div class="talla-sel" role="group" aria-labelledby="tallaLbl">
+          <button type="button" id="tallaMenos" aria-label="Talla anterior">&#8722;</button>
+          <div class="talla-num"><span id="tallaVal" aria-live="polite">14</span><small>Talla ES</small></div>
+          <button type="button" id="tallaMas" aria-label="Talla siguiente">+</button>
+        </div>
+        <div class="equiv">
+          <div><span class="k">Diámetro interior</span><span class="v" id="eqDiam">17,18 mm</span></div>
+          <div><span class="k">Contorno interior</span><span class="v" id="eqCirc">54 mm</span></div>
+          <div><span class="k">EE. UU. (US)</span><span class="v" id="eqUS">6¾</span></div>
+          <div><span class="k">Reino Unido (UK)</span><span class="v" id="eqUK">N½</span></div>
+          <div><span class="k">Francia / Alemania</span><span class="v" id="eqFR">54</span></div>
+          <div><span class="k">Países Bajos (NL)</span><span class="v" id="eqNL">17</span></div>
+        </div>
+        <div class="madera-caja">
+          <label class="madera-tog"><input type="checkbox" id="maderaChk"> ¿Necesitáis la talla antigua (Tatum de madera)?</label>
+          <div class="madera-eq" id="maderaEq" hidden>Equivale a la talla <b id="maderaVal">15</b> del Tatum antiguo de madera.</div>
+        </div>
       </div>
-      <p class="alea-nota">La talla española es el contorno interior en milímetros menos 40; el diámetro sirve para medir sobre un anillo que ya os quede bien. El conversor completo, con las equivalencias de otros países, está en <a class="lnk" href="index.html#tallas">la guía de la portada</a>.</p>
+      <p class="conv-nota">Diámetros y talla antigua según la tabla oficial de medidas Syccoro. En la talla 36, y en las equivalencias internacionales de la 31 a la 36, los valores son orientativos.</p>
 
       <div class="pregunta">
-        <h3>¿Y si estoy entre dos tallas?</h3>
-        <p>Es muy habitual, y en una alianza de una sola pieza la respuesta es clara: <strong>mejor la que quede ligeramente justa</strong>. Un aro sin engastes puede agrandarse un poco en la joyería con la lastra; una alianza grande, en cambio, no puede reducirse — al no llevar soldadura, no se corta y se cierra: habría que rehacerla, abonando el metal. Contad también con el <a class="lnk" href="#anchos-grosores">ancho</a>: las alianzas anchas se notan más ajustadas, y el profesional lo compensa midiendo con el anillero ancho.</p>
+        <h3>¿Y si dudáis entre dos tallas?</h3>
+        <p>Depende sobre todo del ancho de la alianza y de si lleva piedras:</p>
+        <div class="dos-tallas">
+          <div class="dt"><svg viewBox="0 0 72 42" aria-hidden="true"><path d="M8,14 A28,9 0 0 0 64,14 L64,19 A28,9 0 0 1 8,19 Z" fill="rgba(196,161,90,.12)" stroke="#C4A15A" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="36" cy="14" rx="28" ry="9" fill="#fff" stroke="#C4A15A" stroke-width="1.4"/><ellipse cx="36" cy="14" rx="21" ry="6.2" fill="#FBF9F4" stroke="#C4A15A" stroke-width="1"/></svg><b>Fina o de ancho normal</b><span>La más ajustada a vuestra talla, para que no gire ni se salga.</span></div>
+          <div class="dt"><svg viewBox="0 0 72 42" aria-hidden="true"><path d="M8,14 A28,9 0 0 0 64,14 L64,31 A28,9 0 0 1 8,31 Z" fill="rgba(196,161,90,.12)" stroke="#C4A15A" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="36" cy="14" rx="28" ry="9" fill="#fff" stroke="#C4A15A" stroke-width="1.4"/><ellipse cx="36" cy="14" rx="21" ry="6.2" fill="#FBF9F4" stroke="#C4A15A" stroke-width="1"/></svg><b>Muy ancha</b><span>Media o una talla más: abarca más dedo y aprieta más.</span></div>
+          <div class="dt"><svg viewBox="0 0 72 42" aria-hidden="true"><path d="M8,14 A28,9 0 0 0 64,14 L64,24 A28,9 0 0 1 8,24 Z" fill="rgba(196,161,90,.12)" stroke="#C4A15A" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="36" cy="14" rx="28" ry="9" fill="#fff" stroke="#C4A15A" stroke-width="1.4"/><ellipse cx="36" cy="14" rx="21" ry="6.2" fill="#FBF9F4" stroke="#C4A15A" stroke-width="1"/><circle cx="27" cy="27.4" r="2.3" fill="#fff" stroke="#123781" stroke-width="1"/><circle cx="36" cy="28.2" r="2.3" fill="#fff" stroke="#123781" stroke-width="1"/><circle cx="45" cy="27.4" r="2.3" fill="#fff" stroke="#123781" stroke-width="1"/></svg><b>Con piedras</b><span>La talla exacta: una alianza engastada no se puede agrandar.</span></div>
+        </div>
       </div>
 
       <div class="consejo">
         <div class="eyebrow">Nuestro consejo</div>
-        <p><strong>La medida definitiva, tomadla siempre en la joyería.</strong> Los trucos caseros sirven para haceros una idea, pero un medidor profesional elimina las dudas. Y recordad: es preferible medir dos veces que ajustar una alianza ya grabada.</p>
+        <p><strong>La medida definitiva, tomadla siempre en la joyería.</strong> Con el anillero, el profesional ve la forma de vuestro dedo y de vuestro nudillo. Contadle qué ancho habéis elegido y si llevará piedras: os dirá qué número pedir y si os conviene un <a class="lnk" href="#anchos-grosores" style="color:#fff;border-bottom-color:var(--oro-claro)">interior confort</a>.</p>
       </div>
 
       <div class="maestro">
         <div class="eyebrow">Consejo del Taller</div>
-        <p>«Nunca midáis con frío ni a primera hora: el dedo cambia de tamaño a lo largo del día. Una medida tomada con prisas es la causa número uno de los ajustes.»</p>
+        <p>«Una alianza un poco justa tiene arreglo; una grande, casi nunca. Como nace de una sola pieza, vuestra joyería puede darle medio número con la lastra en un momento y sin ningún riesgo. Para achicarla, en cambio, habría que cortarla y soldarla, y el matizado se pierde: casi siempre compensa hacerla nueva.»</p>
       </div>
 
       <div class="errorf">
         <div class="eyebrow">Error frecuente</div>
-        <p>Medir el dedo un día de calor o después de hacer ejercicio. El dedo se hincha y la talla sale más grande de la real. Medid siempre en condiciones normales y sin prisa.</p>
+        <p>Encargar las <a class="lnk" href="#diamantes">piedras</a> sin tener clara la talla. Cada piedra va asentada en una perforación del metal, que es su punto débil: si luego hay que estirar el aro, cede justo por ahí. Si no estáis seguros, pedid la alianza sin piedras y haced el engaste después.</p>
       </div>
 
       <div class="mesa">
         <div class="eyebrow">En la mesa del joyero</div>
-        <p>El clásico: alguien mide el dedo en pleno verano, en la playa, y la alianza luego baila en invierno. El cuerpo cambia con el calor, la sal y la hora del día. Por eso insistimos tanto en medir con calma.</p>
+        <p>El clásico: una alianza bien ancha pedida en la talla de siempre. Entra, sí, pero luego no hay manera de sacarla del nudillo. Con media talla más habría quedado perfecta.</p>
       </div>
 
       <div class="saber">Para saber más</div>
       <h2>Preguntas frecuentes</h2>
       <details>
-        <summary>¿Se puede cambiar la talla después?</summary>
-        <div class="resp">Un poco hacia arriba, sí: un aro sin piedras admite un pequeño agrandado con la lastra en la joyería (si lleva <a class="lnk" href="#grabados">grabado</a> interior, consultadlo antes: el ajuste puede afectarle). Hacia abajo, no: la alianza nace de una sola pieza, sin soldadura, y no se corta para cerrarla — quedarse grande implica rehacerla abonando el metal. Y una alianza con <a class="lnk" href="#diamantes">piedras engastadas</a> no debe estirarse. Por eso lo mejor es acertar de inicio, con el anillero.</div>
-      </details>
-      <details>
         <summary>¿La talla es igual en las dos manos?</summary>
         <div class="resp">No necesariamente: la mano con la que trabajáis suele tener el dedo ligeramente más grande. Medid siempre el dedo exacto en el que llevaréis la alianza.</div>
       </details>
       <details>
-        <summary>¿Influye el ancho de la alianza en la talla?</summary>
-        <div class="resp">Sí. Una alianza <a class="lnk" href="#anchos-grosores">ancha</a> abarca más dedo y se percibe más ajustada que una fina de la misma talla. Decídselo a vuestra joyería al medir: lo compensará con el anillero ancho; el <a class="lnk" href="#anchos-grosores">interior confort</a> también ayuda.</div>
+        <summary>¿Las dos alianzas tienen que ser de la misma talla?</summary>
+        <div class="resp">No. Aunque sean el mismo modelo, cada alianza se fabrica con la talla exacta de quien la va a llevar.</div>
       </details>
       <details>
-        <summary>¿Cómo mido si quiero dar una sorpresa?</summary>
+        <summary>¿Y si lleva un grabado especial?</summary>
+        <div class="resp">Si el <a class="lnk" href="#grabados">grabado</a> es muy marcado o especial, consultadlo con vuestra joyería antes de ajustar la talla: estirar el aro puede afectarle.</div>
+      </details>
+      <details>
+        <summary>¿Y si la alianza es una sorpresa?</summary>
         <div class="resp">El truco más fiable es «tomar prestado» un anillo que esa persona ya use en el dedo correcto y medir su diámetro interior. Vuestra joyería puede deducir la talla a partir de ahí.</div>
       </details>
 
@@ -3044,7 +3104,7 @@ footer a{color:#C7D2E8}
     <div class="art-body">
 
       <div class="aprenderas">
-        <div class="eyebrow">Lo que aprenderás</div>
+        <div class="eyebrow">Lo que aprenderéis</div>
         <ul>
           <li>Cómo limpiar la alianza en casa.</li>
           <li>Qué hábitos y productos conviene evitar.</li>
@@ -3180,7 +3240,9 @@ footer a{color:#C7D2E8}
 "use strict";
 /* ===== Enrutado por hash: portada/temas <-> artículos ===== */
 /* v0.26.3 · la fecha del sello del pie, en un solo sitio */
-const MES_ACT = 'agosto de 2026';   /* mes de la última actualización real; si esto se sube ya en septiembre, ponerlo al día */
+const MES_ACT = 'agosto de 2026';
+/* v0.27 · las guías que se tocan después llevan su propio mes */
+const MES_GUIA = { 'tallas': 'diciembre de 2026' };   /* mes de la última actualización real; si esto se sube ya en septiembre, ponerlo al día */
 const GUIAS = {
   'metales': 'metales',
   'colores': 'colores',
@@ -3226,8 +3288,8 @@ var META_GUIAS = {
     desc: 'Las etapas de fabricación de una alianza, los controles que pasa y los plazos reales: 1-3 semanas y un mes de margen recomendado.' },
   'express': { title: 'Alianzas Express: entrega en 24–72 horas · Biblioteca Syccoro',
     desc: 'Qué es el Servicio Express, en qué se diferencia del bajo pedido y cuándo conviene: alianzas ya fabricadas para fechas justas.' },
-  'tallas': { title: 'Guía de tallas de alianzas: acertar la medida · Biblioteca Syccoro',
-    desc: 'Cómo se mide la talla de una alianza y qué errores evitar: tabla de equivalencias y por qué la medida definitiva la toma un profesional con anillero en la joyería.' },
+  'tallas': { title: 'Guía de tallas de alianzas y conversor de tallas · Biblioteca Syccoro',
+    desc: 'Cómo se mide la talla de una alianza, conversor con su equivalencia en otros países y en el Tatum de madera, y qué número pedir según el ancho y si lleva piedras.' },
   'cuidados': { title: 'Cuidados de una alianza: limpieza y mantenimiento · Biblioteca Syccoro',
     desc: 'Cómo limpiar la alianza en casa, qué conviene evitar y cuándo llevarla a la joyería para su puesta a punto.' }
 };
@@ -3244,7 +3306,7 @@ function actualizarMetadatos(slug){
    que no fuera un slug caía en el else del hub: leyendo la Guía 05, pulsar
    «esta escalera» CERRABA la guía. Si algún día se añade un enlace a otra
    ancla interior, hay que darla de alta aquí. */
-const ANCLAS = { 'contraste':'metales', 'acabados-resistencia':'acabados' };
+const ANCLAS = { 'contraste':'metales', 'acabados-resistencia':'acabados', 'conversor':'tallas' };
 /* v0.26.10 · Tras saltar a un ancla interior, el foco acompaña al destino:
    sin esto, el siguiente tabulador arrancaba en la cabecera. Solo se usa en
    esa rama: enfocarlo también al abrir una guía peleaba con el scrollTo(0,0)
@@ -3325,7 +3387,7 @@ document.querySelectorAll('.guia-nav').forEach(function(nv){
   }
   var sello = document.createElement('p');
   sello.className = 'sello';
-  sello.textContent = 'Biblioteca Syccoro · Guía ' + String(i+1).padStart(2,'0') + ' de 12 · Actualizada en ' + MES_ACT;
+  sello.textContent = 'Biblioteca Syccoro · Guía ' + String(i+1).padStart(2,'0') + ' de 12 · Actualizada en ' + (MES_GUIA[nv.dataset.guia] || MES_ACT);
   nv.parentNode.insertBefore(sello, nv.nextSibling);
 });
 // Progreso automático de la Biblioteca
@@ -3381,6 +3443,75 @@ var NUEVA = '';   /* v0.26.10 · Cuidados llevaba el «Nuevo» desde la v0.13; s
 (function(){
   var t = document.querySelector('.tema[href="#'+NUEVA+'"]');
   if(t) t.insertAdjacentHTML('beforeend','<span class="nuevo">Nuevo</span>');
+})();
+
+/* v0.27 · Conversor de tallas de la Guía 11 (antes en la portada).
+   Tabla oficial de equivalencias Syccoro (catálogo, pág. 40): diámetro
+   interior y equivalencias de EE. UU., Reino Unido y Países Bajos. El
+   contorno es la talla + 40, y Francia/Alemania usan ese mismo número.
+   Talla antigua del Tatum de madera: hasta la 19 metálica, una más; de
+   la 20 en adelante, la misma y media. ?talla=NN abre con ese número. */
+(function(){
+  var EQUIV = {
+    6:{d:"14,64",uk:"H",nl:"15",us:"3¾"},
+    7:{d:"14,96",uk:"H½–I",nl:"15,25",us:"4¼"},
+    8:{d:"15,27",uk:"I½–J",nl:"15,5",us:"4½"},
+    9:{d:"15,59",uk:"J½",nl:"15,75",us:"5"},
+    10:{d:"15,91",uk:"K–K½",nl:"16",us:"5¼"},
+    11:{d:"16,23",uk:"L",nl:"16,25",us:"5¾"},
+    12:{d:"16,55",uk:"L½–M",nl:"16,5",us:"6"},
+    13:{d:"16,87",uk:"M½–N",nl:"16,75",us:"6½"},
+    14:{d:"17,18",uk:"N½",nl:"17",us:"6¾"},
+    15:{d:"17,50",uk:"O–O½",nl:"17,25",us:"7¼"},
+    16:{d:"17,82",uk:"P",nl:"17,5",us:"7½"},
+    17:{d:"18,14",uk:"P½–Q",nl:"17,75",us:"8"},
+    18:{d:"18,46",uk:"Q½",nl:"18",us:"8¼"},
+    19:{d:"18,78",uk:"R–R½",nl:"18,25",us:"8¾"},
+    20:{d:"19,10",uk:"S",nl:"18,5",us:"9"},
+    21:{d:"19,41",uk:"S½–T",nl:"18,75",us:"9½"},
+    22:{d:"19,73",uk:"T½–U",nl:"19",us:"9¾"},
+    23:{d:"20,05",uk:"U½",nl:"19,25",us:"10¼"},
+    24:{d:"20,37",uk:"V–V½",nl:"19,5",us:"10½"},
+    25:{d:"20,69",uk:"W",nl:"19,75",us:"11"},
+    26:{d:"21,00",uk:"W½–X",nl:"20",us:"11¼"},
+    27:{d:"21,32",uk:"X½–Y",nl:"20,25",us:"11¾"},
+    28:{d:"21,64",uk:"Z",nl:"20,5",us:"12"},
+    29:{d:"21,96",uk:"Z½",nl:"20,75",us:"12½"},
+    30:{d:"22,28",uk:"Z+1–Z+2",nl:"21",us:"12¾"},
+    31:{d:"22,60",uk:"—",nl:"21,25",us:"13"},
+    32:{d:"22,92",uk:"—",nl:"21,5",us:"13¼"},
+    33:{d:"23,24",uk:"—",nl:"21,75",us:"13½"},
+    34:{d:"23,56",uk:"—",nl:"22",us:"13¾"},
+    35:{d:"23,88",uk:"—",nl:"22,25",us:"14"},
+    36:{d:"24,19",uk:"—",nl:"22,5",us:"14¼"}
+  };
+  var MIN = 6, MAX = 36, talla = 14;
+  function el(id){ return document.getElementById(id); }
+  if(!el('tallaVal')) return;
+  var pedida = parseInt(new URLSearchParams(location.search).get('talla'), 10);
+  if(pedida >= MIN && pedida <= MAX) talla = pedida;
+  function pintaTalla(){
+    var e = EQUIV[talla] || {};
+    el('tallaVal').textContent = talla;
+    el('eqDiam').textContent = (e.d || '—') + ' mm';
+    el('eqCirc').textContent = (talla + 40) + ' mm';
+    el('eqUS').textContent = e.us || '—';
+    el('eqUK').textContent = e.uk || '—';
+    el('eqFR').textContent = talla + 40;
+    el('eqNL').textContent = e.nl || '—';
+    el('maderaVal').textContent = (talla <= 19) ? (talla + 1) : (talla + '½');
+    el('tallaMenos').disabled = (talla <= MIN);
+    el('tallaMas').disabled = (talla >= MAX);
+  }
+  function cambia(d){
+    var antes = talla;
+    talla = Math.min(MAX, Math.max(MIN, talla + d));
+    if(talla !== antes) pintaTalla();
+  }
+  el('tallaMenos').addEventListener('click', function(){ cambia(-1); });
+  el('tallaMas').addEventListener('click', function(){ cambia(1); });
+  el('maderaChk').addEventListener('change', function(){ el('maderaEq').hidden = !this.checked; });
+  pintaTalla();
 })();
 
 window.addEventListener('hashchange', pinta);

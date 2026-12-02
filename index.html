@@ -31,12 +31,49 @@
 }
 </script>
 <meta name="description" content="Syccoro diseña y fabrica alianzas de boda personalizadas bajo pedido, en oro de 18 y 9 quilates y plata de ley. Configurador de alianzas y servicio Express para joyerías y profesionales.">
+<script>
+/* v0.5.0 · La guía de tallas vive ahora en la Biblioteca. Los enlaces
+   antiguos a index.html#tallas (configuradores, marcadores, buscadores)
+   llevan directos a su conversor, antes de pintar nada. */
+if((location.hash || '').toLowerCase() === '#tallas'){ location.replace('biblioteca.html#conversor'); }
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO WEB · index.html · v0.4.10 (08/10) — el menú del perfil ya no
+   SYCCORO WEB · index.html · v0.5.0 (02/12) — PORTADA MÁS LIGERA, a
+   petición de Jorge («la gente no se va a leer una portada tan larga»),
+   sin perder información: lo que se repetía se funde en un solo sitio.
+   (1) La guía de tallas sale de la portada y vive en la Biblioteca
+   (biblioteca.html v0.27, Guía 11, con el mismo conversor azul y la
+   regla de la casa entre dos tallas). El menú, el pie y la tarjeta «A
+   medida» enlazan allí, y quien llegue con el ancla antigua #tallas
+   salta solo a biblioteca.html#conversor (script en el <head>).
+   (2) La Biblioteca se presenta como el experto que ayuda a quien no
+   sabe de joyería: banda azul noche, sus 12 guías numeradas con su
+   icono y la pregunta que se hace cualquiera («¿Qué son los quilates?»,
+   «¿Fina o ancha?», «¿Qué talla pido?»…), la de tallas destacada con su
+   conversor. Mismos iconos que el índice de la Biblioteca.
+   (3) Lo repetido, una vez: «¿Por qué Syccoro?» recoge en 6 tarjetas
+   las claves de «Nosotros» y «Nuestro compromiso» (bajo pedido, una
+   sola pieza, personalización, oro y plata de ley con contraste,
+   Express, hecho en España con control pieza a pieza); «Nosotros» queda
+   en su historia y la foto del taller; la comparativa de Servicios
+   (repetía las tarjetas y se cortaba en el móvil) se funde en ellas; la
+   promesa de plazos pasa a la nota de plazos.
+   (4) Móvil: márgenes laterales en el hero (el texto iba de borde a
+   borde), alianza y aire del hero ajustados para que el primer botón
+   se vea sin bajar, por qué en dos columnas, proceso en filas, carrusel
+   de modelos deslizable (dos a la vista en vez de cuatro en rejilla) y
+   secciones con 64 px de aire en vez de 96.
+   (5) Trato: vosotros a la pareja (tarjeta de cuentas, avisos del
+   formulario), tú al profesional. Promesas al día: «os indicamos la
+   joyería más cercana» (no hay buscador), «seguimiento en Mis
+   pedidos» (no hay direcciones guardadas), sin «imagen real del
+   resultado» (hay fotos orientativas), y el aviso de idiomas ya no
+   habla de «prototipo».
+   v0.4.10 (08/10) — el menú del perfil ya no
    se corta en el móvil. Colgaba POR DEBAJO del panel de navegación (que a
    su vez cuelga de la cabecera fija), así que en pantallas bajas quedaba
    fuera de la vista y no había forma de llegar a él: la página se movía,
@@ -250,6 +287,9 @@ header{
   display:grid;grid-template-columns:1.05fr .95fr;gap:48px;
   align-items:center;min-height:560px;padding:70px 0;
 }
+/* v0.5.0 · la rejilla del hero también es .wrap y su padding le quitaba los
+   márgenes laterales: por debajo de 1240 px el texto iba de borde a borde */
+@media(max-width:1240px){.hero-grid{padding-left:24px;padding-right:24px}}
 .hero h1{
   color:#fff;font-size:clamp(2.2rem,4.6vw,3.6rem);
   margin:0 0 22px;font-weight:500;
@@ -276,6 +316,8 @@ header{
 .hero-b2b{margin-top:18px;font-size:.88rem;color:#C7D2E8}
 .hero-b2b a{color:var(--oro-claro);font-weight:600;text-decoration:none;border-bottom:1px solid rgba(229,211,168,.45)}
 .hero-b2b a:hover{border-bottom-color:var(--oro-claro)}
+.hero p.hero-primera{margin:22px 0 0}
+.hero p.hero-primera+.hero-b2b{margin-top:10px}
 .btn-az{background:var(--az);color:#fff}
 .btn-az:hover{background:var(--az-noche)}
 .hero-visual{position:relative;display:flex;justify-content:center;align-items:center}
@@ -296,22 +338,35 @@ header{
 }
 .hero-ring img.on{opacity:1}
 @media(max-width:900px){
-  .hero-grid{grid-template-columns:1fr;min-height:auto;padding:56px 0;text-align:center}
+  .hero-grid{grid-template-columns:1fr;min-height:auto;padding:34px 20px 46px;gap:26px;text-align:center}
   .hero p{margin-left:auto;margin-right:auto}
   .hero-actions{justify-content:center}
   .hero .eyebrow::before{display:none}
   .hero-visual{order:-1}
-  .hero-ring{width:min(300px,80%)}
+  .hero-ring{width:min(236px,62%)}
+  .hero h1{margin-bottom:16px}
+  .hero p{margin-bottom:20px}
+  .hero-frase{margin-bottom:18px!important}
+}
+@media(max-width:440px){.hero-actions{gap:10px}.hero-actions .btn{padding:12px 16px}}
+@media(max-width:380px){
+  .hero-grid{padding-top:24px;gap:20px}
+  .hero-ring{width:min(196px,58%)}
+  .hero h1{font-size:1.95rem}
+  .hero p{font-size:1rem}
+  .hero-actions .btn{padding:11px 13px;font-size:.9rem}
 }
 
 /* ---------- Nosotros ---------- */
 .nosotros-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:40px}
 .nosotros-txt p{margin-bottom:16px;color:var(--tinta)}
-.nosotros-claves{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.clave{padding:26px 24px;background:#fff;border:1px solid var(--linea);border-radius:3px;box-shadow:0 12px 32px rgba(11,34,85,.06)}
-.clave h3{font-size:1.05rem;margin-bottom:6px}
-.clave p{font-size:.9rem;color:var(--gris)}
-@media(max-width:900px){.nosotros-grid{grid-template-columns:1fr}}
+.nosotros-txt p:last-child{margin-bottom:0}
+.lnk-bib{color:var(--az);font-weight:600;border-bottom:1px solid var(--oro-claro)}
+.lnk-bib:hover{border-bottom-color:var(--oro)}
+.nosotros-foto{margin:0;overflow:hidden;border:1px solid var(--linea);background:#fff}
+.nosotros-foto img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
+.nosotros-foto figcaption{font-size:.78rem;color:var(--gris);padding:10px 16px;text-align:center;letter-spacing:.06em}
+@media(max-width:900px){.nosotros-grid{grid-template-columns:1fr;gap:28px;margin-top:24px}.nosotros-foto img{aspect-ratio:16/9}}
 
 /* ---------- Servicios ---------- */
 .servicios{background:#fff;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
@@ -360,59 +415,6 @@ header{
 .modelos-nota{text-align:center;margin-top:34px;color:var(--gris);font-size:.95rem}
 @media(max-width:900px){.modelos-grid{grid-template-columns:repeat(2,1fr)}}
 
-/* ---------- Guía de tallas ---------- */
-.tallas{background:var(--az-noche);color:#fff}
-.tallas .sec-title,.tallas h3{color:#fff}
-.tallas .sec-lead{color:#B9C6DE}
-.tallas .eyebrow{color:var(--oro-claro)}
-.tallas .eyebrow::before{background:var(--oro-claro)}
-.tallas-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;margin-top:48px;align-items:start}
-.conversor{
-  background:rgba(255,255,255,.07);border:1px solid rgba(229,211,168,.5);
-  padding:36px 32px;border-radius:4px;
-}
-.conversor label,.conversor .conv-lb{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--oro-claro);font-weight:600}
-.talla-sel{display:flex;align-items:center;gap:18px;margin:16px 0 26px}
-.talla-sel button{
-  width:48px;height:48px;border-radius:50%;border:1px solid rgba(229,211,168,.5);
-  background:transparent;color:var(--oro-claro);font-size:1.3rem;cursor:pointer;transition:background .2s;
-}
-.talla-sel button:hover{background:rgba(229,211,168,.15)}
-.talla-num{
-  font-family:'Playfair Display',serif;font-size:3.4rem;color:#fff;
-  min-width:110px;text-align:center;line-height:1;
-}
-.talla-num small{display:block;font-family:'Source Sans 3',sans-serif;font-size:.72rem;letter-spacing:.18em;color:#8FA2C4;text-transform:uppercase;margin-top:6px}
-.talla-std{
-  text-align:center;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--oro-claro);min-height:1.4em;margin:-10px 0 16px;
-}
-.equiv{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12)}
-@media(max-width:600px){.equiv{grid-template-columns:repeat(2,1fr)}}
-.equiv div{background:var(--az-noche);padding:14px 16px}
-.equiv .k{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#8FA2C4}
-.equiv .v{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--oro-claro)}
-.madera-caja{margin-top:14px;background:rgba(255,255,255,.06);border:1px solid rgba(229,211,168,.35);border-radius:4px;padding:12px 14px}
-.madera-tog{display:flex;gap:10px;align-items:center;font-size:.84rem;color:#A9B7D6;cursor:pointer;user-select:none}
-.madera-tog input{accent-color:var(--oro);width:18px;height:18px;min-width:18px;cursor:pointer}
-.madera-eq{margin-top:9px;font-size:.88rem;color:#E8ECF4;background:rgba(255,255,255,.06);
-  border:1px solid rgba(255,255,255,.12);padding:9px 13px;border-radius:3px}
-.madera-eq b{font-family:'Playfair Display',serif;color:var(--oro-claro);font-size:1.1rem}
-.tallas-info h3{font-size:1.25rem;margin-bottom:12px;color:var(--oro-claro)}
-.tallas-info p{color:#C7D2E8;font-size:.97rem;margin-bottom:16px}
-.tallas-pasos{counter-reset:paso;margin:20px 0}
-.tallas-pasos li{
-  list-style:none;counter-increment:paso;position:relative;
-  padding:0 0 18px 52px;color:#C7D2E8;font-size:.95rem;
-}
-.tallas-pasos li::before{
-  content:counter(paso);position:absolute;left:0;top:0;
-  width:32px;height:32px;border-radius:50%;border:1px solid var(--oro-claro);
-  color:var(--oro-claro);display:flex;align-items:center;justify-content:center;
-  font-family:'Playfair Display',serif;font-size:.95rem;
-}
-.tallas-nota{font-size:.82rem;color:#8FA2C4;border-top:1px solid rgba(255,255,255,.15);padding-top:16px;margin-top:8px}
-@media(max-width:900px){.tallas-grid{grid-template-columns:1fr}}
 
 /* ---------- Acceso ---------- */
 .acceso-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:48px}
@@ -459,12 +461,17 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
 
 /* ---------- Por qué Syccoro ---------- */
 .porque{background:#fff;border-bottom:1px solid var(--linea);padding:80px 0}
-.porque-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:44px}
+.porque-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px 34px;margin-top:44px}
 .pq{border-top:2px solid var(--oro);padding:24px 4px 0}
 .pq h3{font-size:1.08rem;margin-bottom:8px}
 .pq p{font-size:.92rem;color:var(--gris)}
-@media(max-width:900px){.porque-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){.porque-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.porque-grid{grid-template-columns:1fr 1fr;gap:26px 22px}}
+@media(max-width:560px){
+  .porque-grid{gap:22px 16px;margin-top:28px}
+  .pq{padding:16px 0 0}
+  .pq h3{font-size:.98rem;margin-bottom:5px}
+  .pq p{font-size:.86rem;line-height:1.5}
+}
 
 /* ---------- Lema ---------- */
 .lema{background:var(--az);padding:70px 0;text-align:center}
@@ -493,35 +500,58 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
 .proc-nota{max-width:680px;margin:52px auto 0;text-align:center;color:var(--gris);font-size:.98rem}
 .proc-nota strong{color:var(--az-noche)}
 @media(max-width:900px){
-  .proc-line{grid-template-columns:1fr;gap:26px}
+  .proc-line{grid-template-columns:1fr;gap:18px;margin-top:34px}
   .proc-line::before{display:none}
+  .paso{display:grid;grid-template-columns:44px 1fr;gap:0 16px;text-align:left;padding:0;align-items:start}
+  .paso .n{width:42px;height:42px;margin:0;grid-row:span 2;font-size:1.05rem}
+  .paso h3{margin:2px 0 2px}
+  .proc-nota{margin-top:34px}
 }
 
-/* ---------- Comparativa servicios ---------- */
-.comparativa{margin-top:44px;border:1px solid var(--linea);background:var(--marfil);position:relative;overflow:hidden}
-.comp-desliza{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.comparativa::after{content:'';position:absolute;top:0;right:0;bottom:0;width:46px;pointer-events:none;
-  background:linear-gradient(270deg,var(--marfil) 15%,rgba(247,245,240,0));opacity:0;transition:opacity .25s}
-.comparativa.desliza-mas::after{opacity:1}
-.comparativa table{width:100%;border-collapse:collapse;font-size:.93rem;min-width:520px}
-.comparativa th,.comparativa td{padding:13px 20px;text-align:left;border-bottom:1px solid var(--linea)}
-.comparativa tr:last-child td{border-bottom:none}
-.comparativa th{
-  font-family:'Playfair Display',serif;font-weight:500;font-size:1.02rem;color:var(--az-noche);
-  border-bottom:2px solid var(--oro);
-}
-.comparativa td:first-child{color:var(--gris);font-size:.82rem;text-transform:uppercase;letter-spacing:.1em}
 
-/* ---------- Biblioteca ---------- */
-.biblio{background:#fff;border-top:1px solid var(--linea)}
-.biblio-grid{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
-.biblio-grid a{
-  border:1px solid var(--linea);padding:12px 22px;font-size:.93rem;font-weight:500;
-  color:var(--az-noche);background:var(--marfil);transition:all .2s;
+/* ---------- Biblioteca (v0.5.0 · el experto que ayuda) ---------- */
+.biblio{background:radial-gradient(110% 80% at 88% 0%,#173F8F 0%,var(--az-noche) 60%);color:#fff;position:relative;overflow:hidden}
+.biblio::before{content:"";position:absolute;width:520px;height:520px;border:56px solid rgba(255,255,255,.035);border-radius:50%;right:-190px;top:-210px;pointer-events:none}
+.biblio::after{content:"";position:absolute;width:300px;height:300px;border:34px solid rgba(255,255,255,.03);border-radius:50%;left:-130px;bottom:-150px;pointer-events:none}
+.biblio .wrap{position:relative;z-index:1}
+.biblio .eyebrow{color:var(--oro-claro)}
+.biblio .eyebrow::before{background:var(--oro-claro)}
+.biblio .sec-title{color:#fff}
+.biblio .sec-title em{font-style:italic;color:var(--oro-claro)}
+.biblio .sec-lead{color:#C7D2E8;max-width:700px}
+.biblio-cab{display:grid;grid-template-columns:1.2fr .8fr;gap:52px;align-items:center}
+.biblio-foto{margin:0;border-radius:6px;overflow:hidden;border:1px solid rgba(229,211,168,.45);box-shadow:0 24px 50px rgba(0,0,0,.35)}
+.biblio-foto img{width:100%;display:block;aspect-ratio:16/10;object-fit:cover}
+@media(max-width:900px){.biblio-cab{grid-template-columns:1fr;gap:26px}.biblio-foto{order:-1}.biblio-foto img{aspect-ratio:16/8}}
+.biblio-datos{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0;padding:0}
+.biblio-datos li{border:1px solid rgba(229,211,168,.4);border-radius:30px;padding:5px 14px 6px;font-size:.8rem;letter-spacing:.05em;color:#C7D2E8}
+.biblio-datos b{font-family:'Playfair Display',serif;color:var(--oro-claro);font-weight:500;font-size:1.02rem;margin-right:5px}
+.bib-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
+.bib{position:relative;display:flex;flex-direction:column;padding:18px 18px 17px;min-height:148px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(229,211,168,.24);border-radius:6px;
+  transition:background .2s,border-color .2s,transform .2s;-webkit-tap-highlight-color:transparent}
+.bib:hover{background:rgba(255,255,255,.09);border-color:var(--oro-claro);transform:translateY(-2px)}
+.bib:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.bib-n{font-family:'Playfair Display',serif;font-size:.95rem;color:var(--oro-claro);line-height:1}
+.bib-ico{position:absolute;top:15px;right:15px;width:30px;height:30px;color:var(--oro-claro)}
+.bib-ico svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.bib b{font-family:'Playfair Display',serif;font-weight:500;font-size:1.13rem;line-height:1.25;color:#fff;margin-top:auto;padding-top:18px}
+.bib small{display:block;margin-top:7px;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#A9B7D6}
+.bib-dest{background:rgba(196,161,90,.16);border-color:rgba(229,211,168,.7)}
+.bib-dest small{color:var(--oro-claro)}
+.biblio-pie{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:34px}
+.biblio-talla{color:var(--oro-claro);font-weight:600;font-size:.95rem;border-bottom:1px solid rgba(229,211,168,.45);padding:4px 0}
+.biblio-talla:hover{border-bottom-color:var(--oro-claro)}
+@media(max-width:1000px){.bib-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){
+  .biblio-datos{margin-top:18px;gap:8px}
+  .bib-grid{grid-template-columns:repeat(2,1fr);gap:10px;margin-top:28px}
+  .bib{min-height:0;padding:13px 12px 12px}
+  .bib-ico{width:24px;height:24px;top:11px;right:11px}
+  .bib b{font-size:1rem;padding-top:14px}
+  .bib small{font-size:.62rem;letter-spacing:.12em;margin-top:5px}
+  .biblio-pie{margin-top:26px;flex-direction:column;align-items:flex-start}
 }
-.biblio-grid a:hover{border-color:var(--oro);color:var(--az);box-shadow:var(--sombra)}
-.biblio-grid a::after{content:'→';display:inline-block;margin-left:9px;color:var(--oro);opacity:.7;transition:transform .2s,opacity .2s}
-.biblio-grid a:hover::after{opacity:1;transform:translateX(3px)}
 
 /* ---------- Scrollspy + CTA flotante ---------- */
 .nav-links a.act{color:var(--az)}
@@ -535,12 +565,6 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
 .cta-flot.vis{opacity:1;transform:none;pointer-events:auto}
 @media(max-width:900px){.cta-flot{display:block}}
 
-/* ---------- Compromiso ---------- */
-.compromiso{margin-top:44px;border:1px solid var(--linea);background:#fff;padding:32px 36px;max-width:720px;margin-left:auto;margin-right:auto}
-.compromiso ul{margin:6px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 36px}
-.compromiso li{list-style:none;position:relative;padding-left:24px;font-size:.95rem}
-.compromiso li::before{content:"—";position:absolute;left:0;color:var(--oro)}
-@media(max-width:700px){.compromiso ul{grid-template-columns:1fr}}
 
 /* ---------- Fotos e iconos (v0.5) ---------- */
 .hero-visual::before{
@@ -642,6 +666,17 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
   .cuenta-menu a,.cuenta-menu button{padding:13px 16px}
 }
 
+/* ---------- v0.5.0 · Móvil más ligero ---------- */
+@media(max-width:600px){
+  section{padding:64px 0}
+  .porque{padding:56px 0}
+  .lema{padding:46px 0}
+  .cierre{padding:92px 0}
+  .sec-title{margin-bottom:14px}
+  .acceso-card li{padding:7px 0 7px 24px;font-size:.92rem}
+  .acceso-grid,.serv-grid{margin-top:30px;gap:20px}
+}
+
 /* ---------- Reveal ---------- */
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
 .reveal.vis{opacity:1;transform:none}
@@ -660,6 +695,15 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
 .car-tit small{font-family:"Source Sans 3",sans-serif;color:var(--gris);font-size:.82rem;margin-left:6px}
 .car-combos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 @media(max-width:820px){.car-combos{grid-template-columns:repeat(2,1fr)}}
+/* v0.5.0 · en el móvil, las cuatro combinaciones en una fila que se desliza
+   (se ven dos y asoma la tercera) en vez de una rejilla de 2 × 2 */
+@media(max-width:600px){
+  .car-combos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:4px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
+  .car-combos::-webkit-scrollbar{display:none}
+  .car-item{flex:0 0 44%;scroll-snap-align:start}
+  .car-fila{margin-bottom:28px}
+}
 .car-item{background:#fff;border:1px solid var(--linea);border-radius:10px;overflow:hidden;cursor:zoom-in;transition:.18s;margin:0}
 .car-item:hover{border-color:var(--oro);transform:translateY(-2px);box-shadow:0 10px 26px rgba(18,55,129,.08)}
 .car-item .cfoto{aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;position:relative}
@@ -681,7 +725,7 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
       <a href="#nosotros">Nosotros</a>
       <a href="#servicios">Servicios</a>
       <a href="#modelos">Modelos</a>
-      <a href="#tallas">Guía de tallas</a>
+      <a href="biblioteca.html#tallas">Guía de tallas</a>
       <a href="#biblioteca">Biblioteca</a>
       <a href="#acceso">Cuentas</a>
       <a href="#contacto">Contacto</a>
@@ -731,12 +775,13 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
     <div>
       <div class="eyebrow">Alianzas de boda · Fabricado en España</div>
       <h1>Cada alianza cuenta una historia.<br><em>Nosotros la fabricamos.</em></h1>
-      <p>Porque ninguna historia es igual a otra, ninguna alianza debería serlo. Fabricamos cada una en exclusiva para una pareja —oro de 18 o 9 quilates, o plata de ley— y podéis diseñarla online al detalle, con imagen real del resultado. Vuestra joyería de confianza os medirá la talla y os la entregará en mano; y si la fecha aprieta, las Alianzas Express están listas en 24–72 horas.</p>
+      <p>Porque ninguna historia es igual a otra, ninguna alianza debería serlo. Diseñad la vuestra online, al detalle, en oro de 18 o 9 quilates o plata de ley: la fabricamos en exclusiva y vuestra joyería de confianza os la entrega en mano. ¿Fecha cercana? Alianzas Express en 24–72 horas.</p>
       <p class="hero-frase" id="heroFrase" aria-hidden="true">Fabricada para vuestra historia.</p>
       <div class="hero-actions">
         <a class="btn btn-oro cta-config" href="configurador-particular.html">Diseñad vuestra alianza</a>
         <a class="btn btn-ghost" href="#modelos">Ver modelos</a>
       </div>
+      <p class="hero-b2b hero-primera">¿Primeras alianzas? <a href="#biblioteca">Os lo explicamos todo, sin tecnicismos →</a></p>
       <p class="hero-b2b">¿Eres joyería o profesional del sector? <a href="#acceso">Espacio Profesional y condiciones →</a></p>
     </div>
     <div class="hero-visual">
@@ -756,10 +801,12 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
     <div class="eyebrow">¿Por qué Syccoro?</div>
     <h2 class="sec-title">Alianzas hechas para una sola pareja: la vuestra</h2>
     <div class="porque-grid">
-      <div class="pq reveal"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M9 7l3-4 3 4"/></svg><h3>Fabricación bajo pedido</h3><p>Cada alianza comienza a fabricarse únicamente cuando se confirma el pedido. Nunca antes.</p></div>
-      <div class="pq reveal"><svg viewBox="0 0 24 24"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg><h3>Personalización sin límites</h3><p>Diseñad una alianza que no exista para nadie más: perfil, anchura, grosor, color, acabado, grabado y piedras.</p></div>
-      <div class="pq reveal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><h3>Servicio Express</h3><p>Cuando el tiempo importa: alianzas disponibles para entrega rápida, sin renunciar a la calidad Syccoro.</p></div>
-      <div class="pq reveal"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.3 5.5.6-4 3.9 1 5.6-5-2.8-5 2.8 1-5.6-4-3.9 5.5-.6z"/></svg><h3>Fabricado íntegramente en España</h3><p>Calidad artesanal y procesos modernos, controlando personalmente cada paso.</p></div>
+      <div class="pq reveal"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M9 7l3-4 3 4"/></svg><h3>Fabricación bajo pedido</h3><p>Cada alianza empieza a fabricarse únicamente cuando se confirma el pedido. Nunca antes.</p></div>
+      <div class="pq reveal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5"/><path d="M12 2.5v1.5M12 20v1.5"/></svg><h3>De una sola pieza</h3><p>Sin soldaduras: cada alianza nace entera, tallada para un pedido concreto.</p></div>
+      <div class="pq reveal"><svg viewBox="0 0 24 24"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg><h3>Personalización sin límites</h3><p>Perfil, anchura, grosor, color, acabado, grabado y piedras, con la talla exacta de cada uno.</p></div>
+      <div class="pq reveal"><svg viewBox="0 0 24 24"><path d="M3.5 17.5 6.5 10h11l3 7.5z"/><path d="M6.5 10 8 6.5h8L17.5 10"/></svg><h3>Oro y plata de ley</h3><p>Oro de 18 y 9 quilates en amarillo, blanco y rosa, también bicolor y tricolor, y plata de ley. Siempre con contraste oficial.</p></div>
+      <div class="pq reveal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><h3>Servicio Express</h3><p>Cuando el tiempo importa: alianzas ya fabricadas, listas para una entrega rápida y con la misma calidad.</p></div>
+      <div class="pq reveal"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.3 5.5.6-4 3.9 1 5.6-5-2.8-5 2.8 1-5.6-4-3.9 5.5-.6z"/></svg><h3>Fabricado íntegramente en España</h3><p>Calidad artesanal y procesos modernos, con un control individual de cada pieza.</p></div>
     </div>
   </div>
 </section>
@@ -771,30 +818,13 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
     <h2 class="sec-title">Joyeros para joyeros</h2>
     <div class="nosotros-grid">
       <div class="nosotros-txt reveal">
-        <p>Creemos que una alianza es una decisión demasiado importante para reducirla a un catálogo. Syccoro es una firma española especializada en alianzas de boda, y trabajamos exclusivamente para joyerías porque creemos que el asesoramiento profesional forma parte de una buena alianza: la pareja diseña, su joyero de confianza le acompaña y nosotros fabricamos. Desde aquí os guiamos y aconsejamos en todo lo que necesitéis, pero hay cosas que piden trato en persona, empezando por la talla: cada dedo y cada nudillo son distintos, y un profesional cualificado, con su anillero, sabrá deciros si os conviene más justa o más holgada, o un interior confort. Por eso, ante cualquier duda, vuestro mejor camino es vuestra joyería de confianza de las que trabajan con nosotros.</p>
-        <p>No hay catálogo cerrado ni producción en masa. Cada alianza se fabrica bajo pedido combinando modelo, anchura, grosor, color, acabado, grabado y piedras, con la talla exacta de cada persona. Y cuando la boda no puede esperar, el servicio Alianzas Express ofrece una selección de alianzas ya fabricadas, listas para entrega inmediata.</p>
-        <p>Detrás de cada alianza hay un proceso de fabricación cuidadosamente controlado, para garantizar el mismo nivel de calidad desde la primera pieza hasta la última.</p>
+        <p>Creemos que una alianza es una decisión demasiado importante para reducirla a un catálogo. Syccoro es una firma española especializada en alianzas de boda, y trabajamos exclusivamente para joyerías de toda España porque creemos que el asesoramiento profesional forma parte de una buena alianza: la pareja diseña, su joyero de confianza la acompaña y nosotros fabricamos, al lado de la joyería durante todo el proceso.</p>
+        <p>Desde aquí os guiamos y aconsejamos en todo lo que necesitéis —para eso está la <a class="lnk-bib" href="#biblioteca">Biblioteca Syccoro</a>—, pero hay cosas que piden trato en persona, empezando por la talla: cada dedo y cada nudillo son distintos, y un profesional con su anillero sabrá deciros qué os conviene. Por eso, ante cualquier duda, vuestro mejor camino es una de las joyerías de confianza que trabajan con nosotros.</p>
       </div>
-      <div class="nosotros-claves reveal">
-        <div class="clave"><h3>De una sola pieza</h3><p>Cada alianza nace de una sola pieza, sin soldaduras, tallada para un pedido concreto.</p></div>
-        <div class="clave"><h3>Personalización sin límites</h3><p>Anchura, grosor, talla, color y acabado exactos, sin aproximaciones.</p></div>
-        <div class="clave"><h3>Oro 18k, 9k y plata de ley</h3><p>Amarillo, blanco y rosa, con combinaciones bicolor y tricolor.</p></div>
-        <div class="clave"><h3>Servicio profesional</h3><p>Atención directa y cercana a joyerías de toda España.</p></div>
-      </div>
-    </div>
-    <figure class="proc-foto reveal" style="margin-top:44px">
-      <img src="https://syccorojoyeros.github.io/syccoro-img/webp/portada-taller.webp" alt="Interior del taller Syccoro: bancos de joyero, herramientas y luz de trabajo" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f='1';this.src=this.src.replace('/webp/','/fotos/').replace('.webp','.png')}else{this.closest('figure').style.display='none'}">
-      <figcaption>Nuestro taller — donde cada alianza se fabrica pieza a pieza</figcaption>
-    </figure>
-    <div class="compromiso reveal">
-      <div class="eyebrow">Nuestro compromiso</div>
-      <ul>
-        <li>Fabricamos cada alianza bajo pedido, de una sola pieza y sin soldadura.</li>
-        <li>Trabajamos exclusivamente con metales de calidad contrastada.</li>
-        <li>Cada pieza pasa un control individual.</li>
-        <li>Respetamos los plazos acordados.</li>
-        <li>Acompañamos a las joyerías durante todo el proceso.</li>
-      </ul>
+      <figure class="nosotros-foto reveal">
+        <img src="https://syccorojoyeros.github.io/syccoro-img/webp/portada-taller.webp" alt="Interior del taller Syccoro: bancos de joyero, herramientas y luz de trabajo" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f='1';this.src=this.src.replace('/webp/','/fotos/').replace('.webp','.png')}else{this.closest('figure').style.display='none'}">
+        <figcaption>Nuestro taller — donde cada alianza se fabrica pieza a pieza</figcaption>
+      </figure>
     </div>
   </div>
 </section>
@@ -819,7 +849,7 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
       <img src="https://syccorojoyeros.github.io/syccoro-img/webp/portada-proceso.webp" alt="La base de la alianza girando en el torno de precisión, con su viruta de oro" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f='1';this.src=this.src.replace('/webp/','/fotos/').replace('.webp','.png')}else{this.closest('figure').style.display='none'}">
       <figcaption>El torneado de la base en bruto: así nace una alianza de una sola pieza</figcaption>
     </figure>
-    <p class="proc-nota"><strong>¿Por qué bajo pedido?</strong> Porque no almacenamos miles de alianzas iguales: cada pieza comienza a fabricarse cuando se confirma el pedido, y eso es precisamente lo que os permite elegir el ancho, el perfil, el grosor, el color, el acabado, el grabado y las piedras. Una posible espera convertida en la mayor de las ventajas.</p>
+    <p class="proc-nota"><strong>¿Por qué bajo pedido?</strong> Porque no almacenamos miles de alianzas iguales: cada pieza empieza a fabricarse cuando se confirma el pedido, y precisamente por eso podéis elegir cada detalle. Una posible espera convertida en la mayor de las ventajas.</p>
   </div>
 </section>
 
@@ -833,21 +863,21 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
       <div class="serv-card reveal">
         <span class="tag">A medida</span>
         <h3>Diseñad vuestra alianza</h3>
-        <p>Elegid cada detalle antes de fabricar: modelo, anchura, grosor, color del oro, acabado, grabado y diamantes. A vuestro aire o acompañados paso a paso, con imagen real del resultado y ficha en PDF para vuestra joyería.</p>
+        <p>Elegid cada detalle antes de fabricar: modelo, anchura, grosor, color del oro, acabado, grabado y diamantes. A vuestro aire o acompañados paso a paso, viendo cada combinación, y con ficha en PDF para vuestra joyería.</p>
         <div class="serv-plazo">
           <span class="num">1–3</span>
           <span class="lbl">semanas, según la alianza*</span>
         </div>
         <ul class="serv-fiables">
           <li>Oro y plata con contraste oficial: 750 · 375 · 925.</li>
-          <li>La talla, mejor medida en persona en vuestra joyería — <a href="#tallas">guía de tallas</a>.</li>
+          <li>La talla, mejor medida en persona en vuestra joyería — <a href="biblioteca.html#tallas">guía de tallas</a>.</li>
         </ul>
         <a class="btn btn-az cta-config" href="configurador-particular.html" id="ctaDisenar">Empezar a diseñar</a>
       </div>
       <div class="serv-card reveal">
         <span class="tag">Entrega rápida</span>
         <h3>Alianzas Express</h3>
-        <p>Cuando el plazo es reducido, el Servicio Express ofrece una selección permanente de alianzas disponibles para una entrega rápida sin renunciar a la calidad Syccoro.</p>
+        <p>Cuando el plazo es reducido, el Servicio Express ofrece una selección permanente de alianzas ya fabricadas, en stock, para una entrega rápida sin renunciar a la calidad Syccoro.</p>
         <div class="serv-plazo">
           <span class="num">24–72</span>
           <span class="lbl">horas, según destino*</span>
@@ -859,18 +889,7 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
         <a class="btn btn-az" href="express.html">Consultar disponibilidad</a>
       </div>
     </div>
-    <div class="comparativa reveal">
-      <div class="comp-desliza">
-      <table>
-        <tr><th></th><th>Diseñad vuestra alianza</th><th>Servicio Express</th></tr>
-        <tr><td>Alianza</td><td>Totalmente personalizada</td><td>Modelos disponibles</td></tr>
-        <tr><td>Combinaciones</td><td>Miles de posibilidades</td><td>Selección permanente</td></tr>
-        <tr><td>Fabricación</td><td>Bajo pedido, desde cero</td><td>Ya fabricadas, en stock</td></tr>
-        <tr><td>Plazo</td><td>1–3 semanas*</td><td>24–72 horas*</td></tr>
-      </table>
-      </div>
-    </div>
-    <p class="modelos-nota">* Plazos habituales: <b>1 o 2 semanas</b> si la alianza no lleva engaste y <b>2 o 3</b> si lleva piedras. Aun así os recomendamos encargarlas con <b>un mes de margen</b>: da tiempo a ajustar una talla con calma y cubre cualquier imprevisto. Si vuestra fecha aprieta, consultadnos: casi siempre se puede adelantar. Cada plazo se confirma al formalizar el pedido.</p>
+    <p class="modelos-nota">* Plazos habituales: <b>1 o 2 semanas</b> si la alianza no lleva engaste y <b>2 o 3</b> si lleva piedras. Aun así os recomendamos encargarlas con <b>un mes de margen</b>: da tiempo a ajustar una talla con calma y cubre cualquier imprevisto. Si vuestra fecha aprieta, consultadnos: casi siempre se puede adelantar. Cada plazo se confirma al formalizar el pedido, y lo respetamos.</p>
   </div>
 </section>
 
@@ -886,69 +905,42 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
   </div>
 </section>
 
-<!-- ============ GUÍA DE TALLAS ============ -->
-<section class="tallas" id="tallas">
-  <div class="wrap">
-    <div class="eyebrow">Guía de tallas</div>
-    <h2 class="sec-title">¿Qué talla de alianza necesitas?</h2>
-    <p class="sec-lead">En España la talla de un anillo se mide con el Tatum metálico y corresponde a los milímetros de circunferencia interior menos 40. Usa el conversor para ver el diámetro y la equivalencia en otros países (la talla de Francia y Alemania es la circunferencia en milímetros).</p>
-    <div class="tallas-grid">
-      <div class="conversor reveal">
-        <span class="conv-lb" id="tallaLbl">Talla española · Tatum metálico</span>
-        <div class="talla-sel" role="group" aria-labelledby="tallaLbl">
-          <button type="button" onclick="cambiaTalla(-1)" aria-label="Talla anterior">−</button>
-          <div class="talla-num"><span id="tallaVal" aria-live="polite">14</span><small>Talla ES</small></div>
-          <button type="button" onclick="cambiaTalla(1)" aria-label="Talla siguiente">+</button>
-        </div>
-        <div class="equiv">
-          <div><span class="k">Diámetro interior</span><br><span class="v" id="eqDiam">17,18 mm</span></div>
-          <div><span class="k">Circunferencia</span><br><span class="v" id="eqCirc">54 mm</span></div>
-          <div><span class="k">EE. UU. (US)</span><br><span class="v" id="eqUS">6¾</span></div>
-          <div><span class="k">Reino Unido (UK)</span><br><span class="v" id="eqUK">N½</span></div>
-          <div><span class="k">Francia / Alemania</span><br><span class="v" id="eqFR">54</span></div>
-          <div><span class="k">Países Bajos (NL)</span><br><span class="v" id="eqNL">17</span></div>
-        </div>
-        <div class="madera-caja">
-          <label class="madera-tog"><input type="checkbox" id="maderaChk"> ¿Necesitas la talla antigua (Tatum de madera)?</label>
-          <div class="madera-eq" id="maderaEq" hidden>Equivale a la talla <b id="maderaVal">15</b> del Tatum antiguo de madera.</div>
-        </div>
-      </div>
-      <div class="tallas-info reveal">
-        <h3>Hazte una idea en casa, confírmala en la joyería</h3>
-        <p>La medida que vale es la que toma un profesional con anillero, viendo la forma de vuestro dedo y de vuestro nudillo. Hasta entonces, estos pasos os dan una orientación bastante fiel:</p>
-        <ol class="tallas-pasos">
-          <li>Rodea la base del dedo con una tira fina de papel o un hilo, sin apretar.</li>
-          <li>Marca el punto exacto donde se cruza y mide la longitud en milímetros con una regla.</li>
-          <li>Resta 40 a esa medida: el resultado es tu talla española. Por ejemplo, 54&nbsp;mm de circunferencia corresponden a la talla&nbsp;14.</li>
-          <li>Si ya tienes un anillo que te quede bien en ese dedo, también puedes medir su diámetro interior y localizarlo en el conversor.</li>
-        </ol>
-        <p class="tallas-nota">Consejo profesional: mide al final del día y con temperatura normal, porque el dedo cambia de grosor con el frío y el calor. Ante la duda entre dos tallas, en alianzas anchas conviene la mayor. Diámetros y talla antigua (Tatum de madera) según la tabla oficial de medidas Syccoro; en la talla 36 y en las equivalencias internacionales de las tallas 31 a 36 los valores son orientativos. Y antes de encargar nada, que te la mida en persona un profesional: en cualquier joyería que trabaje con Syccoro te la tomarán con anillero en un momento, viendo la forma de tu dedo y de tu nudillo, y te aconsejarán si te conviene más justa o más holgada, o un interior confort.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- ============ BIBLIOTECA ============ -->
 <section class="biblio" id="biblioteca">
   <div class="wrap">
-    <div class="eyebrow">Biblioteca Syccoro</div>
-    <h2 class="sec-title">Aprende todo lo necesario para elegir<br>unas alianzas con confianza</h2>
-    <p class="sec-lead">Creemos que una alianza no debería adaptarse a un catálogo: el catálogo debería adaptarse a cada historia. Aquí aprenderás todo lo necesario para elegir vuestra alianza con tranquilidad, decisión a decisión.</p>
-    <div class="biblio-grid reveal">
-      <a href="biblioteca.html#metales">Metales</a>
-      <a href="biblioteca.html#colores">Colores del oro</a>
-      <a href="biblioteca.html#perfiles">Perfiles</a>
-      <a href="biblioteca.html#anchos-grosores">Anchos y grosores</a>
-      <a href="biblioteca.html#acabados">Acabados</a>
-      <a href="biblioteca.html#personalizacion">Personalización</a>
-      <a href="biblioteca.html#diamantes">Diamantes y circonitas</a>
-      <a href="biblioteca.html#grabados">Grabados</a>
-      <a href="biblioteca.html#fabricacion">Fabricación</a>
-      <a href="biblioteca.html#express">Servicio Express</a>
-      <a href="biblioteca.html#tallas">Guía de tallas</a>
-      <a href="biblioteca.html#cuidados">Cuidados</a>
+    <div class="biblio-cab">
+    <div class="biblio-txt">
+    <div class="eyebrow">Biblioteca Syccoro · vuestro experto en alianzas</div>
+    <h2 class="sec-title">No hace falta saber de joyería.<br><em>Para eso estamos nosotros.</em></h2>
+    <p class="sec-lead">Quilates, perfiles, acabados, tallas… Os lo contamos como lo haría vuestro joyero de confianza: claro, breve y con dibujos. En uno o dos minutos por tema resolveréis vuestras dudas y elegiréis con seguridad unas alianzas que os encajen… y os encanten.</p>
+    <ul class="biblio-datos">
+      <li><b>12</b>guías</li>
+      <li><b>1–2</b>minutos cada una</li>
+      <li>sin tecnicismos</li>
+    </ul>
     </div>
-    <p style="margin-top:28px"><a class="btn btn-az" href="biblioteca.html">Entrar en la Biblioteca</a></p>
+    <figure class="biblio-foto reveal">
+      <img src="https://syccorojoyeros.github.io/syccoro-img/webp/biblio-portada.webp" alt="Dos alianzas de oro sobre un libro antiguo de tapas azules, junto a una lupa de joyero" loading="lazy" decoding="async" onerror="if(!this.dataset.f){this.dataset.f='1';this.src=this.src.replace('/webp/','/fotos/').replace('.webp','.jpg')}else{this.closest('figure').style.display='none'}">
+    </figure>
+    </div>
+    <nav class="bib-grid reveal" aria-label="Guías de la Biblioteca Syccoro">
+      <a class="bib" href="biblioteca.html#metales"><span class="bib-n">01</span><span class="bib-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" stroke-width="3.2"/></svg></span><b>¿Qué son los quilates?</b><small>Metales</small></a>
+      <a class="bib" href="biblioteca.html#colores"><span class="bib-n">02</span><span class="bib-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="9.5" r="4.6"/><circle cx="15" cy="9.5" r="4.6"/><circle cx="12" cy="15" r="4.6"/></svg></span><b>¿Amarillo, blanco o rosa?</b><small>Colores del oro</small></a>
+      <a class="bib" href="biblioteca.html#perfiles"><span class="bib-n">03</span><span class="bib-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18 L4 13 C4 7.5 8 5.5 12 5.5 C16 5.5 20 7.5 20 13 L20 18 Z"/></svg></span><b>¿Redondeada o plana?</b><small>Perfiles</small></a>
+      <a class="bib" href="biblioteca.html#anchos-grosores"><span class="bib-n">04</span><span class="bib-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5 v14 M19 5 v14 M8 12 h8 M10 9.5 8 12 l2 2.5 M14 9.5 16 12 l-2 2.5"/></svg></span><b>¿Fina o ancha?</b><small>Anchos y grosores</small></a>
+      <a class="bib" href="biblioteca.html#acabados"><span class="bib-n">05</span><span class="bib-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M8.5 13.5 L13.5 8.5 M10.5 16 L16 10.5"/></svg></span><b>¿Brillo o mate?</b><small>Acabados</small></a>
+      <a class="bib" href="biblioteca.html#personalizacion"><span class="bib-n">06</span><span class="bib-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9 h3.6 M12.4 9 H20 M4 15 h8.6 M17.4 15 H20"/><circle cx="10" cy="9" r="2.4"/><circle cx="15" cy="15" r="2.4"/></svg></span><b>¿Qué se puede personalizar?</b><small>Personalización</small></a>
+      <a class="bib" href="biblioteca.html#diamantes"><span class="bib-n">07</span><span class="bib-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 9 L12 4.5 L17 9 L12 19.5 Z M7 9 H17 M12 4.5 L10 9 L12 19.5 M12 4.5 L14 9 L12 19.5"/></svg></span><b>¿Diamante o circonita?</b><small>Diamantes y circonitas</small></a>
+      <a class="bib" href="biblioteca.html#grabados"><span class="bib-n">08</span><span class="bib-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15.5 4.5 L19.5 8.5 L9 19 L4.5 19.5 L5 15 Z M13.5 6.5 L17.5 10.5"/></svg></span><b>¿Qué podemos grabar?</b><small>Grabados</small></a>
+      <a class="bib" href="biblioteca.html#fabricacion"><span class="bib-n">09</span><span class="bib-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.6"/><path d="M12 5 V7.4 M12 16.6 V19 M5 12 H7.4 M16.6 12 H19 M7 7 L8.8 8.8 M15.2 15.2 L17 17 M17 7 L15.2 8.8 M8.8 15.2 L7 17"/></svg></span><b>¿Cómo se fabrica?</b><small>Fabricación</small></a>
+      <a class="bib" href="biblioteca.html#express"><span class="bib-n">10</span><span class="bib-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 12 V7.5 M12 12 L15.5 13.5"/></svg></span><b>¿Y si vamos con prisa?</b><small>Servicio Express</small></a>
+      <a class="bib bib-dest" href="biblioteca.html#tallas"><span class="bib-n">11</span><span class="bib-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M7 12 h10 M9 10 7 12 l2 2 M15 10 17 12 l-2 2"/></svg></span><b>¿Qué talla pido?</b><small>Tallas · con conversor</small></a>
+      <a class="bib" href="biblioteca.html#cuidados"><span class="bib-n">12</span><span class="bib-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4 L13.7 10.3 L20 12 L13.7 13.7 L12 20 L10.3 13.7 L4 12 L10.3 10.3 Z"/></svg></span><b>¿Cómo la cuido?</b><small>Cuidados</small></a>
+    </nav>
+    <div class="biblio-pie">
+      <a class="btn btn-oro" href="biblioteca.html">Entrar en la Biblioteca</a>
+      <a class="biblio-talla" href="biblioteca.html#conversor">Conversor de tallas: diámetro, otros países y Tatum de madera →</a>
+    </div>
   </div>
 </section>
 
@@ -962,9 +954,9 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
         <div class="sub">Para parejas y particulares</div>
         <h3>Diseñad vuestra alianza</h3>
         <ul>
-          <li>Diseña vuestras alianzas en el configurador y guarda los diseños en PDF.</li>
-          <li>Consulta el catálogo completo de modelos y combinaciones.</li>
-          <li>Encuentra joyerías colaboradoras cerca de ti para pedir presupuesto.</li>
+          <li>Diseñad vuestras alianzas en el configurador y guardad los diseños en PDF.</li>
+          <li>Consultad el catálogo completo de modelos y combinaciones.</li>
+          <li>Os indicamos la joyería colaboradora más cercana para pedir presupuesto.</li>
           <li>Registro gratuito en menos de un minuto, solo con nombre y email.</li>
         </ul>
         <a class="btn btn-az" href="login.html#particular">Crear cuenta gratuita</a>
@@ -975,7 +967,7 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
         <ul>
           <li>Configurador con tarifas profesionales y PVP recomendado para mostrar en tienda.</li>
           <li>Acceso al servicio Alianzas Express con disponibilidad en tiempo real.</li>
-          <li>Tramitación de pedidos con ficha de cliente y direcciones guardadas.</li>
+          <li>Tramitación de pedidos online y seguimiento en «Mis pedidos».</li>
           <li>Alta con datos del negocio, validada personalmente por nuestro equipo.</li>
         </ul>
         <a class="btn btn-az" href="registro-profesional.html">Solicitar acceso profesional</a>
@@ -1052,11 +1044,11 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
       <p>Firma española especializada en la fabricación de alianzas de boda personalizadas bajo pedido, en oro de 18 y 9 quilates y plata de ley.</p>
     </div>
     <div>
-      <h4>Descubre</h4>
+      <h4>Descubrid</h4>
       <a href="#nosotros">Nosotros</a>
       <a href="#servicios">Servicios</a>
       <a href="#modelos">Modelos</a>
-      <a href="#tallas">Guía de tallas</a>
+      <a href="biblioteca.html#tallas">Guía de tallas</a>
       <a href="biblioteca.html">Biblioteca Syccoro</a>
     </div>
     <div>
@@ -1107,70 +1099,12 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)cerrarModal()">
   <div class="modal">
     <h3>Próximamente</h3>
-    <p>Esta función estará disponible en la nueva web de Syccoro. Estás viendo un prototipo de diseño.</p>
+    <p>De momento la web está solo en español. El resto de idiomas llegará más adelante.</p>
     <button class="btn btn-az" onclick="cerrarModal()">Entendido</button>
   </div>
 </div>
 
 <script>
-/* ===== Tabla oficial de equivalencias Syccoro (catálogo, pág. 40) ===== */
-const EQUIV = {
-  6:{d:"14,64",uk:"H",nl:"15",us:"3¾"},
-  7:{d:"14,96",uk:"H½–I",nl:"15,25",us:"4¼"},
-  8:{d:"15,27",uk:"I½–J",nl:"15,5",us:"4½"},
-  9:{d:"15,59",uk:"J½",nl:"15,75",us:"5"},
-  10:{d:"15,91",uk:"K–K½",nl:"16",us:"5¼"},
-  11:{d:"16,23",uk:"L",nl:"16,25",us:"5¾"},
-  12:{d:"16,55",uk:"L½–M",nl:"16,5",us:"6"},
-  13:{d:"16,87",uk:"M½–N",nl:"16,75",us:"6½"},
-  14:{d:"17,18",uk:"N½",nl:"17",us:"6¾"},
-  15:{d:"17,50",uk:"O–O½",nl:"17,25",us:"7¼"},
-  16:{d:"17,82",uk:"P",nl:"17,5",us:"7½"},
-  17:{d:"18,14",uk:"P½–Q",nl:"17,75",us:"8"},
-  18:{d:"18,46",uk:"Q½",nl:"18",us:"8¼"},
-  19:{d:"18,78",uk:"R–R½",nl:"18,25",us:"8¾"},
-  20:{d:"19,10",uk:"S",nl:"18,5",us:"9"},
-  21:{d:"19,41",uk:"S½–T",nl:"18,75",us:"9½"},
-  22:{d:"19,73",uk:"T½–U",nl:"19",us:"9¾"},
-  23:{d:"20,05",uk:"U½",nl:"19,25",us:"10¼"},
-  24:{d:"20,37",uk:"V–V½",nl:"19,5",us:"10½"},
-  25:{d:"20,69",uk:"W",nl:"19,75",us:"11"},
-  26:{d:"21,00",uk:"W½–X",nl:"20",us:"11¼"},
-  27:{d:"21,32",uk:"X½–Y",nl:"20,25",us:"11¾"},
-  28:{d:"21,64",uk:"Z",nl:"20,5",us:"12"},
-  29:{d:"21,96",uk:"Z½",nl:"20,75",us:"12½"},
-  30:{d:"22,28",uk:"Z+1–Z+2",nl:"21",us:"12¾"},
-  31:{d:"22,60",uk:"—",nl:"21,25",us:"13"},
-  32:{d:"22,92",uk:"—",nl:"21,5",us:"13¼"},
-  33:{d:"23,24",uk:"—",nl:"21,75",us:"13½"},
-  34:{d:"23,56",uk:"—",nl:"22",us:"13¾"},
-  35:{d:"23,88",uk:"—",nl:"22,25",us:"14"},
-  36:{d:"24,19",uk:"—",nl:"22,5",us:"14¼"}
-};
-const T_MIN=6, T_MAX=36;
-let talla = 14;
-function pintaTalla(){
-  document.getElementById('tallaVal').textContent = talla;
-  const e = EQUIV[talla] || {};
-  document.getElementById('eqCirc').textContent = (talla + 40) + ' mm';
-  document.getElementById('eqDiam').textContent = (e.d || '—') + ' mm';
-  document.getElementById('eqFR').textContent = talla + 40;
-  /* Talla antigua (Tatum de madera), según la tabla oficial de medidas:
-     hasta la 19 metálica es una talla más; de la 20 en adelante es la
-     misma talla y media. Solo se muestra si el cliente lo marca. */
-  document.getElementById('maderaVal').textContent = (talla <= 19) ? (talla + 1) : (talla + '½');
-  document.getElementById('eqUS').textContent = e.us || '—';
-  document.getElementById('eqUK').textContent = e.uk || '—';
-  document.getElementById('eqNL').textContent = e.nl || '—';
-}
-function cambiaTalla(d){
-  talla = Math.min(T_MAX, Math.max(T_MIN, talla + d));
-  pintaTalla();
-}
-document.getElementById('maderaChk').addEventListener('change', function(){
-  document.getElementById('maderaEq').hidden = !this.checked;
-});
-pintaTalla();
 
 /* ===== Carrusel del hero (alianzas especiales, salta las que no existan) ===== */
 const CDN = 'https://syccorojoyeros.github.io/syccoro-img/';
@@ -1279,7 +1213,7 @@ const io = new IntersectionObserver(es=>{
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 
 /* ===== Scrollspy del menú ===== */
-const secIds = ['nosotros','servicios','modelos','tallas','biblioteca','acceso','contacto'];
+const secIds = ['nosotros','servicios','modelos','biblioteca','acceso','contacto'];
 const spyMap = {};
 document.querySelectorAll('.nav-links a[href^="#"]').forEach(a=>{
   const id = a.getAttribute('href').slice(1);
@@ -1752,22 +1686,6 @@ function bocetoPerfil(perfil, confort, alto){
     window.addEventListener('load', alPrincipio);
     setTimeout(alPrincipio, 60);   /* tras pintar las fuentes y las fotos */
   }
-  /* v0.3.6 · La comparativa avisa de que se puede deslizar: sombra a la
-     derecha mientras quede tabla por ver (y nada si cabe entera). */
-  var compMarco=document.querySelector('.comparativa');
-  var compPista=document.querySelector('.comp-desliza');
-  function compPinta(){
-    if(!compMarco || !compPista) return;
-    var puede = compPista.scrollWidth > compPista.clientWidth + 4;
-    var alFinal = compPista.scrollLeft + compPista.clientWidth >= compPista.scrollWidth - 4;
-    compMarco.classList.toggle('desliza-mas', puede && !alFinal);
-  }
-  if(compPista){
-    compPista.addEventListener('scroll', compPinta, {passive:true});
-    window.addEventListener('resize', compPinta);
-    window.addEventListener('load', compPinta);
-    compPinta();
-  }
 
   var lg=document.getElementById('navLogo');
   if(lg) lg.addEventListener('click', function(e){
@@ -1805,9 +1723,9 @@ function bocetoPerfil(perfil, confort, alto){
     var miel = (form.querySelector('[name="web"]').value || '').trim();
     if(miel){ avisa('Enviado. ¡Gracias!', 'ok'); return; }   /* robot: fingimos y no escribimos */
     if(!nombre || !email || !mensaje){ avisa('Faltan datos: nombre, correo y mensaje.', 'error'); return; }
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ avisa('Ese correo no parece completo. Revísalo, por favor.', 'error'); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ avisa('Ese correo no parece completo: revisadlo, por favor.', 'error'); return; }
     if(typeof firebase === 'undefined' || !firebase.firestore){
-      avisa('Ahora mismo no podemos enviar el formulario. Escríbenos a alianzas@syccoro.es y te contestamos igual.', 'error');
+      avisa('Ahora mismo no podemos enviar el formulario. Escribidnos a alianzas@syccoro.es y os contestamos igual.', 'error');
       return;
     }
     boton.disabled = true; boton.textContent = 'Enviando…';
@@ -1821,10 +1739,10 @@ function bocetoPerfil(perfil, confort, alto){
     }).then(function(){
       boton.disabled = false; boton.textContent = 'Enviar consulta';
       form.reset();
-      avisa('Enviado. Te respondemos personalmente, normalmente en horas.', 'ok');
+      avisa('Enviado. Os respondemos personalmente, normalmente en horas.', 'ok');
     }).catch(function(){
       boton.disabled = false; boton.textContent = 'Enviar consulta';
-      avisa('No se ha podido enviar. Escríbenos a alianzas@syccoro.es y te contestamos igual.', 'error');
+      avisa('No se ha podido enviar. Escribidnos a alianzas@syccoro.es y os contestamos igual.', 'error');
     });
   });
 })();
