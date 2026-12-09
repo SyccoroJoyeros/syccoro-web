@@ -7,7 +7,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Syccoro Alianzas">
 <meta property="og:locale" content="es_ES">
-<meta property="og:title" content="Diseña vuestras alianzas · Configurador Syccoro">
+<meta property="og:title" content="Diseñad vuestras alianzas · Configurador Syccoro">
 <meta property="og:description" content="Elegid modelo, metal, color, acabado y grabado paso a paso, con renders reales. Fabricadas en España por Syccoro.">
 <meta property="og:image" content="https://syccorojoyeros.github.io/syccoro-img/fotos/og-image.jpg">
 <meta property="og:url" content="https://syccorojoyeros.github.io/syccoro-web/configurador-particular.html">
@@ -17,7 +17,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO · configurador-particular.html · v0.5.6
+   SYCCORO · configurador-particular.html · v0.5.7
+   v0.5.7 (09/12): TEXTOS DE LA AUDITORÍA DEL 9/12. «Fondo de las imágenes», con tilde, y «Visualización no disponible para esta combinación»
+   donde no hay imagen (antes, «Imagen pendiente»). Título al
+   compartir: «Diseñad vuestras alianzas».
    v0.5.6 (09/12): SEPARACIÓN TAMBIÉN ALREDEDOR DEL ARO (Jorge). Juntas,
    0,5 (de serie), 1, 2 o 3 mm, como en las demás distribuciones; cambia
    cuántas piedras caben (paso: piedra + 0,3 mm + la separación; con la
@@ -903,7 +906,7 @@
           <span class="aj-lab">Vista</span>
         </button>
         <div id="vistaBox"><div class="cotiz-pop vista-pop" id="vistaPop" hidden>
-          <label for="vistaImg">Fondo de las imagenes</label>
+          <label for="vistaImg">Fondo de las imágenes</label>
           <input type="range" id="vistaImg" class="vista-range" min="0" max="100" value="0" step="1" aria-label="Tono del fondo de las imagenes">
           <div class="vista-ticks"><span>Blanco</span><span>Crema</span><span>Negro</span></div>
           <label style="margin-top:13px">Color de las fichas</label>
@@ -1016,7 +1019,7 @@
               <img id="img1" alt="Alianza 1" decoding="async" data-nota="fotoNota1">
               <div class="ph" id="ph1">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="13" r="7"/><path d="M9 4h6M12 4v3"/></svg>
-                <b>Imagen pendiente</b>
+                <b>Visualización no disponible para esta combinación</b>
                 <span>Esta combinación aún no tiene render disponible.</span>
               </div>
             </div>
@@ -1028,7 +1031,7 @@
               <img id="img2" alt="Alianza 2" decoding="async" data-nota="fotoNota2">
               <div class="ph" id="ph2">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="13" r="7"/><path d="M9 4h6M12 4v3"/></svg>
-                <b>Imagen pendiente</b>
+                <b>Visualización no disponible para esta combinación</b>
                 <span>Esta combinación aún no tiene render disponible.</span>
               </div>
             </div>
@@ -1164,7 +1167,7 @@
   </button>
 
   <div class="nota-pie">
-    Configurador Particular Syccoro · v0.5.6 (base v0.23.1).
+    Configurador Particular Syccoro · v0.5.7 (base v0.23.1).
   </div>
 </main>
 
@@ -3660,7 +3663,7 @@ function cardModelo(m){
     + '<img alt="'+esc(m.familia)+'">'
     + '<div class="cat-ph">'
     +   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="13" r="7"/><path d="M9 4h6M12 4v3"/></svg>'
-    +   'Imagen pendiente'
+    +   'Visualización no disponible para esta combinación'
     + '</div>'
     + '</div>'
     + '<div class="cat-meta"><span class="cat-meta-txt"><b>Modelo '+esc(m.num)+'</b><span>'+esc(m.familia)+(esModeloVisor(m.num) ? ' · imagen 3D' : '')+'</span></span>'   /* v0.5.3 */
@@ -4327,7 +4330,7 @@ window.SyccoroGuiado = (function(){
       + ((window.Syccoro3D && Syccoro3D.disponible()) ? '<button type="button" class="w3d-chip" data-w3d="on">Ver en 3D</button>' : '')
       + '<div class="marco">'
       + '<img id="wizImg" alt="Vista previa de la alianza" decoding="async" data-nota="wizFotoNota">'
-      + '<div class="ph" id="wizPh"><b>Imagen pendiente</b><span style="font-size:12px">Esta combinación aún no tiene render.</span></div>'
+      + '<div class="ph" id="wizPh"><b>Visualización no disponible para esta combinación</b><span style="font-size:12px">Esta combinación aún no tiene render.</span></div>'
       + '</div><div class="wprev-cap">'+cap+'</div></div>'
       + '<p class="foto-nota" id="wizFotoNota" hidden></p>';   /* v0.5.1 · «Foto orientativa», si la foto no es la de la alianza */
   }
@@ -4689,13 +4692,13 @@ window.SyccoroGuiado = (function(){
           + '<div class="wfin2">'
           + '<div class="wfin2-col"><div class="wprev"><div class="marco">'
           +   '<img id="wizImgA" alt="Alianza 1" decoding="async" data-nota="wizFotoNotaA">'
-          +   '<div class="ph" id="wizPhA"><b>Imagen pendiente</b></div>'
+          +   '<div class="ph" id="wizPhA"><b>Visualización no disponible para esta combinación</b></div>'
           + '</div><div class="wprev-cap">Alianza 1</div></div><p class="foto-nota" id="wizFotoNotaA" hidden></p>'
           + '<div class="wfich"><div class="wfich-in"><div class="wfich-tit">Alianza 1</div>'
           + '<div style="font-size:13px;line-height:1.6;color:var(--tinta)">'+escWiz(fichaCorta(wiz.d1||wiz))+grabadoLinea(wiz.d1||wiz)+'</div></div></div></div>'
           + '<div class="wfin2-col"><div class="wprev"><div class="marco">'
           +   '<img id="wizImgB" alt="Alianza 2" decoding="async" data-nota="wizFotoNotaB">'
-          +   '<div class="ph" id="wizPhB"><b>Imagen pendiente</b></div>'
+          +   '<div class="ph" id="wizPhB"><b>Visualización no disponible para esta combinación</b></div>'
           + '</div><div class="wprev-cap">Alianza 2</div></div><p class="foto-nota" id="wizFotoNotaB" hidden></p>'
           + '<div class="wfich"><div class="wfich-in"><div class="wfich-tit">Alianza 2</div>'
           + '<div style="font-size:13px;line-height:1.6;color:var(--tinta)">'+escWiz(fichaCorta(wiz))+grabadoLinea(wiz)+'</div></div></div></div>'
