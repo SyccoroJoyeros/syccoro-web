@@ -2,7 +2,13 @@
 <html lang="es">
 <head>
 <!-- ============================================================
-   ALIANZAS EXPRESS · express.html · v0.5.10
+   ALIANZAS EXPRESS · express.html · v0.5.11
+   v0.5.11 (09/12): CONFIRMACIÓN ACCESIBLE (auditoría del 9/12). En lugar del confirm del navegador,
+   un diálogo con las tallas, las unidades y el resumen (los mismos importes orientativos que el
+   correo), que la disponibilidad se confirma al preparar el pedido y las condiciones del servicio.
+   El foco entra en «Tramitar pedido», Tab no sale del diálogo, Escape, «Volver» o tocar fuera lo
+   cierran sin tramitar, y el foco vuelve al botón de la página. Lo de después no cambia: se
+   depura otra vez el pedido por si el semáforo cambió mientras estaba abierto.
    v0.5.10 (09/12): noindex (auditoría del 9/12): es una página con acceso profesional.
    v0.5.9 (09/12): ENTREGA EN 24/48 H, con la fórmula de toda la web (Jorge, 9/12): «Alianzas
    Express · Entrega en 24/48 h», «Alianzas en stock, listas para su envío inmediato» y, junto al
@@ -202,6 +208,17 @@ h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 .btn.oro{background:transparent;color:var(--az);border:1px solid var(--oro)}
 .btn.oro:hover{background:var(--oro);color:#fff;filter:none}
+/* v0.5.11 · diálogo de confirmación del pedido */
+.dlg-fondo{position:fixed;inset:0;background:rgba(11,34,85,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:1000}
+.dlg-fondo[hidden]{display:none}
+.dlg{background:#fff;border-radius:10px;max-width:480px;width:100%;max-height:90vh;overflow:auto;padding:22px 20px;box-shadow:0 18px 50px rgba(11,34,85,.25)}
+.dlg h2{font-family:"Playfair Display",serif;font-size:1.25rem;margin-bottom:12px;color:var(--az-noche)}
+.dlg-cuerpo{white-space:pre-line;font-size:.92rem;line-height:1.6;color:var(--az-noche)}
+.dlg-cond{font-size:.78rem;color:var(--gris);margin-top:14px;padding-top:10px;border-top:1px solid var(--linea);line-height:1.5}
+.dlg-cond b{display:block;color:var(--az);font-weight:600;margin-bottom:3px}
+.dlg-cond p{margin:0 0 4px}
+.dlg-botones{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.dlg .btn:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
 .aviso-conf{font-size:.78rem;color:var(--gris);margin-top:10px;font-style:italic}
 .cond-exp{font-size:.78rem;color:var(--gris);margin-top:12px;padding-top:10px;border-top:1px solid var(--linea);line-height:1.5}   /* v0.5.9 */
 .cond-exp b{display:block;color:var(--az);font-weight:600;margin-bottom:3px}
@@ -340,6 +357,24 @@ h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
     <div id="listaPedidos"></div>
   </div>
 </main>
+
+<!-- v0.5.11 · confirmación del pedido: diálogo accesible (antes, el confirm del navegador) -->
+<div class="dlg-fondo" id="dlgPedido" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTit" aria-describedby="dlgCuerpo">
+    <h2 id="dlgTit">Confirmar pedido Express</h2>
+    <div class="dlg-cuerpo" id="dlgCuerpo"></div>
+    <div class="dlg-cond">
+      <b>Antes de tramitar</b>
+      <p>La disponibilidad se confirma al preparar el pedido.</p>
+      <p>Plazo orientativo en días laborables, sujeto a disponibilidad, horario de recepción del pedido y servicio de transporte.</p>
+      <p>Los pedidos recibidos después del horario de expedición se enviarán el siguiente día laborable. Las entregas en sábado están sujetas a disponibilidad del transportista y pueden conllevar un suplemento.</p>
+    </div>
+    <div class="dlg-botones">
+      <button type="button" class="btn oro" id="dlgVolver">Volver</button>
+      <button type="button" class="btn" id="dlgTramitar">Tramitar pedido</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -614,14 +649,35 @@ function textoConfirmacion(lineas, total){
   }
   return txt + '\n\n¿Tramitar el pedido?';
 }
+/* v0.5.11 · CONFIRMACIÓN ACCESIBLE: diálogo con tallas, unidades, resumen (el mismo texto que antes salía en el
+   confirm y que va en el correo) y condiciones. Foco dentro, Tab circular, Escape/«Volver»/fuera = no tramitar. */
+var dlgAlConfirmar = null, dlgVuelta = null;
+function fondoInerte(si){ ['main', 'header'].forEach(function(s){ var n = document.querySelector(s); if(n && 'inert' in n) n.inert = si; }); }
+function abrirConfirmacion(lineas, total, alConfirmar){
+  el('dlgCuerpo').textContent = textoConfirmacion(lineas, total).replace(/\n\n¿Tramitar el pedido\?$/, '');
+  dlgAlConfirmar = alConfirmar; dlgVuelta = document.activeElement;
+  el('dlgPedido').hidden = false; fondoInerte(true);
+  document.body.style.overflow = 'hidden';
+  el('dlgTramitar').focus();
+}
+function cerrarConfirmacion(confirmado){
+  if(el('dlgPedido').hidden) return;
+  el('dlgPedido').hidden = true; fondoInerte(false);
+  document.body.style.overflow = '';
+  var f = dlgAlConfirmar, v = dlgVuelta; dlgAlConfirmar = null; dlgVuelta = null;
+  if(v && v.focus){ try{ v.focus(); }catch(e){} }
+  if(confirmado && f) f();
+}
 function guardarPedido(){
   var ts = Object.keys(pedido).map(Number).sort(function(a, b){ return a - b; });
   if(!ts.length || !usuario) return;
   var lineas = ts.map(function(t){ return { talla: t, cant: pedido[t] }; });
   var total = lineas.reduce(function(s, l){ return s + l.cant; }, 0);
-  if(!window.confirm(textoConfirmacion(lineas, total))) return;
+  abrirConfirmacion(lineas, total, function(){ tramitarPedido(ts, lineas, total); });   /* v0.5.11 · antes, window.confirm */
+}
+function tramitarPedido(ts, lineas, total){
   el('btnGuardarPedido').disabled = true;
-  /* v0.5.7 · R2 · el confirm puede quedarse abierto un buen rato y el
+  /* v0.5.7 · R2 · el confirm (desde la v0.5.11, el diálogo) puede quedarse abierto un buen rato y el
      semáforo sigue llegando en vivo: una talla confirmada pudo agotarse
      mientras tanto. Se deja pasar lo que hubiera en cola (setTimeout), se
      depura otra vez y, si el pedido ya no es el confirmado, NO se tramita a
@@ -828,6 +884,19 @@ function guardarStock(){
 })();
 
 el('btnGuardarPedido').addEventListener('click', guardarPedido);
+/* v0.5.11 · el diálogo de confirmación */
+el('dlgVolver').addEventListener('click', function(){ cerrarConfirmacion(false); });
+el('dlgTramitar').addEventListener('click', function(){ cerrarConfirmacion(true); });
+el('dlgPedido').addEventListener('click', function(e){ if(e.target === el('dlgPedido')) cerrarConfirmacion(false); });
+el('dlgPedido').addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){ e.preventDefault(); cerrarConfirmacion(false); return; }
+  if(e.key !== 'Tab') return;
+  var f = Array.prototype.slice.call(el('dlgPedido').querySelectorAll('button:not([disabled])'));
+  if(!f.length) return;
+  var i = f.indexOf(document.activeElement);
+  if(e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); }
+  else if(!e.shiftKey && (i === -1 || i === f.length - 1)){ e.preventDefault(); f[0].focus(); }
+});
 el('btnGuardarStock').addEventListener('click', guardarStock);
 el('btnSalir').addEventListener('click', function(e){
   e.preventDefault();
