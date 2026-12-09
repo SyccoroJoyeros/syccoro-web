@@ -6,7 +6,10 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Mis pedidos · Syccoro</title>
 <!-- ============================================================
-   MIS PEDIDOS · mis-pedidos.html · v0.3.4
+   MIS PEDIDOS · mis-pedidos.html · v0.3.5
+   v0.3.5 (09/12): COMBINADOS CON NOMBRE. Brillo con cada matizado (BD, BR, BN,
+   BL, BH) y cada matizado con brillo (DB, RB, NB, LB, HB), como en los
+   configuradores v0.6.5 y v0.5.5: antes se pintaba la letra sola.
    v0.3.4 (02/12): ANCHOS ESPECIALES. El configurador ofrece ya anchos
    de 6,5 a 10,0 mm y esta página solo conocía los de 3,0 a 6,0: una
    alianza de 8,0 mm salía como «80 mm». El ancho se rotula ahora sin
@@ -435,7 +438,10 @@ const REDES_SYCCORO = {
      esas letras se pintaba con la letra sola. */
   const ACABADOS = { B:'Brillo', D:'Diamantado', R:'Rayado suave', N:'Rayado fuerte',
                      H:'Arenado', L:'Arenado suave', G:'Granulado',
-                     E:'Esmeril', BE:'Brillo y esmeril', EB:'Esmeril y brillo' };
+                     E:'Esmeril', BE:'Brillo y esmeril', EB:'Esmeril y brillo',
+                     /* v0.3.5 · los demás combinados de brillo y matizado, como en los configuradores */
+                     BD:'Brillo y diamantado', BR:'Brillo y rayado suave', BN:'Brillo y rayado fuerte', BL:'Brillo y arenado suave', BH:'Brillo y arenado',
+                     DB:'Diamantado y brillo', RB:'Rayado suave y brillo', NB:'Rayado fuerte y brillo', LB:'Arenado suave y brillo', HB:'Arenado y brillo' };
   /* v0.3.4 · el ancho viaja en décimas de milímetro («40» = 4,0 · «100» = 10,0): se rotula sin tabla */
   function anchoTxt(cod){ const n = parseInt(cod, 10); return isFinite(n) ? (n / 10).toFixed(1).replace('.', ',') : String(cod); }
   const ESTADOS = {

@@ -13,7 +13,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   PANEL DE ADMINISTRACIÓN · admin.html · v0.6.6
+   PANEL DE ADMINISTRACIÓN · admin.html · v0.6.7
+   v0.6.7 (09/12): COMBINADOS CON NOMBRE. Brillo con cada matizado (BD, BR, BN,
+   BL, BH) y cada matizado con brillo (DB, RB, NB, LB, HB), como en los
+   configuradores v0.6.5 y v0.5.5: antes se pintaba la letra sola.
    v0.6.6 (02/12): ANCHOS ESPECIALES. En la pestaña Pedidos, el ancho
    de cada alianza se rotula sin tabla: el configurador ofrece ya de
    6,5 a 10,0 mm y una de 8,0 salía como «80 mm». Nada más cambia.
@@ -1208,7 +1211,10 @@ var PED_COLOR = { A: 'Amarillo', R: 'Rosa', B: 'Blanco', N: 'Negro' };
 /* v0.6.3 · L y G bautizados: «Arenado suave» y «Granulado». */
 var PED_ACABADOS = { B: 'Brillo', D: 'Diamantado', R: 'Rayado suave', N: 'Rayado fuerte',
                      H: 'Arenado', L: 'Arenado suave', G: 'Granulado',
-                     E: 'Esmeril', BE: 'Brillo y esmeril', EB: 'Esmeril y brillo' };
+                     E: 'Esmeril', BE: 'Brillo y esmeril', EB: 'Esmeril y brillo',
+                     /* v0.6.7 · los demás combinados de brillo y matizado, como en los configuradores */
+                     BD: 'Brillo y diamantado', BR: 'Brillo y rayado suave', BN: 'Brillo y rayado fuerte', BL: 'Brillo y arenado suave', BH: 'Brillo y arenado',
+                     DB: 'Diamantado y brillo', RB: 'Rayado suave y brillo', NB: 'Rayado fuerte y brillo', LB: 'Arenado suave y brillo', HB: 'Arenado y brillo' };
 /* v0.6.6 · el ancho viaja en décimas de milímetro («40» = 4,0 · «100» = 10,0): se rotula sin tabla */
 function pedAnchoTxt(cod){ var n = parseInt(cod, 10); return isFinite(n) ? (n / 10).toFixed(1).replace('.', ',') : String(cod); }
 

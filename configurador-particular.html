@@ -17,7 +17,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO · configurador-particular.html · v0.5.4
+   SYCCORO · configurador-particular.html · v0.5.5
+   v0.5.5 (09/12): COMBINADOS Y SEPARACIÓN ENTRE PIEDRAS. (1) Los
+   combinados con brillo, con todos los matizados (Jorge): donde hay
+   brillo con un matizado, los seis (BE BD BR BN BL BH); donde hay un
+   matizado con brillo, los seis al revés (EB DB RB NB LB HB). Sin foto,
+   la del combinado más parecido, rotulada; en 3D, cada zona con su
+   letra. (2) La separación entre piedras, como en el visor 3D: juntas,
+   0,5 (de serie), 1, 2 o 3 mm, con dos o más piedras en fila, en
+   diagonal o salteadas. Va al 3D y a la descripción del engaste, y
+   viaja en el cfg del pedido (engSep); la referencia no cambia.
    v0.5.4 (09/12): TODOS LOS MATIZADOS. Jorge vio en el guiado que el
    346 solo ofrecía esmeril: donde se hace un matizado se hacen todos
    (esmeril, diamantado, rayado suave, rayado fuerte, arenado suave y
@@ -608,6 +617,7 @@
   .eng-dist-lab{margin-top:12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:700}
   .eng-dist-lab:empty{display:none}
   .eng-dist-nota{margin:0 0 4px;font-size:11.5px;color:var(--mute);line-height:1.45}
+  .eng-sep .chips{margin:6px 0 4px}   /* v0.5.5 */
   .eng-dist-nota:empty{display:none}
   .dchip{flex:0 0 auto;width:78px;appearance:none;font-family:inherit;background:#fff;border:1px solid var(--borde-fuerte);
     border-radius:10px;padding:8px 4px 7px;text-align:center;cursor:pointer;transition:.14s}
@@ -1113,6 +1123,12 @@
             <div class="eng-dist" id="engDist" role="group" aria-label="Distribución de las piedras"></div>
           </div>
           <p class="eng-dist-nota" id="engDistNota"></p>
+          <!-- v0.5.5 · separación entre piedras, como en el visor 3D (cfg.engSep) -->
+          <div class="eng-sep" id="engSepBox" hidden>
+            <div class="eng-dist-lab">Separación entre piedras</div>
+            <div class="chips" id="engSep" role="group" aria-label="Separación entre piedras"></div>
+            <p class="eng-dist-nota" id="engSepNota"></p>
+          </div>
           <textarea class="txt" id="engTxt" maxlength="300" placeholder="Detalles del engaste (posición, distribución, tamaño deseado…)"></textarea>
         </div>
 
@@ -1143,7 +1159,7 @@
   </button>
 
   <div class="nota-pie">
-    Configurador Particular Syccoro · v0.5.4 (base v0.23.1).
+    Configurador Particular Syccoro · v0.5.5 (base v0.23.1).
   </div>
 </main>
 
@@ -1226,6 +1242,7 @@ window.Syccoro3D = (function(){
   var DIST = { u1:'linea', l3:'linea', l5:'linea', d3:'diagonal', d5:'diagonal', z7:'salteadas', aro:'aro' };
   var AVISO = { nomodelo:'Este modelo aún no está en 3D: se enseña la foto.',
                 nocombi:'Esta combinación aún no está en 3D: se enseña la foto.',
+                nosep:'Con esa separación las piedras no caben en 3D en esta talla: se enseña la foto.',      /* v0.5.5 */
                 sin3d:'Este dispositivo no ha podido arrancar el 3D: se enseña la foto.',
                 archivo:'No se ha podido cargar el visor 3D: se enseña la foto.' };
   var quiere = false, enGuiado = false, gCfg = null;
@@ -1293,21 +1310,30 @@ window.Syccoro3D = (function(){
     if(!m.hay3D) return m.fallo || 'sin3d';
     var V = null; try{ V = m.el.contentWindow.Visor3D; }catch(e){}
     if(!V) return 'archivo';
-    var o = opciones(c), num = String(c.modelo), firma = JSON.stringify([num, o, c.engDist || '']);
+    var o = opciones(c), num = String(c.modelo), firma = JSON.stringify([num, o, c.engDist || '', engSepDe(c)]);
     if(firma === m.ultima) return m.res;
     var res = 'nomodelo';
     try{
       if(V.modelo(num, o) === num){
         var e = V.leer(), r = (V._recetas || {})[num] || {}, col = (r.alias && r.alias[o.color]) || o.color;
         if(Math.abs(e.grosor - o.grosor) > 0.001){ V.poner({ grosor:o.grosor }); e = V.leer(); }      /* un alto que no está en su lista */
-        if(o.piedras.length){ V.poner({ engaste:{ dist:(DIST[c.engDist] || 'linea') } }); e = V.leer(); }
+        if(o.piedras.length){
+          /* v0.5.5 · con su separación (la de serie, 0,5 mm, si no se ha elegido otra). Si el visor no la puede poner
+             (las piedras no caben en la talla), se dice y se enseña la foto: el 3D no enseña otra cosa que la pedida */
+          V.poner({ engaste:{ dist:(DIST[c.engDist] || 'linea'), sep:engSepDe(c) } }); e = V.leer();
+          if(engSepAplica(c) && e.engaste && Math.abs((+e.engaste.sep) - engSepDe(c)) > 1e-6){ m.ultima = firma; m.res = 'nosep'; return 'nosep'; }
+        }
         res = (e.modelo === num && e.ancho === o.ancho && e.ref && e.ref.color === col && e.ref.acabado === o.acabado) ? 'ok' : 'nocombi';
         /* v0.5.4 · un matizado que el catálogo del visor aún no trae en este modelo (donde se hace uno se hacen los seis):
            el visor lo pinta en las zonas mate igual que los suyos, aunque no lo reconozca como referencia. Vale si el
            modelo, el ancho, el color (de su catálogo) y el acabado de cada zona son justo los pedidos */
-        if(res === 'nocombi' && !e.ref && e.modelo === num && e.ancho === o.ancho && !o.piedras.length && o.acabado.length === 1
+        if(res === 'nocombi' && !e.ref && e.modelo === num && e.ancho === o.ancho && o.acabado.length === 1      /* v0.5.5 · también con piedras */
            && ['E','D','R','N','L','H'].indexOf(o.acabado) !== -1 && r.mate && (r.c || []).indexOf(col) !== -1 && !(r.tallado && r.tallado[o.acabado])
            && JSON.stringify(e.acabado) === JSON.stringify(r.mate.map(function(z){ return z ? o.acabado : 'B'; }))) res = 'ok';
+        /* v0.5.5 · lo mismo con los combinados de brillo y matizado (BE, BD… y EB, DB…): cada zona con su letra (r.doble) */
+        if(res === 'nocombi' && !e.ref && e.modelo === num && e.ancho === o.ancho && /^(B[EDRNLH]|[EDRNLH]B)$/.test(o.acabado)
+           && r.doble && (r.c || []).indexOf(col) !== -1 && !(r.tallado && r.tallado[o.acabado])
+           && JSON.stringify(e.acabado) === JSON.stringify(r.doble.map(function(k){ return o.acabado.charAt(k); }))) res = 'ok';
       }
     }catch(err){ res = 'nomodelo'; }
     m.ultima = firma; m.res = res;
@@ -1469,7 +1495,9 @@ const ACABADOS = {
   L:"Arenado suave", G:"Granulado",
   BE:"Brillo y esmeril", EB:"Esmeril y brillo",
   /* v0.5.2 · los combinados de los modelos nuevos (061, 163 y 304): una zona en brillo y la otra mate */
-  BD:"Brillo y diamantado", BR:"Brillo y rayado suave", BN:"Brillo y rayado fuerte", BH:"Brillo y arenado", BL:"Brillo y arenado suave"
+  BD:"Brillo y diamantado", BR:"Brillo y rayado suave", BN:"Brillo y rayado fuerte", BH:"Brillo y arenado", BL:"Brillo y arenado suave",
+  /* v0.5.5 · los combinados de un matizado con brillo, con todos los matizados (Jorge, 9/12) */
+  DB:"Diamantado y brillo", RB:"Rayado suave y brillo", NB:"Rayado fuerte y brillo", LB:"Arenado suave y brillo", HB:"Arenado y brillo"
 };
 const ANCHOS = [["30","3,0"],["35","3,5"],["40","4,0"],["45","4,5"],["50","5,0"],["55","5,5"],["60","6,0"]];
 
@@ -1695,8 +1723,15 @@ function acabadosModelo(modeloNum){
   }
   /* v0.5.2 · la misma regla en los combinados: donde hay brillo con rayado o diamantado (BR, BN, BD) se hace también
      brillo con arenado (BH) y con arenado suave (BL). Van al final, detrás de los combinados que tienen foto */
-  if(x.some(function(k){ return k.length===2 && k.charAt(0)==='B' && ACABADOS_MATE.indexOf(k.charAt(1))!==-1; })){
-    ["BH","BL"].forEach(function(k){ if(x.indexOf(k)===-1) x.push(k); });
+  /* v0.5.5 · Jorge (9/12): los combinados con brillo, con todos los matizados. Donde hay brillo con un matizado
+     (BE, BD…) se hacen los seis: BE BD BR BN BL BH; donde hay un matizado con brillo (EB…), los seis al revés:
+     EB DB RB NB LB HB. Si algún modelo hay que limitarlo, lo dirá */
+  var dob=x.filter(function(k){ return k.length===2; }), solos=x.filter(function(k){ return k.length!==2; });
+  var conBM=dob.some(function(k){ return k.charAt(0)==='B' && MATIZADOS.indexOf(k.charAt(1))!==-1; });
+  var conMB=dob.some(function(k){ return k.charAt(1)==='B' && MATIZADOS.indexOf(k.charAt(0))!==-1; });
+  if(conBM || conMB){
+    var bm=conBM ? MATIZADOS.map(function(m){ return 'B'+m; }) : [], mb=conMB ? MATIZADOS.map(function(m){ return m+'B'; }) : [];
+    x=solos.concat(bm, mb, dob.filter(function(k){ return bm.indexOf(k)===-1 && mb.indexOf(k)===-1; }));
   }
   return x;
 }
@@ -1712,6 +1747,10 @@ function acabadosParecidos(x){
   if(x && x.length===2 && x.charAt(0)==='B'){
     var m=x.charAt(1);
     return ['BH','BL','BE','BR','BD','BN'].filter(function(k){ return k!==x; }).concat([m, m==='L' ? 'H' : (m==='H' ? 'L' : 'E'),'E','R','D','N','B']);
+  }
+  /* v0.5.5 · un matizado nuevo con brillo (DB, RB…): la foto de otro así; si no, la de su matizado. El EB, como antes */
+  if(x && x.length===2 && x!=='EB' && x.charAt(1)==='B' && MATIZADOS.indexOf(x.charAt(0))!==-1){
+    return ['EB','RB','LB','HB','NB','DB'].filter(function(k){ return k!==x; }).concat([x.charAt(0),'E','R','D','N','B']);
   }
   return [];
 }
@@ -1859,6 +1898,8 @@ function normalizar(c){
   if(!(engTotal(c)>0)) c.engDist='';
   engDistRevisar(c);
   engDistEspejo(c);
+  /* v0.5.5 · la separación: solo si vale para lo que lleva la alianza y no es la de serie */
+  if(c.engSep != null){ var sp = +c.engSep; if(!engSepAplica(c) || ENG_SEPS.indexOf(sp) === -1 || sp === ENG_SEP_SERIE) delete c.engSep; else c.engSep = sp; }
 }
 
 /* ====== Referencia (mismo formato que la calculadora) ====== */
@@ -2019,10 +2060,37 @@ function engDescLineas(c){
     return g.qty+' '+nom+' ('+sizeTxt(g.size)+', boca '+bocaNombre(g.boca)+')';
   });
 }
+/* v0.5.5 · Separación entre piedras (cfg.engSep), como en el visor 3D: el hueco de piedra a piedra, en mm. 0 = juntas;
+   0,5 = la de serie (no se guarda). Solo con dos o más piedras en fila, en diagonal o salteadas. No entra en la
+   referencia ni en el precio: viaja en el cfg y sale en la descripción del engaste («3 en línea, separadas 2 mm») */
+var ENG_SEPS = [0, 0.5, 1, 2, 3], ENG_SEP_SERIE = 0.5;
+function engSepAplica(c){ return engTotal(c) >= 2 && ['l3','l5','d3','d5','z7'].indexOf(c.engDist) !== -1; }
+function engSepDe(c){ var v = +c.engSep; return (engSepAplica(c) && c.engSep != null && ENG_SEPS.indexOf(v) !== -1) ? v : ENG_SEP_SERIE; }
+function engSepTxt(c){
+  if(!engSepAplica(c)) return '';
+  var v = engSepDe(c);
+  return v === ENG_SEP_SERIE ? '' : (v === 0 ? ', juntas' : ', separadas ' + String(v).replace('.', ',') + ' mm');
+}
+function pintarEngSep(c){
+  var box = document.getElementById('engSepBox'), cont = document.getElementById('engSep'), nota = document.getElementById('engSepNota');
+  if(!box || !cont) return;
+  if(!engSepAplica(c)){ box.hidden = true; cont.innerHTML = ''; return; }
+  box.hidden = false;
+  var v = engSepDe(c);
+  cont.innerHTML = ENG_SEPS.map(function(s){
+    return '<button type="button" class="chip" data-engsep="' + s + '" aria-pressed="' + (s === v) + '">' + (s ? String(s).replace('.', ',') + ' mm' : 'Juntas') + '</button>';
+  }).join('');
+  cont.querySelectorAll('[data-engsep]').forEach(function(b){ b.addEventListener('click', function(){ setEngSep(parseFloat(b.getAttribute('data-engsep'))); }); });
+  if(nota) nota.textContent = 'El hueco de piedra a piedra. De serie, 0,5 mm.';
+}
+function setEngSep(v){
+  objetivos().forEach(function(c){ if(!engSepAplica(c)) return; if(v === ENG_SEP_SERIE) delete c.engSep; else c.engSep = v; });
+  refrescar();
+}
 /* Distribución elegida + detalles escritos a mano, en una sola frase. */
 function engPosTxt(c){
   var p=[];
-  if(engTotal(c)>0 && c.engDist){ var n=engDistNombre(c.engDist); if(n) p.push(n.toLowerCase()); }
+  if(engTotal(c)>0 && c.engDist){ var n=engDistNombre(c.engDist); if(n) p.push(n.toLowerCase() + engSepTxt(c)); }   /* v0.5.5 · con su separación */
   var t=String(c.engasteTxt||'').replace(/\s+/g,' ').trim();
   if(t) p.push(t);
   return p.join(' — ');
@@ -3055,6 +3123,7 @@ function pintarEngDist(c){
   var lab=document.querySelector('.eng-dist-lab');
   if(!(engTotal(c)>0)){          /* sin piedras no hay nada que distribuir */
     cont.innerHTML=''; if(nota) nota.textContent=''; if(lab) lab.style.display='none';
+    pintarEngSep(c);
     if(wrap) wrap.classList.remove('desliza-mas');
     return;
   }
@@ -3084,6 +3153,7 @@ function pintarEngDist(c){
        + total + ' piedras de la alianza o «alrededor del aro». Indica en los detalles cuál va en cada sitio.')
     : ('Bocetos a escala con ' + ref.nombre + ' de ' + sizeTxt(ct)
        + ' y boca ' + bocaNombre(ref.boca) + '. Al elegir una distribución se ajusta la cantidad de ' + ref.nombre + '.');
+  pintarEngSep(c);
   if(!cont._sombraLista){
     cont.addEventListener('scroll', engDistSombra, {passive:true});
     window.addEventListener('resize', engDistSombra);
@@ -3110,6 +3180,7 @@ function setEngDist(id){
     c[kQ] = dd.qty || engAroEstimacion(c, engMmDe(c[kS]));
     engDistEspejo(c);
   });
+  objetivos().forEach(function(c){ if(!engSepAplica(c)) delete c.engSep; });   /* v0.5.5 · otra distribución: fuera la separación si ya no vale */
   refrescar();
 }
 /* La calculadora (v99) lee cfg.diamDist / cfg.circDist para su tarjeta PRO: se
@@ -4194,7 +4265,10 @@ window.SyccoroGuiado = (function(){
     E:'Mate intenso, muy actual.', BE:'Brillo y esmeril combinados.', EB:'Esmeril y brillo combinados.',
     BD:'Una zona en brillo y otra diamantada.', BR:'Una zona en brillo y otra con rayado suave.',
     BN:'Una zona en brillo y otra con rayado fuerte.', BH:'Una zona en brillo y otra arenada.',
-    BL:'Una zona en brillo y otra con arenado suave.' };   /* v0.5.2 */
+    BL:'Una zona en brillo y otra con arenado suave.',
+    DB:'Una zona diamantada y otra en brillo.', RB:'Una zona con rayado suave y otra en brillo.',
+    NB:'Una zona con rayado fuerte y otra en brillo.', LB:'Una zona con arenado suave y otra en brillo.',
+    HB:'Una zona arenada y otra en brillo.' };   /* v0.5.5 */   /* v0.5.2 */
 
   var PERFIL_INFO = {
     'Media caña':{eti:'El más elegido', txt:'Exterior redondeado e interior plano: el perfil clásico de toda la vida.'},
