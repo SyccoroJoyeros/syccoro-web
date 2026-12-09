@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Catálogo de modelos · Syccoro</title>
+<meta name="description" content="Todos los modelos de alianzas Syccoro con buscador: media caña, plano y gota, en oro de 18K y 9K y plata de ley. Pasa el cursor para ver combinaciones.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Syccoro Alianzas">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Catálogo de modelos · Syccoro">
+<meta property="og:description" content="Todos los modelos de alianzas Syccoro, con sus combinaciones de anchura, color y acabado.">
+<meta property="og:image" content="https://syccorojoyeros.github.io/syccoro-img/fotos/og-image.jpg">
+<meta property="og:url" content="https://syccorojoyeros.github.io/syccoro-web/catalogo.html">
+<meta name="twitter:card" content="summary_large_image">
+<!-- ============================================================
+   CATÁLOGO PÚBLICO · catalogo.html · v0.1.9 (PRUEBA)
+   v0.1.9 (09/12): A PRUEBA, TODAS LAS IMÁGENES DEL VISOR 3D. Los 46
+   modelos con foto de fábrica que el visor reconoce enseñan su imagen del
+   visor (vc: combinación de serie y una por color, al ancho de serie),
+   igual que los 22 sin foto: misma pose, luz y tamaño. El 061 sigue con
+   sus fotos. Con noindex; abre los configuradores publicados.
+   v0.1.8 (09/12): LOS MODELOS DEL VISOR 3D SIN FOTOS DE FÁBRICA. 22
+   modelos más, 69 en total (040, 068, 069, 074, 075, 077, 078, 079,
+   090, 091, 092, 093, 096, 097, 098, 099, 170, 176, 191, 330, 373 y
+   400), con imágenes del visor 3D (syccoro-img/visor3d/) y rotulados
+   «imagen 3D»; los mismos datos que los configuradores v0.6.3 y v0.5.3.
+   v0.1.7 (05/12): LOS MODELOS NUEVOS DE LA COLECCIÓN COLOUR. 19 modelos
+   más, 47 en total (050, 060, 061, 063, 064, 065, 066, 067, 070, 071,
+   080, 081, 082, 083, 084, 163, 304, 323 y 491), con las fotos nuevas
+   de fábrica; los mismos datos que los configuradores v0.6.2 y v0.5.2.
+   Las combinaciones que rotan son siempre de las que tienen foto, las
+   fotos salen del almacén de cada modelo (imgBase) y cada una se carga
+   al verse. Los combinados nuevos tienen nombre (brillo y diamantado…).
+   v0.1.6 (24/08): (1) EL CATÁLOGO CUMPLE LO QUE ENSEÑA. Al pasar el
+   cursor rotan combinaciones reales del modelo; al pulsar se abría el
+   modelo BÁSICO y había que volver a elegirlo todo. Ahora el enlace
+   lleva la combinación que estabas viendo —ancho, color y acabado— y
+   el configurador la carga tal cual. En pantalla táctil no hay cursor,
+   así que se manda el modelo a secas, como antes: un toque puede
+   disparar mouseenter y click a la vez, y no vale cargar una
+   combinación que nadie ha visto.
+   (2) ARREGLO DE LA v0.1.5: el aviso «Estás viendo el modelo —» se veía
+   SIEMPRE, también sin ancla. El atributo hidden se apoya en la hoja de
+   estilos del navegador y el display:flex del CSS la gana. Faltaba
+   .avisoModelo[hidden]{display:none}.
+   (3) Acabados L («Arenado suave») y G («Granulado») bautizados.
+   v0.1.5   v0.1.5 (23/08): ATERRIZAJE DE LOS QR DEL MUESTRARIO. Esta página ya
+   escribía #modelo=NNN al mandarte a un configurador, pero no lo leía
+   al llegar. Ahora, quien entra con catalogo.html#modelo=348 —el QR
+   pegado junto a la pieza física en el expositor— aterriza con el
+   catálogo filtrado a ese modelo, la tarjeta resaltada y un aviso
+   arriba que dice qué está viendo, con un botón para ver el catálogo
+   entero. Sin el aviso, un catálogo que enseña una sola pieza parece
+   roto. Los QR apuntan AQUÍ y no al configurador a propósito: el
+   configurador pide cuenta y correo verificado, y un muro de registro
+   de pie en el mostrador de la joyería no lo pasa nadie; desde el
+   catálogo, la pareja entra al configurador si le apetece.
+   v0.1.4   v0.1.4 (23/08): la joyería vuelve a llevarse el modelo puesto. En la
+   v0.1.3 el enlace al PRO iba sin #modelo=NNN porque el configurador
+   profesional no sabía leerlo; desde su v0.5.10 sí, así que ahora los
+   dos destinos —particular y PRO— reciben el modelo elegido. Si por lo
+   que fuera se subiera este archivo antes que el PRO nuevo, el ancla
+   se ignora y el configurador abre normal: no se rompe nada.
+   v0.1.3
+   v0.1.3 (23/08): (1) LIMPIEZA. Salen ~470 líneas de configurador que
+   esta página nunca ejecuta (engastes, resumen, grosores, selectores,
+   plata) y las TRES funciones que estaban declaradas dos veces:
+   bocetoPerfil, norm y perfilBasico. Se conservan byte a byte las que
+   sí trabajan: esPlata, norm, perfilBasico, IMG_BASE, COLORES,
+   ACABADOS, IMG, MODELOS, MODELO_POR_NUM, folderDe, candidatos,
+   cargarImagen y bocetoPerfil. (2) ROL PROFESIONAL: si quien entra es
+   joyería o admin, el enlace de cabecera dice «Mi configurador PRO» y
+   tocar un modelo lleva al configurador profesional. Dos avisos para
+   quien venga detrás: hizo falta AÑADIR el SDK de Firestore al <head>
+   —esta página solo cargaba app y auth, así que firebase.firestore()
+   no existía— y el enlace al PRO va SIN #modelo=NNN a propósito,
+   porque el configurador-pro (v0.5.9) solo entiende #guiado y ese
+   ancla lo ignoraría. El particular sí lo lee, y ahí se mantiene.
+   v0.1.2 (media caña v3: canto recto que crece con el alto) · v0.1.1 (bocetos de perfil v2)
+   v0.1 (NUEVA): el catálogo completo «en bruto» con buscador y
+   filtros por perfil (los mismos del configurador). Al pasar el
+   cursor por un modelo van rotando combinaciones reales de color,
+   ancho y acabado. Al tocar un modelo: con sesión iniciada se abre
+   el configurador particular con ese modelo cargado (deep-link
+   #modelo=NNN); sin sesión, aviso para crear la cuenta gratuita.
+   Datos de modelos e imágenes extraídos del configurador (fuente
+   única). Sin precios ni tarifas: página 100 % pública.
+   ============================================================ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+<!-- v0.1.3 · hace falta para leer el rol en `usuarios`: sin este SDK,
+     firebase.firestore() no existe y la comprobación de profesional ni
+     siquiera llegaría a ejecutarse. -->
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<style>
+:root{ --az:#123781; --az-noche:#0B2255; --marfil:#F7F5F0; --oro:#C4A15A; --oro-claro:#E5D3A8;
+  --linea:#E3DFD6; --gris:#5A6B8C; --borde-fuerte:#D8D0BF; }
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Source Sans 3",sans-serif;background:var(--marfil);color:var(--az-noche);min-height:100vh}
+html{scroll-padding-top:96px}   /* la cabecera es fija: reserva su altura al saltar a un ancla */
+@media(max-width:780px){html{scroll-padding-top:86px}}
+header{position:sticky;top:0;z-index:50;background:rgba(247,245,240,.94);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--linea);padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-family:"Playfair Display",serif;font-size:1.35rem;color:var(--az);font-weight:600;text-decoration:none}
+.brand small{display:block;font-family:"Source Sans 3",sans-serif;font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:var(--oro);font-weight:600}
+.head-links{margin-left:auto;display:flex;gap:16px;align-items:center;font-size:.88rem}
+.head-links a{text-decoration:none;font-weight:600;color:var(--az)}
+.head-links a:hover{color:var(--oro)}
+main{max-width:1060px;margin:0 auto;padding:26px 18px 70px}
+.eyebrow{font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:var(--oro);font-weight:700;margin-bottom:6px}
+h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
+.intro{color:var(--gris);max-width:660px;line-height:1.55;margin-bottom:22px}
+.busca{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.busca input{flex:1;min-width:220px;padding:12px 14px;border:1px solid var(--borde-fuerte);border-radius:9px;
+  font-family:inherit;font-size:.95rem;background:#fff;color:var(--az-noche)}
+.busca input:focus{outline:2px solid var(--oro);outline-offset:1px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.filtros button{appearance:none;border:1px solid var(--borde-fuerte);background:#fff;color:var(--az);
+  font-family:inherit;font-size:.85rem;font-weight:600;padding:8px 15px;border-radius:999px;cursor:pointer;
+  transition:.15s;display:inline-flex;align-items:center;gap:7px}
+.filtros button:hover{border-color:var(--oro)}
+.filtros button[aria-pressed="true"]{background:var(--az);color:#fff;border-color:var(--az)}
+.catf-svg{width:26px;display:inline-flex;pointer-events:none}
+.catf-svg svg{width:100%;height:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.card{appearance:none;font-family:inherit;text-align:left;background:#fff;border:1px solid var(--linea);
+  border-radius:10px;overflow:hidden;cursor:pointer;transition:.18s;padding:0}
+.card:hover{border-color:var(--oro);transform:translateY(-2px);box-shadow:0 10px 26px rgba(18,55,129,.08)}
+/* v0.1.5 · la tarjeta a la que apunta el QR. El destello para solo (dos
+   pasadas): un latido eterno cansa la vista y molesta a quien tiene
+   sensibilidad al movimiento; por eso además se respeta prefers-reduced-motion. */
+.card.destacada{border-color:var(--oro);box-shadow:0 0 0 3px var(--oro-claro)}
+@media(prefers-reduced-motion:no-preference){
+  .card.destacada{animation:latido 1.1s ease-out 2}
+}
+@keyframes latido{0%,100%{box-shadow:0 0 0 3px var(--oro-claro)}50%{box-shadow:0 0 0 9px rgba(196,161,90,.28)}}
+.avisoModelo{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 18px;
+  background:#fff;border:1px solid var(--linea);border-left:3px solid var(--oro);
+  padding:12px 16px;font-size:.92rem}
+/* v0.1.6 · ESTO FALTABA. El atributo hidden se apoya en la hoja de estilos
+   del navegador ([hidden]{display:none}) y cualquier regla de autor con
+   display la gana: con el display:flex de arriba, el aviso se veía SIEMPRE,
+   también sin ancla y con un guion donde va el número. */
+.avisoModelo[hidden]{display:none}
+.avisoModelo b{color:var(--az-noche)}
+.avisoModelo button{appearance:none;font-family:inherit;font-size:.86rem;font-weight:600;
+  cursor:pointer;background:transparent;color:var(--az);border:1px solid var(--az);
+  border-radius:3px;padding:7px 14px}
+.avisoModelo button:hover{background:var(--az);color:#fff}
+.thumb{aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;position:relative}
+.thumb img{width:88%;height:88%;object-fit:contain;display:block;transition:opacity .3s}
+.thumb .ph{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;color:#9AA7C7;font-size:.72rem}
+.meta{padding:10px 12px;border-top:1px solid var(--linea);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.meta b{font-family:"Playfair Display",serif;font-size:1.05rem;display:block;line-height:1.15}
+.meta span{font-size:.72rem;color:var(--gris)}
+.meta .mboceto{flex:0 0 auto;width:40px;opacity:.9}
+.meta .mboceto svg{width:100%;height:auto;display:block}
+.combi{font-size:.7rem;color:var(--gris);padding:0 12px 9px;min-height:1.4em;letter-spacing:.02em}
+.nada{color:var(--gris);font-style:italic;padding:20px 4px}
+.avisoBg{position:fixed;inset:0;background:rgba(11,34,85,.6);display:none;align-items:center;justify-content:center;z-index:500;padding:20px}
+.avisoBg.open{display:flex}
+.aviso{background:#fff;border:1px solid var(--linea);border-top:3px solid var(--oro);max-width:430px;width:100%;
+  padding:30px 26px;text-align:center;box-shadow:0 10px 40px rgba(18,55,129,.18);border-radius:10px}
+.aviso h2{font-family:"Playfair Display",serif;font-size:1.35rem;margin-bottom:8px}
+.aviso p{font-size:.92rem;color:var(--gris);line-height:1.55;margin-bottom:18px}
+.aviso .a-btn{display:inline-block;background:var(--az);color:#fff;text-decoration:none;padding:11px 24px;border-radius:6px;font-weight:600;margin:0 4px 8px}
+.aviso .a-btn:hover{filter:brightness(1.12)}
+.aviso .a-lnk{display:block;margin-top:6px;background:none;border:none;font-family:inherit;font-size:.85rem;font-weight:600;color:var(--gris);cursor:pointer;text-decoration:underline;text-underline-offset:3px;margin-left:auto;margin-right:auto}
+footer{border-top:1px solid var(--linea);padding:22px;text-align:center;font-size:.8rem;color:var(--gris)}
+</style>
+</head>
+<body>
+<div style="background:#123781;color:#fff;font:600 12px/1.4 sans-serif;padding:7px 12px;text-align:center">Catálogo de prueba v0.1.9: todas las imágenes salen del visor 3D</div>
+
+<header>
+  <a class="brand" href="index.html">Syccoro<small>Catálogo de modelos</small></a>
+  <nav class="head-links">
+    <a href="index.html">Portada</a>
+    <a href="biblioteca.html">Biblioteca</a>
+    <a href="login.html?de=configurador" id="lnkEntrar">Entrar</a>
+  </nav>
+</header>
+
+<main>
+  <div class="eyebrow">Catálogo completo</div>
+  <h1>Todos nuestros modelos</h1>
+  <p class="intro">Cada modelo se fabrica bajo pedido en toda la gama de anchuras, colores de oro y acabados.
+  Pasad el cursor por un modelo para ver combinaciones — y tocadlo para diseñarlo a vuestro gusto en el configurador.</p>
+
+  <div class="busca"><input type="search" id="q" placeholder="Buscar por número, familia o perfil… (ej.: 601, gota, escalón)" autocomplete="off"></div>
+  <!-- v0.1.5 · solo aparece si se ha llegado con #modelo=NNN -->
+  <div class="avisoModelo" id="avisoModelo" hidden>
+    <span>Estás viendo el <b>modelo <span id="avisoModeloNum">—</span></b>, el que has escaneado en la joyería.</span>
+    <button type="button" id="avisoModeloTodo">Ver el catálogo entero</button>
+  </div>
+  <div class="filtros" id="filtros" role="group" aria-label="Filtrar por perfil">
+    <button data-pf="" aria-pressed="true">Todos</button>
+    <button data-pf="Media caña" aria-pressed="false">Media caña</button>
+    <button data-pf="Gota" aria-pressed="false">Gota</button>
+    <button data-pf="Plano" aria-pressed="false">Plano</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="avisoBg" id="avisoBg">
+  <div class="aviso">
+    <div class="eyebrow">Syccoro · Configurador</div>
+    <h2>Cread vuestra cuenta gratuita</h2>
+    <p id="avisoTxt">Para ver y configurar este modelo a vuestro gusto —colores, anchura, grabado, piedras— solo hace falta
+    una cuenta gratuita con vuestro nombre y correo.</p>
+    <a class="a-btn" id="avisoEntrar" href="login.html?de=configurador">Entrar o crear cuenta</a>
+    <button type="button" class="a-lnk" id="avisoSeguir">Seguir mirando el catálogo</button>
+  </div>
+</div>
+
+<footer>Syccoro Alianzas · Fabricado íntegramente en España</footer>
+
+<script>
+"use strict";
+/* ══ Datos y utilidades VIVAS del catálogo ══
+   v0.1.3 · de aquí ha salido todo el configurador que esta página no usa
+   (GROSORES_STD, CONFORT_MIN, METALES, BOCAS, BOCA_NOM, ENGASTES_SIZES,
+   ANCHOS, cargarThumb, colorNombre, anchoTxt, bocaNombre, sizeTxt,
+   tallasEngaste, descEngaste, stripeHTML, pintarSwatches,
+   pintarOpcionesPlata, pintarChips, perfilDe, pintarGrosores,
+   validarGrosorManual, setGrosorChip, activarGrosorOtro, onGrosorOtro,
+   pintarInterior, pintarEngastes, pintarEngExtra, setSize, pintarGrabado,
+   pintarSelect, tallasLista, setCampo, setModelo, setEngQty, setBoca,
+   setEngTxt, setGrabadoTxt, resumenCard, esc, grupoTotal, addAlGrupo,
+   delDelGrupo y editarDelGrupo). Buscaban elementos del DOM que solo
+   existen en el configurador.
+   Y salen también las copias repetidas: bocetoPerfil, norm y perfilBasico
+   estaban declaradas DOS veces cada una.
+   Lo que queda es lo que de verdad pinta el catálogo. candidatos() +
+   cargarImagen() son la cadena de caída de las fotos: sin ellas, las
+   tarjetas se llenan de «Imagen pendiente». */
+
+function esPlata(c){ return c && c.metal==='Plata'; }
+
+function norm(s){ return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+
+function perfilBasico(familia){
+  var f=norm(familia);
+  if(f.indexOf("media cana")!==-1) return "Media caña";
+  if(f.indexOf("gota")!==-1) return "Gota";
+  return "Plano";
+}
+
+const IMG_BASE = "https://syccorojoyeros.github.io/syccoro-img/";
+/* v0.1.7 · Almacenes de fotos (syccoro-img, syccoro-img-2…): IMG[modelo].b dice en cuál está cada modelo; sin b, el 1.
+   Hoy están todas en el 1. Si un modelo pasa a otro almacén, se añade aquí su dirección y la b en IMG. */
+const IMG_BASES = {"1": IMG_BASE};
+function imgBase(modeloNum){ var i=IMG[modeloNum], k=(i && i.b) ? String(i.b) : "1"; return IMG_BASES[k] || IMG_BASE; }
+
+/* Colores (hex de swatch). Amarillo y rosa con más contraste entre sí (punto 6). */
+const COLORES = {
+  A:{n:"Amarillo", hex:"#E8C04A"},
+  B:{n:"Blanco",   hex:"#D9DBDD"},
+  R:{n:"Rosa",     hex:"#E0A488"},
+  N:{n:"Negro",    hex:"#2C2C2C"}
+};
+
+const ACABADOS = {
+  B:"Brillo", D:"Diamantado", R:"Rayado suave", N:"Rayado fuerte", H:"Arenado", E:"Esmeril",
+  /* 24/08 · los dos que faltaban por bautizar. La L no tiene nombre oficial
+     en el taller; se queda «Arenado suave». La G es un arenado de chorro con
+     partícula más gruesa que la H, de destello más marcado. Hoy ningún modelo
+     los ofrece en IMG, pero el lector de referencias del PRO sí los acepta:
+     sin nombre, se pintaba la letra sola. */
+  L:"Arenado suave", G:"Granulado",
+  BE:"Brillo y esmeril", EB:"Esmeril y brillo",
+  /* v0.1.7 · los combinados de los modelos nuevos (061, 163 y 304): una zona en brillo y la otra mate */
+  BD:"Brillo y diamantado", BR:"Brillo y rayado suave", BN:"Brillo y rayado fuerte", BH:"Brillo y arenado", BL:"Brillo y arenado suave"
+};
+
+/* Disponibilidad REAL por modelo, sacada de las imágenes del repositorio.
+   a = anchos · x = acabados · c = combinaciones de color · d = combo por defecto [ancho,color,acabado] (existe seguro)
+   v0.1.7 · sin = las combinaciones de la rejilla a × c × x que NO tienen foto (solo en los modelos a los que les
+   falta alguna: 061, 163, 301, 302, 304 y 347) · b = almacén de fotos del modelo cuando no es el 1 (ver imgBase). Los modelos
+   nuevos salen del índice de fotos (syccoro-img/indices/modelos.json) con datos_modelos.py.
+   v0.1.8 · v = modelo SIN fotos de fábrica: a, x, c y d son los del catálogo del visor 3D (v0.29) y sus imágenes,
+   del propio visor, están en syccoro-img/visor3d/<modelo>/, de cada color y acabado en los anchos de v. */
+const IMG={
+  "040":{a:["20","25","30","35","40","45","50","55","60","65","70","75","80","85","90","95","100"],x:["B","E","D","R","N","L","H"],c:["A","B","R"],d:["40","A","B"],v:["20","30","40","50","60","80","100"]},
+  "050":{v:["40"],vc:["A-B", "B-E", "R-D", "ABA-R", "ABR-N", "ANA-H", "ARA-E", "BAB-D", "BAR-R", "BNB-H", "BRA-E", "BRB-D", "RAR-R", "RBR-N", "RNR-H"],a:["40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","ABA","ABR","ANA","ANR","ARA","BAB","BAR","BNA","BNB","BNR","BRA","BRB","RAR","RBR","RNR"],d:["40","A","B"]},
+  "060":{v:["40"],vc:["A-B", "B-E", "R-D", "AB-R", "AN-N", "AR-H", "BA-B", "BN-E", "BR-D", "RA-R", "RB-N", "RN-H"],a:["35","40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["40","A","B"]},
+  "061":{a:["50","55","60"],x:["B","E","D","R","N","H","BE","BD","BR","BN","BH"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN","ANB","ANR","BNA","BNR","RNA","RNB"],d:["50","A","B"],sin:["50BA-B","50BA-E","50BA-D","50BA-R","50BA-N","50BA-H","50RA-B","50RA-E","50RA-D","50RA-R","50RA-N","50RA-H","50RB-B","50RB-E","50RB-D","50RB-R","50RB-N","50RB-H","50BNA-B","50BNA-E","50BNA-D","50BNA-R","50BNA-N","50BNA-H","50RNA-B","50RNA-E","50RNA-D","50RNA-R","50RNA-N","50RNA-H","50RNB-B","50RNB-E","50RNB-D","50RNB-R","50RNB-N","50RNB-H","55BA-B","55BA-E","55BA-D","55BA-R","55BA-N","55BA-H","55RA-B","55RA-E","55RA-D","55RA-R","55RA-N","55RA-H","55RB-B","55RB-E","55RB-D","55RB-R","55RB-N","55RB-H","55BNA-B","55BNA-E","55BNA-D","55BNA-R","55BNA-N","55BNA-H","55RNA-B","55RNA-E","55RNA-D","55RNA-R","55RNA-N","55RNA-H","55RNB-B","55RNB-E","55RNB-D","55RNB-R","55RNB-N","55RNB-H","60BA-B","60BA-E","60BA-D","60BA-R","60BA-N","60BA-H","60RA-B","60RA-E","60RA-D","60RA-R","60RA-N","60RA-H","60RB-B","60RB-E","60RB-D","60RB-R","60RB-N","60RB-H","60BNA-B","60BNA-E","60BNA-D","60BNA-R","60BNA-N","60BNA-H","60RNA-B","60RNA-E","60RNA-D","60RNA-R","60RNA-N","60RNA-H","60RNB-B","60RNB-E","60RNB-D","60RNB-R","60RNB-N","60RNB-H"]},
+  "063":{v:["50"],vc:["A-B", "B-E", "R-D", "AB-R", "AN-N", "AR-H", "BA-B", "BN-E", "BR-D", "RA-R", "RB-N", "RN-H"],a:["50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["50","A","B"]},
+  "064":{v:["40"],vc:["A-B", "B-E", "R-D", "AB-R", "AN-N", "AR-H", "BA-B", "BN-E", "BR-D", "RA-R", "RB-N", "RN-H"],a:["40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN","ANB","ANR","BNA","BNR","RNA","RNB"],d:["40","A","B"]},
+  "065":{v:["40"],vc:["A-B", "B-E", "R-D", "AB-R", "AN-N", "AR-H", "BA-B", "BN-E", "BR-D", "RA-R", "RB-N", "RN-H"],a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["40","A","B"]},
+  "066":{v:["45"],vc:["A-B", "B-E", "R-D", "AB-R", "AN-N", "AR-H", "BA-B", "BN-E", "BR-D", "RA-R", "RB-N", "RN-H"],a:["45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["45","A","B"]},
+  "067":{v:["40"],vc:["A-B", "B-E", "R-D", "AB-R", "AN-N", "AR-H", "BA-B", "BN-E", "BR-D", "RA-R", "RB-N", "RN-H"],a:["35","40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["40","A","B"]},
+  "068":{a:["35","40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","AB","BA","BR","RB"],d:["45","A","E"],v:["45"]},
+  "069":{a:["50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","AB","BA","BR","RB"],d:["50","A","E"],v:["50"]},
+  "070":{v:["40"],vc:["A-B", "B-E", "R-D", "AB-R", "AN-N", "AR-H", "BA-B", "BN-E", "BR-D", "RA-R", "RB-N", "RN-H"],a:["35","40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["40","A","B"]},
+  "071":{v:["40"],vc:["A-B", "B-E", "R-D", "AB-R", "AN-N", "AR-H", "BA-B", "BN-E", "BR-D", "RA-R", "RB-N", "RN-H"],a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["40","A","B"]},
+  "074":{a:["35","40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","AB","AR","BA","BR","RA","RB"],d:["40","A","B"],v:["40"]},
+  "075":{a:["35","40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","AB","AR","BA","BR","RA","RB"],d:["50","A","E"],v:["50"]},
+  "077":{a:["40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","AB","BA","BR","RB"],d:["45","A","E"],v:["45"]},
+  "078":{a:["40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","AB","AR","BA","BR","RA","RB","ABR","ARB","BAR","BRA","RAB","RBA"],d:["50","A","R"],v:["50"]},
+  "079":{a:["40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","AB","AR","BA","BR","RA","RB","ABR","ARB","BAR","BRA","RAB","RBA"],d:["60","A","R"],v:["60"]},
+  "080":{v:["40"],vc:["A-B", "B-E", "R-D", "ABA-B", "ARA-R", "BAB-N", "BRB-R", "RAR-N", "RBR-H"],a:["40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AN","BN","RN","ABA","ABR","ANR","ARA","BAB","BAR","BNA","BNR","BRA","BRB","RAR","RBR"],d:["40","A","B"]},
+  "081":{v:["45"],vc:["A-B", "B-E", "R-D", "AB-R", "AN-N", "AR-H", "BA-B", "BN-E", "BR-D", "RA-R", "RB-N", "RN-H"],a:["45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["45","A","B"]},
+  "082":{v:["45"],vc:["A-B", "B-E", "R-D", "AB-R", "AN-N", "AR-H", "BA-B", "BN-E", "BR-D", "RA-R", "RB-N", "RN-H"],a:["45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["45","A","B"]},
+  "083":{v:["40"],vc:["A-B", "B-E", "R-D", "AB-R", "AN-N", "AR-H", "BA-B", "BN-E", "BR-D", "RA-R", "RB-N", "RN-H"],a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["40","A","B"]},
+  "084":{v:["40"],vc:["A-B", "B-E", "R-D", "AB-R", "AN-N", "AR-H", "BA-B", "BN-E", "BR-D", "RA-R", "RB-N", "RN-H"],a:["35","40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["40","A","B"]},
+  "090":{a:["40","45","50","55","60"],x:["E","D","R","N","L","H"],c:["A","B","R","ABA","BAB","BRB","RBR"],d:["50","A","E"],v:["50"]},
+  "091":{a:["45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["45","A","E"],v:["45"]},
+  "092":{a:["35","40","45","50","55","60"],x:["E","D","R","N","L","H"],c:["A","B","R","AB","BA","BR","RB"],d:["40","A","E"],v:["40"]},
+  "093":{a:["30","35","40","45","50","55","60"],x:["B","E","D","N","L","H"],c:["A","B","R","AB","AR","BA","BR","RA","RB"],d:["50","A","E"],v:["50"]},
+  "096":{a:["25","30","35","40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R"],d:["30","A","B"],v:["30"]},
+  "097":{a:["35","40","45","50","55","60"],x:["E","D","R","N","L","H"],c:["A","B","R","AB","BA","BR","RB"],d:["45","A","E"],v:["45"]},
+  "098":{a:["40"],x:["B","E","D","R","N","L","H"],c:["A","B","R"],d:["40","A","B"],v:["40"]},
+  "099":{a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","AB","BA","BR","RB"],d:["45","A","B"],v:["45"]},
+  "163":{v:["50"],vc:["A-B", "B-E", "R-D", "AB-R", "AN-N", "AR-H", "BA-B", "BN-E", "BR-D", "RA-R", "RB-N", "RN-H"],a:["50","55","60"],x:["B","E","D","R","N","H","BE","BR","BH"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN","ANB","ANR","BNA","BNR","RNA","RNB"],d:["50","A","B"],sin:["50BA-B","50BA-E","50BA-D","50BA-R","50BA-N","50BA-H","50BR-B","50BR-E","50BR-D","50BR-R","50BR-N","50BR-H","50RA-B","50RA-E","50RA-D","50RA-R","50RA-N","50RA-H","50BNA-B","50BNA-E","50BNA-D","50BNA-R","50BNA-N","50BNA-H","50BNR-B","50BNR-E","50BNR-D","50BNR-R","50BNR-N","50BNR-H","50RNA-B","50RNA-E","50RNA-D","50RNA-R","50RNA-N","50RNA-H","55BA-B","55BA-E","55BA-D","55BA-R","55BA-N","55BA-H","55BR-B","55BR-E","55BR-D","55BR-R","55BR-N","55BR-H","55RA-B","55RA-E","55RA-D","55RA-R","55RA-N","55RA-H","55BNA-B","55BNA-E","55BNA-D","55BNA-R","55BNA-N","55BNA-H","55BNR-B","55BNR-E","55BNR-D","55BNR-R","55BNR-N","55BNR-H","55RNA-B","55RNA-E","55RNA-D","55RNA-R","55RNA-N","55RNA-H","60BA-B","60BA-E","60BA-D","60BA-R","60BA-N","60BA-H","60BR-B","60BR-E","60BR-D","60BR-R","60BR-N","60BR-H","60RA-B","60RA-E","60RA-D","60RA-R","60RA-N","60RA-H","60BNA-B","60BNA-E","60BNA-D","60BNA-R","60BNA-N","60BNA-H","60BNR-B","60BNR-E","60BNR-D","60BNR-R","60BNR-N","60BNR-H","60RNA-B","60RNA-E","60RNA-D","60RNA-R","60RNA-N","60RNA-H"]},
+  "170":{a:["45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["45","A","B"],v:["45"]},
+  "176":{a:["30","35","40","45","50","55","60"],x:["E","D","R","N","L","H"],c:["A","B","R","AB","BA","BR","RB"],d:["45","A","E"],v:["45"]},
+  "191":{a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","ABA","BAB","BRB","RBR"],d:["40","A","B"],v:["40"]},
+  "196":{v:["40"],vc:["A-B", "B-E", "R-D", "AB-R", "BA-N", "BR-B", "RB-E"],a:["40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AB","BA","BR","RB"],d:["40","A","B"]},
+  "199":{v:["50"],vc:["A-E", "B-D", "R-R", "AB-N", "BA-E", "BR-D", "RB-R"],a:["50","55","60"],x:["E","D","R","N"],c:["A","B","R","AB","BA","BR","RB"],d:["50","A","E"]},
+  "200":{v:["40"],vc:["A-B", "B-E", "R-D", "ABA-R", "ABR-N", "ARA-B", "BAB-E", "BAR-D", "BRA-R", "BRB-N", "RAR-B", "RBR-E"],a:["35","40","45","50","55","60"],x:["B","E","D","R","N","BE"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["40","A","B"]},
+  "301":{v:["45"],vc:["A-B", "B-E", "R-D", "BA-R", "BR-N"],a:["45","50","55","60"],x:["B","E","D","R","N","BE","EB"],c:["A","B","R","BA","BR"],d:["45","A","B"],sin:["45A-BE","45B-BE","45R-BE","50A-BE","50B-BE","50R-BE","55A-BE","55B-BE","55R-BE","60A-BE","60B-BE","60R-BE"]},
+  "302":{v:["45"],vc:["A-B", "B-E", "R-D", "BA-R", "BR-N"],a:["45","50","55","60"],x:["B","E","D","R","N","BE","EB"],c:["A","B","R","BA","BR"],d:["45","A","B"],sin:["45A-EB","45B-EB","45R-EB","50A-EB","50B-EB","50R-EB","55A-EB","55B-EB","55R-EB","60A-EB","60B-EB","60R-EB"]},
+  "304":{v:["50"],vc:["A-B", "B-E", "R-D", "AB-R", "AN-N", "AR-H", "BA-B", "BN-E", "BR-D", "RA-R", "RB-N", "RN-H"],a:["50","55","60"],x:["B","E","D","R","N","H","BE","BD","BR","BN","BH"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN","ANB","ANR","BNA","BNR","RNA","RNB"],d:["50","A","B"],sin:["50BA-B","50BA-E","50BA-D","50BA-R","50BA-N","50BA-H","50BR-B","50BR-E","50BR-D","50BR-R","50BR-N","50BR-H","50RA-B","50RA-E","50RA-D","50RA-R","50RA-N","50RA-H","50ANB-B","50ANB-E","50ANB-D","50ANB-R","50ANB-N","50ANB-H","50ANR-B","50ANR-E","50ANR-D","50ANR-R","50ANR-N","50ANR-H","50BNR-B","50BNR-E","50BNR-D","50BNR-R","50BNR-N","50BNR-H","55BA-B","55BA-E","55BA-D","55BA-R","55BA-N","55BA-H","55BR-B","55BR-E","55BR-D","55BR-R","55BR-N","55BR-H","55RA-B","55RA-E","55RA-D","55RA-R","55RA-N","55RA-H","55ANB-B","55ANB-E","55ANB-D","55ANB-R","55ANB-N","55ANB-H","55ANR-B","55ANR-E","55ANR-D","55ANR-R","55ANR-N","55ANR-H","55BNR-B","55BNR-E","55BNR-D","55BNR-R","55BNR-N","55BNR-H","60BA-B","60BA-E","60BA-D","60BA-R","60BA-N","60BA-H","60BR-B","60BR-E","60BR-D","60BR-R","60BR-N","60BR-H","60RA-B","60RA-E","60RA-D","60RA-R","60RA-N","60RA-H","60ANB-B","60ANB-E","60ANB-D","60ANB-R","60ANB-N","60ANB-H","60ANR-B","60ANR-E","60ANR-D","60ANR-R","60ANR-N","60ANR-H","60BNR-B","60BNR-E","60BNR-D","60BNR-R","60BNR-N","60BNR-H"]},
+  "312":{v:["40"],vc:["A-B", "B-E", "R-D", "AB-R", "BA-N", "BR-B", "RB-E"],a:["40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AB","BA","BR","RB"],d:["40","A","B"]},
+  "323":{v:["45"],vc:["A-B", "B-E", "R-D", "ABA-B", "ARA-N", "BAB-B", "BRB-H", "RAR-E", "RBR-R"],a:["45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AN","BN","RN","ABA","ABR","ANB","ANR","ARA","ARB","BAB","BAR","BNA","BNR","BRA","BRB","RAB","RAR","RBA","RBR","RNA","RNB"],d:["45","A","B"]},
+  "330":{a:["20","25","30","35","40","45","50","55","60","65","70","75","80","85","90","95","100"],x:["B","E","D","R","N","L","H"],c:["A","B","R"],d:["40","A","B"],v:["20","30","40","50","60","80","100"]},
+  "331":{v:["40"],vc:["A-B", "B-E", "R-D", "AR-R", "BA-N", "BR-B"],a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AR","BA","BR"],d:["40","A","B"]},
+  "332":{v:["40"],vc:["A-B", "B-E", "R-D", "AB-R", "AR-N", "BA-B", "BR-E", "RA-D", "RB-R"],a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AB","AR","BA","BR","RA","RB"],d:["40","A","B"]},
+  "340":{v:["40"],vc:["A-B", "B-E", "R-D", "ABA-R", "ABR-N", "ARA-B", "BAB-E", "BAR-D", "BRA-R", "BRB-N", "RAR-B", "RBR-E"],a:["40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["40","A","B"]},
+  "341":{v:["40"],vc:["A-B", "B-E", "R-D", "ABA-R", "ABR-N", "ARA-B", "BAB-E", "BAR-D", "BRA-R", "BRB-N", "RAR-B", "RBR-E"],a:["35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["40","A","B"]},
+  "342":{v:["40"],vc:["A-B", "B-E", "R-D", "AB-R", "AR-N", "BA-B", "BR-E", "RA-D", "RB-R"],a:["35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AB","AR","BA","BR","RA","RB"],d:["40","A","B"]},
+  "344":{v:["40"],vc:["A-B", "B-E", "R-D", "ABA-R", "ABR-N", "ARA-B", "BAB-E", "BAR-D", "BRA-R", "BRB-N", "RAR-B", "RBR-E"],a:["40","45","50","55","60"],x:["B","E","D","R","N","EB"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["40","A","B"]},
+  "346":{v:["40"],vc:["A-E", "B-E", "R-E", "ABA-E", "ABR-E", "ARA-E", "BAB-E", "BAR-E", "BRA-E", "BRB-E", "RAR-E", "RBR-E"],a:["40","45","50","55","60"],x:["E"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["40","A","E"]},
+  "347":{v:["40"],vc:["A-E", "A-B", "B-E", "R-B", "ABA-E", "ABR-B", "ARA-E", "ARB-B", "BAB-E", "BAR-B", "BRA-E", "BRB-B", "RAB-E", "RAR-B", "RBA-E", "RBR-B"],a:["40","45","50","55","60"],x:["B","E"],c:["A","B","R","ABA","ABR","ARA","ARB","BAB","BAR","BRA","BRB","RAB","RAR","RBA","RBR"],d:["40","A","E"],sin:["40A-B","40B-B","40R-B","40ABA-B","40ABR-B","40ARA-B","40ARB-B","40BAB-B","40BAR-B","40BRA-B","40BRB-B","40RAB-B","40RAR-B","40RBA-B","40RBR-B","45A-B","45B-B","45R-B","45ABA-B","45ABR-B","45ARA-B","45ARB-B","45BAB-B","45BAR-B","45BRA-B","45BRB-B","45RAB-B","45RAR-B","45RBA-B","45RBR-B","50A-B","50B-B","50R-B","50ABA-B","50ABR-B","50ARA-B","50ARB-B","50BAB-B","50BAR-B","50BRA-B","50BRB-B","50RAB-B","50RAR-B","50RBA-B","50RBR-B","55A-B","55B-B","55R-B","55ABA-B","55ABR-B","55ARA-B","55ARB-B","55BAB-B","55BAR-B","55BRA-B","55BRB-B","55RAB-B","55RAR-B","55RBA-B","55RBR-B","60A-B","60B-B","60R-E","60ABA-B","60ABR-B","60ARA-B","60ARB-B","60BAB-B","60BAR-B","60BRA-B","60BRB-B","60RAB-B","60RAR-B","60RBA-B","60RBR-B"]},
+  "348":{v:["40"],vc:["A-B", "B-E", "R-D", "ABA-R", "ABR-N", "ANA-B", "ANB-E", "ANR-D", "ARA-R", "ARB-N", "BAB-B", "BAR-E", "BNA-D", "BNB-R", "BNR-N", "BRA-B", "BRB-E", "RAB-D", "RAR-R", "RBA-N", "RBR-B", "RNA-E", "RNB-D", "RNR-R"],a:["40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","ABA","ABR","ANA","ANB","ANR","ARA","ARB","BAB","BAR","BNA","BNB","BNR","BRA","BRB","RAB","RAR","RBA","RBR","RNA","RNB","RNR"],d:["40","A","B"]},
+  "349":{v:["40"],vc:["A-B", "B-E", "R-B", "AB-E", "AN-B", "AR-E", "BA-B", "BN-E", "BR-B", "RA-E", "RB-B", "RN-E"],a:["40","45","50","55","60"],x:["B","E"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["40","A","B"]},
+  "350":{v:["40"],vc:["A-B", "B-E", "R-D", "AB-R", "AR-N", "BA-B", "BR-E", "RA-D", "RB-R"],a:["35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AB","AR","BA","BR","RA","RB"],d:["40","A","B"]},
+  "351":{v:["40"],vc:["A-B", "B-E", "R-D", "ABA-R", "ABR-N", "ARA-B", "BAB-E", "BAR-D", "BRA-R", "BRB-N", "RAR-B", "RBR-E"],a:["35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["40","A","B"]},
+  "352":{v:["40"],vc:["A-B", "B-E", "R-D", "ABA-R", "ABR-N", "ARA-B", "BAB-E", "BAR-D", "BRA-R", "BRB-N", "RAR-B", "RBR-E"],a:["35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["40","A","B"]},
+  "360":{v:["40"],vc:["A-B", "B-E", "R-D", "ABA-R", "BAB-N", "BRB-B", "RBR-E"],a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","ABA","BAB","BRB","RBR"],d:["40","A","B"]},
+  "362":{v:["40"],vc:["A-B", "B-E", "R-D", "ABA-R", "ABR-N", "ARA-B", "BAB-E", "BAR-D", "BRA-R", "BRB-N", "RAR-B", "RBR-E"],a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["40","A","B"]},
+  "370":{v:["50"],vc:["A-B", "B-E", "R-D", "ABA-R", "ABR-N", "BAB-B", "BAR-E", "BRA-D", "BRB-R", "RBR-N"],a:["50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","ABA","ABR","BAB","BAR","BRA","BRB","RBR"],d:["50","A","B"]},
+  "373":{a:["40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","ABA","BAB","BAR","BNA","BNR","RBR"],d:["50","A","E"],v:["50"]},
+  "393":{v:["40"],vc:["A-B", "B-E", "R-D", "AR-R", "BA-N", "BR-B"],a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AR","BA","BR"],d:["40","A","B"]},
+  "400":{a:["20","25","30","35","40","45","50","55","60","65","70","75","80","85","90","95","100"],x:["B","E","D","R","N","L","H"],c:["A","B","R"],d:["40","A","B"],v:["20","30","40","50","60","80","100"]},
+  "491":{v:["40"],vc:["A-B", "B-E", "R-D", "ABA-B", "ABR-E", "ARA-D", "BAB-R", "BAR-N", "BNA-H", "BNR-B", "BRA-E", "BRB-D", "RAR-R", "RBR-N"],a:["40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AN","BN","RN","ABA","ABR","ARA","BAB","BAR","BNA","BNR","BRA","BRB","RAR","RBR"],d:["40","A","B"]},
+  "590":{v:["50"],vc:["A-B", "B-E", "R-D", "ABA-R", "BAB-N", "BRB-B", "RBR-E"],a:["50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","ABA","BAB","BRB","RBR"],d:["50","A","B"]},
+  "592":{v:["40"],vc:["A-B", "B-E", "R-D", "AB-R", "BA-N", "BR-B", "RB-E"],a:["40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AB","BA","BR","RB"],d:["40","A","B"]},
+  "593":{v:["40"],vc:["A-B", "B-E", "R-D", "AR-R", "BA-N", "BR-B"],a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AR","BA","BR"],d:["40","A","B"]},
+  "597":{v:["40"],vc:["A-B", "B-E", "R-D", "AB-R", "BA-N", "BR-B", "RB-E"],a:["40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AB","BA","BR","RB"],d:["40","A","B"]},
+  "601":{v:["40"],vc:["A-B", "B-E", "R-D", "ABA-R", "ABR-N", "ARA-B", "BAB-E", "BAR-D", "BRA-R", "BRB-N", "RAR-B", "RBR-E"],a:["35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["40","A","B"]}
+};
+
+/* Catálogo: 69 modelos reales (carpeta = nº de modelo tras el renombrado). v0.1.7 · los 28 de siempre y los 19
+   de la Colección Colour con fotos nuevas de fábrica (3-4/12); su familia es la del visor 3D. Las Grecas, los
+   Nombres y el MapaMundi tienen fotos pero esperan sus datos (tabla de pesos y personalización).
+   v0.1.8 · y los 22 del visor 3D que no llevan tallado y aún no tienen fotos de fábrica (IMG[n].v): 040, 068, 069, 074, 075, 077, 078, 079, 090, 091, 092, 093, 096, 097, 098, 099, 170, 176, 191, 330, 373 y 400. */
+const MODELOS = [
+  {num:"040", familia:"Gota lisa"},
+  {num:"050", familia:"Gota con banda rebajada"},
+  {num:"060", familia:"Gota"},
+  {num:"061", familia:"Gota"},
+  {num:"063", familia:"Plano"},
+  {num:"064", familia:"Gota"},
+  {num:"065", familia:"Media caña"},
+  {num:"066", familia:"Plano"},
+  {num:"067", familia:"Plano"},
+  {num:"068", familia:"Gota"},
+  {num:"069", familia:"Gota con borde en escalón"},
+  {num:"070", familia:"Plano con escalón a un lado"},
+  {num:"071", familia:"Plano"},
+  {num:"074", familia:"Plano con borde suave"},
+  {num:"075", familia:"Gota con borde en escalón"},
+  {num:"077", familia:"Plano"},
+  {num:"078", familia:"Plano"},
+  {num:"079", familia:"Plano"},
+  {num:"080", familia:"Plano con banda rebajada"},
+  {num:"081", familia:"Plano con bisel"},
+  {num:"082", familia:"Gota"},
+  {num:"083", familia:"Gota"},
+  {num:"084", familia:"Gota"},
+  {num:"090", familia:"Plano"},
+  {num:"091", familia:"Plano"},
+  {num:"092", familia:"Media caña"},
+  {num:"093", familia:"Media caña"},
+  {num:"096", familia:"Plano con bisel"},
+  {num:"097", familia:"Plano"},
+  {num:"098", familia:"Plano con bisel"},
+  {num:"099", familia:"Plano"},
+  {num:"163", familia:"Plano"},
+  {num:"170", familia:"Plano"},
+  {num:"176", familia:"Plano"},
+  {num:"191", familia:"Gota con bordes en escalón"},
+  {num:"196", familia:"Plano"},
+  {num:"199", familia:"Plano"},
+  {num:"200", familia:"Media caña"},
+  {num:"301", familia:"Media caña"},
+  {num:"302", familia:"Plano"},
+  {num:"304", familia:"Media caña"},
+  {num:"312", familia:"Plano"},
+  {num:"323", familia:"Plano con banda rebajada"},
+  {num:"330", familia:"Plano liso"},
+  {num:"331", familia:"Plano"},
+  {num:"332", familia:"Plano"},
+  {num:"340", familia:"Gota"},
+  {num:"341", familia:"Gota"},
+  {num:"342", familia:"Gota"},
+  {num:"344", familia:"Gota"},
+  {num:"346", familia:"Gota"},
+  {num:"347", familia:"Gota"},
+  {num:"348", familia:"Gota"},
+  {num:"349", familia:"Gota"},
+  {num:"350", familia:"Gota con borde en escalón"},
+  {num:"351", familia:"Gota con bordes en escalón"},
+  {num:"352", familia:"Plano con bordes en escalón"},
+  {num:"360", familia:"Gota con bordes suaves"},
+  {num:"362", familia:"Plano con bordes suaves"},
+  {num:"370", familia:"Plano"},
+  {num:"373", familia:"Plano"},
+  {num:"393", familia:"Media caña"},
+  {num:"400", familia:"Media caña lisa"},
+  {num:"491", familia:"Media caña con banda"},
+  {num:"590", familia:"Plano"},
+  {num:"592", familia:"Media caña"},
+  {num:"593", familia:"Media caña"},
+  {num:"597", familia:"Plano"},
+  {num:"601", familia:"Media caña"}
+];
+/* v0.1.8 · los modelos sin fotos de fábrica (IMG[n].v) llevan las imágenes del visor 3D en syccoro-img/visor3d/<n>/ */
+MODELOS.forEach(function(m){ m.folder=(IMG[m.num] && IMG[m.num].v) ? 'visor3d/'+m.num : m.num; m.mc = m.familia.toLowerCase().indexOf("media caña")!==-1; m.perfil = perfilBasico(m.familia); });
+const MODELO_POR_NUM = {};
+MODELOS.forEach(function(m){ MODELO_POR_NUM[m.num]=m; });
+
+function folderDe(modeloNum){
+  var m = MODELO_POR_NUM[modeloNum];
+  return m ? m.folder : modeloNum;
+}
+function candidatos(c){
+  var f = folderDe(c.modelo), base = imgBase(c.modelo);   /* v0.1.7 · el almacén del modelo */
+  var info = IMG[c.modelo];
+  var colBase = esPlata(c) ? 'B' : c.color;   /* plata: usar imagen del oro blanco */
+  /* v0.1.7 · en los modelos a los que les faltan fotos (info.sin), no se piden las que no existen */
+  var u = function(a,col,ac){ return (info && info.sin && info.sin.indexOf(a + col + '-' + ac)!==-1) ? '' : base + f + '/' + a + '-' + c.modelo + col + '-' + ac + '.webp'; };
+  if(info && info.v){   /* v0.1.8 · modelo sin fotos de fábrica: imagen del visor 3D, en el ancho de v más cercano */
+    var nv = parseInt(c.ancho,10) || 40;
+    var av = info.v.slice().sort(function(p,q){ return Math.abs(p-nv)-Math.abs(q-nv) || q-p; })[0];
+    var cv = info.c.indexOf(colBase)!==-1 ? colBase : info.d[1], xv = info.x.indexOf(c.acabado)!==-1 ? c.acabado : info.d[2];
+    return [u(av, cv, xv), u(info.d[0], info.d[1], info.d[2])].filter(function(v,i,l){ return v && l.indexOf(v)===i; });
+  }
+  var lista = [ u(c.ancho, colBase, c.acabado) ];
+  if(info){
+    info.a.forEach(function(a){ lista.push(u(a, colBase, c.acabado)); });
+    info.x.forEach(function(x){ lista.push(u(c.ancho, colBase, x)); });
+    lista.push(u(info.d[0], info.d[1], info.d[2]));   /* combo por defecto: existe seguro */
+  } else {
+    lista.push(u("40", colBase, "B"));
+  }
+  return lista.filter(function(v,i){ return v && lista.indexOf(v)===i; });
+}
+function cargarImagen(imgEl, phEl, c){
+  var cands = candidatos(c);
+  var i = 0;
+  imgEl.classList.add("cargando");
+  function siguiente(){
+    if(i >= cands.length){
+      imgEl.removeAttribute("src");
+      imgEl.style.display="none";
+      phEl.style.display="flex";
+      return;
+    }
+    var url = cands[i++];
+    imgEl.onload = function(){ imgEl.style.display="block"; phEl.style.display="none"; requestAnimationFrame(function(){ imgEl.classList.remove("cargando"); }); };
+    imgEl.onerror = siguiente;
+    imgEl.src = url;
+  }
+  siguiente();
+}
+
+/* ====== Bocetos del corte (perfil de la alianza) ======
+   Los mismos bocetos del modo guiado, como utilidad común para el
+   catálogo, el apartado de grosor y el interior. ALTO CONTINUO: cada
+   grosor seleccionable tiene su propio corte (de 12 px a 0,70 mm hasta
+   38 px a 1,80 mm), sin compartir boceto grosores distintos. */
+function bocetoPerfil(perfil, confort, alto){
+  var W=96, H=68, x1=16, x2=80, B=46, m=(x1+x2)/2;
+  var a=Number(alto)||1.0;
+  var h=12 + (Math.max(0.70, Math.min(1.80, a)) - 0.70) * (38-12) / (1.80-0.70);
+  var t=+(B-h).toFixed(1), d;
+  if(perfil==='Media caña'){
+    /* v3 (25/07, Jorge): la media caña MECANIZADA no muere en curva hasta el
+       borde como la antigua acabada a mano: lleva un CANTO RECTO en los
+       laterales justo antes de la base, más corto que el de la gota, y ese
+       canto CRECE con el alto (en 0,70 y 0,85 no se ve; a partir de ~1,15
+       asoma y se hace evidente en las alianzas altas y estrechas). Arriba,
+       arco redondeado y bien visible —más que la gota— pero sin la parábola
+       de la v2. Los puntos de control van sobre los cantos: la cúpula entra
+       tangente al canto y el pico queda EXACTO a la cota del grosor, así
+       ningún corte se sale ya del recuadro. */
+    var canto=Math.max(0, h-20), subida=h-canto;
+    var yw=+(B-canto).toFixed(1), yc=+(B-canto-subida/0.75).toFixed(1);
+    d = canto<0.15
+      ? 'M'+x1+','+B+' C'+x1+','+yc+' '+x2+','+yc+' '+x2+','+B
+      : 'M'+x1+','+B+' L'+x1+','+yw+' C'+x1+','+yc+' '+x2+','+yc+' '+x2+','+yw+' L'+x2+','+B;
+  } else if(perfil==='Gota'){
+    /* v2: cantos algo más altos y cúpula suave, con el centro más bajo que la media caña */
+    var y0=(B-h*0.62).toFixed(1), yc=(B-1.02*h).toFixed(1);
+    d='M'+x1+','+B+' L'+x1+','+y0+' C'+(x1+8)+','+yc+' '+(x2-8)+','+yc+' '+x2+','+y0+' L'+x2+','+B;
+  } else {
+    d='M'+x1+','+B+' L'+x1+','+(t+3).toFixed(1)+' Q'+x1+','+t+' '+(x1+3)+','+t
+     +' L'+(x2-3)+','+t+' Q'+x2+','+t+' '+x2+','+(t+3).toFixed(1)+' L'+x2+','+B;
+  }
+  d += confort ? ' Q'+m+','+(B+5.5)+' '+x1+','+B+' Z' : ' Z';
+  return '<svg viewBox="0 0 '+W+' '+H+'" fill="none" aria-hidden="true">'
+    + '<path d="'+d+'" stroke="#123781" stroke-width="1.6" fill="#FAF6EC" stroke-linejoin="round"/>'
+    + '<line x1="8" y1="'+(B+13)+'" x2="'+(W-8)+'" y2="'+(B+13)+'" stroke="#C4A15A" stroke-width="1" opacity=".55"/>'
+    + '</svg>';
+}
+
+/* ══ Catálogo público ══
+   La sesión solo decide qué pasa AL TOCAR un modelo: si Firebase no
+   cargara (red lenta o cortada), el catálogo se pinta igual y el click
+   ofrece crear la cuenta, como a un visitante sin sesión. */
+var usuarioOk = false;      /* sesión con correo verificado */
+var esProfesional = false;  /* joyería aprobada o admin */
+try{
+  var firebaseConfig = {
+    apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4",
+    authDomain: "syccoro-web.firebaseapp.com",
+    projectId: "syccoro-web",
+    storageBucket: "syccoro-web.firebasestorage.app",
+    messagingSenderId: "548259273508",
+    appId: "1:548259273508:web:3076eee1fe220a73dc31b1"
+  };
+  firebase.initializeApp(firebaseConfig);
+  firebase.auth().onAuthStateChanged(function(u){
+    usuarioOk = !!(u && u.emailVerified);
+    var e=document.getElementById('lnkEntrar');
+    if(!usuarioOk || !e) return;
+    e.textContent='Mi configurador'; e.href='configurador-particular.html';
+    /* v0.1.3 · y si la cuenta es de joyería, al configurador PROFESIONAL.
+       La lectura va envuelta: si el SDK de Firestore no cargó o la regla
+       dice que no, el catálogo se queda como estaba y no lanza ningún
+       error — el particular es el destino por defecto. */
+    if(typeof firebase.firestore !== 'function') return;
+    firebase.firestore().collection('usuarios').doc(u.uid).get().then(function(snap){
+      var rol = snap.exists ? ((snap.data()||{}).rol || '') : '';
+      if(rol === 'profesional' || rol === 'admin'){
+        esProfesional = true;
+        e.textContent = 'Mi configurador PRO';
+        e.href = 'configurador-pro.html';
+      }
+    }).catch(function(){ /* sin permiso o sin red: se queda en particular */ });
+  });
+}catch(e){ /* sin SDK: catálogo operativo en modo visitante */ }
+
+function escC(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function combosModelo(num){
+  var f=IMG[num]; if(!f) return [];
+  var out=[];
+  /* v0.1.8 · modelo sin fotos de fábrica: cada color con un acabado distinto, en un ancho con imagen del visor 3D */
+  /* v0.1.9 · prueba: los modelos con foto de fábrica, con las combinaciones que tiene el visor (vc) */
+  if(f.vc){ f.vc.forEach(function(k){ var p=k.split('-'); out.push({ a:f.v[0], c:p[0], x:p[1] }); }); return out; }
+  if(f.v){ for(var j=0;j<f.c.length;j++) out.push({ a:f.v[(j*3)%f.v.length], c:f.c[j], x:f.x[j%f.x.length] }); return out; }
+  /* v0.1.7 · cada color con un ancho y un acabado que tengan foto (en 061, 163 y 304 no las hay todas: info.sin) */
+  function hay(a,c,x){ return !f.sin || f.sin.indexOf(a + c + '-' + x)===-1; }
+  for(var i=0;i<f.c.length;i++){
+    var a=f.a[(i*3)%f.a.length], x=f.x[i%f.x.length], c=f.c[i];
+    if(!hay(a,c,x)){
+      var otra=null;
+      f.x.forEach(function(x2){ if(!otra && hay(a,c,x2)) otra={a:a, x:x2}; });
+      f.a.forEach(function(a2){ f.x.forEach(function(x2){ if(!otra && hay(a2,c,x2)) otra={a:a2, x:x2}; }); });
+      if(!otra) continue;
+      a=otra.a; x=otra.x;
+    }
+    out.push({ a:a, c:c, x:x });
+  }
+  return out;
+}
+function anchoT(a){ return String((parseInt(a,10)/10).toFixed(1)).replace('.',','); }
+function colorT(cod){ return String(cod).split('').map(function(ch){ return COLORES[ch]?COLORES[ch].n:ch; }).join(' / '); }
+function capCombo(cb){ return anchoT(cb.a)+' mm · '+colorT(cb.c)+' · '+(ACABADOS[cb.x]||cb.x); }
+
+var filtro='';
+/* v0.1.6 · en una pantalla táctil un toque puede disparar mouseenter y click
+   a la vez. Sin esta comprobación, un toque en el móvil abriría una
+   combinación que nadie ha llegado a ver. */
+var HAY_CURSOR = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
+function cardModelo(m){
+  var card=document.createElement('button');
+  card.className='card'; card.type='button'; card.setAttribute('data-num', m.num);
+  card.innerHTML='<div class="thumb"><img decoding="async" loading="lazy" alt="Modelo '+escC(m.num)+'">'   /* v0.1.7 · 47 fotos (69 desde la v0.1.8): cada una al verse */
+    +'<div class="ph"><b>Imagen pendiente</b></div></div>'
+    +'<div class="meta"><span><b>Modelo '+escC(m.num)+'</b><span>'+escC(m.familia)+((IMG[m.num] && IMG[m.num].v) ? ' · imagen 3D' : '')+'</span></span>'   /* v0.1.8 */
+    +'<span class="mboceto" aria-hidden="true">'+bocetoPerfil(m.perfil,false,1.0)+'</span></div>'
+    +'<div class="combi"></div>';
+  var img=card.querySelector('img'), ph=card.querySelector('.ph'), combiEl=card.querySelector('.combi');
+  var d=(IMG[m.num]||{}).d||['40','A','B'];
+  /* v0.1.6 · la combinación que la tarjeta está enseñando AHORA. Es la que se
+     lleva el configurador al pulsar: enseñar una alianza de 6,0 mm en amarillo
+     y blanco con rayado suave y abrir después la básica de 4,0 amarillo brillo
+     es una promesa rota. null = se está viendo la de por defecto. */
+  var comboActual=null;
+  function porDefecto(){
+    cargarImagen(img, ph, { modelo:m.num, ancho:d[0], color:d[1], acabado:d[2], metal:'18K' });
+    combiEl.textContent=''; comboActual=null;
+  }
+  porDefecto();
+  /* al pasar el cursor van rotando combinaciones */
+  var timer=null, ci=0, combos=combosModelo(m.num);
+  card.addEventListener('mouseenter', function(){
+    if(!combos.length || timer) return;
+    function paso(){
+      var cb=combos[ci++ % combos.length];
+      cargarImagen(img, ph, { modelo:m.num, ancho:cb.a, color:cb.c, acabado:cb.x, metal:'18K' });
+      combiEl.textContent=capCombo(cb);
+      comboActual = HAY_CURSOR ? cb : null;
+    }
+    paso();
+    timer=setInterval(paso, 1100);
+  });
+  card.addEventListener('mouseleave', function(){
+    if(timer){ clearInterval(timer); timer=null; }
+    porDefecto();
+  });
+  card.addEventListener('click', function(){ elegirModelo(m.num, comboActual); });
+  return card;
+}
+function elegirModelo(num, cb){
+  if(usuarioOk){
+    /* v0.1.4 · cada perfil a SU herramienta, y los dos con el modelo ya
+       cargado. El PRO lee el ancla desde su v0.5.10 (antes solo entendía
+       #guiado, por eso la v0.1.3 se lo ahorraba). */
+    /* v0.1.6 · y con la combinación puesta, si es la que se está viendo. Los
+       dos configuradores la aplican con setCampo(), que pasa por normalizar():
+       si el modelo no admitiera algo, se corrige solo. */
+    location.href = (esProfesional ? 'configurador-pro.html' : 'configurador-particular.html')
+                  + '#modelo=' + num
+                  + (cb ? '&a=' + cb.a + '&c=' + cb.c + '&x=' + cb.x : '');
+    return;
+  }
+  var bg=document.getElementById('avisoBg');
+  document.getElementById('avisoEntrar').href='login.html?de=configurador';
+  bg.classList.add('open');
+}
+document.getElementById('avisoSeguir').addEventListener('click', function(){
+  document.getElementById('avisoBg').classList.remove('open');
+});
+document.getElementById('avisoBg').addEventListener('click', function(e){
+  if(e.target===this) this.classList.remove('open');
+});
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') document.getElementById('avisoBg').classList.remove('open'); });
+
+function pintar(){
+  var q=norm((document.getElementById('q').value||'').trim());
+  var toks=q.split(/\s+/).filter(Boolean);
+  var lista=MODELOS.filter(function(m){
+    if(filtro && m.perfil!==filtro) return false;
+    if(toks.length){
+      var hay=norm(m.num+' '+m.familia+' '+m.perfil);
+      if(!toks.every(function(t){ return hay.indexOf(t)!==-1; })) return false;
+    }
+    return true;
+  });
+  var g=document.getElementById('grid');
+  g.innerHTML='';
+  if(!lista.length){ g.innerHTML='<div class="nada">No hay modelos que coincidan.</div>'; return; }
+  lista.forEach(function(m){ g.appendChild(cardModelo(m)); });
+}
+document.getElementById('q').addEventListener('input', pintar);
+
+/* v0.1.5 · llegada desde el QR del muestrario: catalogo.html#modelo=NNN.
+   Se filtra por el número (la búsqueda ya sabe hacerlo), se resalta la
+   tarjeta y se avisa de que hay un filtro puesto — sin ese aviso, un
+   catálogo con una sola pieza parece averiado. Si el número no existe, no
+   pasa nada: el catálogo se abre entero, como siempre. */
+function verModeloDelAncla(){
+  var m = (location.hash || '').match(/modelo=([A-Za-z]?\d{3})/);
+  var aviso = document.getElementById('avisoModelo');
+  if(!m || !MODELO_POR_NUM[m[1]]){ if(aviso) aviso.hidden = true; return; }
+  var num = m[1];
+  document.getElementById('q').value = num;
+  filtro = '';
+  document.querySelectorAll('#filtros button').forEach(function(x){
+    x.setAttribute('aria-pressed', String(!x.dataset.pf));
+  });
+  pintar();
+  if(aviso){
+    document.getElementById('avisoModeloNum').textContent = num;
+    aviso.hidden = false;
+  }
+  var card = document.querySelector('.card[data-num="' + num + '"]');
+  if(card){
+    card.classList.add('destacada');
+    try{ card.scrollIntoView({ behavior:'smooth', block:'center' }); }
+    catch(e){ card.scrollIntoView(); }
+  }
+}
+document.getElementById('avisoModeloTodo').addEventListener('click', function(){
+  document.getElementById('q').value = '';
+  document.getElementById('avisoModelo').hidden = true;
+  if(location.hash){ history.replaceState(null, '', location.pathname + location.search); }
+  pintar();
+  window.scrollTo({ top:0, behavior:'smooth' });
+});
+window.addEventListener('hashchange', verModeloDelAncla);
+document.querySelectorAll('#filtros button').forEach(function(b){
+  if(b.dataset.pf) b.insertAdjacentHTML('afterbegin','<span class="catf-svg" aria-hidden="true">'+bocetoPerfil(b.dataset.pf,false,1.0)+'</span>');
+  b.addEventListener('click', function(){
+    filtro=b.dataset.pf;
+    document.querySelectorAll('#filtros button').forEach(function(x){ x.setAttribute('aria-pressed', String(x===b)); });
+    pintar();
+  });
+});
+pintar();
+verModeloDelAncla();   /* v0.1.5 · después del primer pintado */
+</script>
+</body>
+</html>
