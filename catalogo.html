@@ -14,7 +14,19 @@
 <meta property="og:url" content="https://syccorojoyeros.github.io/syccoro-web/catalogo.html">
 <meta name="twitter:card" content="summary_large_image">
 <!-- ============================================================
-   CATÁLOGO PÚBLICO · catalogo.html · v0.1.6
+   CATÁLOGO PÚBLICO · catalogo.html · v0.1.8
+   v0.1.8 (09/12): LOS MODELOS DEL VISOR 3D SIN FOTOS DE FÁBRICA. 22
+   modelos más, 69 en total (040, 068, 069, 074, 075, 077, 078, 079,
+   090, 091, 092, 093, 096, 097, 098, 099, 170, 176, 191, 330, 373 y
+   400), con imágenes del visor 3D (syccoro-img/visor3d/) y rotulados
+   «imagen 3D»; los mismos datos que los configuradores v0.6.3 y v0.5.3.
+   v0.1.7 (05/12): LOS MODELOS NUEVOS DE LA COLECCIÓN COLOUR. 19 modelos
+   más, 47 en total (050, 060, 061, 063, 064, 065, 066, 067, 070, 071,
+   080, 081, 082, 083, 084, 163, 304, 323 y 491), con las fotos nuevas
+   de fábrica; los mismos datos que los configuradores v0.6.2 y v0.5.2.
+   Las combinaciones que rotan son siempre de las que tienen foto, las
+   fotos salen del almacén de cada modelo (imgBase) y cada una se carga
+   al verse. Los combinados nuevos tienen nombre (brillo y diamantado…).
    v0.1.6 (24/08): (1) EL CATÁLOGO CUMPLE LO QUE ENSEÑA. Al pasar el
    cursor rotan combinaciones reales del modelo; al pulsar se abría el
    modelo BÁSICO y había que volver a elegirlo todo. Ahora el enlace
@@ -232,6 +244,10 @@ function perfilBasico(familia){
 }
 
 const IMG_BASE = "https://syccorojoyeros.github.io/syccoro-img/";
+/* v0.1.7 · Almacenes de fotos (syccoro-img, syccoro-img-2…): IMG[modelo].b dice en cuál está cada modelo; sin b, el 1.
+   Hoy están todas en el 1. Si un modelo pasa a otro almacén, se añade aquí su dirección y la b en IMG. */
+const IMG_BASES = {"1": IMG_BASE};
+function imgBase(modeloNum){ var i=IMG[modeloNum], k=(i && i.b) ? String(i.b) : "1"; return IMG_BASES[k] || IMG_BASE; }
 
 /* Colores (hex de swatch). Amarillo y rosa con más contraste entre sí (punto 6). */
 const COLORES = {
@@ -249,18 +265,63 @@ const ACABADOS = {
      los ofrece en IMG, pero el lector de referencias del PRO sí los acepta:
      sin nombre, se pintaba la letra sola. */
   L:"Arenado suave", G:"Granulado",
-  BE:"Brillo y esmeril", EB:"Esmeril y brillo"
+  BE:"Brillo y esmeril", EB:"Esmeril y brillo",
+  /* v0.1.7 · los combinados de los modelos nuevos (061, 163 y 304): una zona en brillo y la otra mate */
+  BD:"Brillo y diamantado", BR:"Brillo y rayado suave", BN:"Brillo y rayado fuerte", BH:"Brillo y arenado", BL:"Brillo y arenado suave"
 };
 
 /* Disponibilidad REAL por modelo, sacada de las imágenes del repositorio.
-   a = anchos · x = acabados · c = combinaciones de color · d = combo por defecto [ancho,color,acabado] (existe seguro) */
+   a = anchos · x = acabados · c = combinaciones de color · d = combo por defecto [ancho,color,acabado] (existe seguro)
+   v0.1.7 · sin = las combinaciones de la rejilla a × c × x que NO tienen foto (solo en los modelos a los que les
+   falta alguna: 061, 163, 301, 302, 304 y 347) · b = almacén de fotos del modelo cuando no es el 1 (ver imgBase). Los modelos
+   nuevos salen del índice de fotos (syccoro-img/indices/modelos.json) con datos_modelos.py.
+   v0.1.8 · v = modelo SIN fotos de fábrica: a, x, c y d son los del catálogo del visor 3D (v0.29) y sus imágenes,
+   del propio visor, están en syccoro-img/visor3d/<modelo>/, de cada color y acabado en los anchos de v. */
 const IMG={
+  "040":{a:["20","25","30","35","40","45","50","55","60","65","70","75","80","85","90","95","100"],x:["B","E","D","R","N","L","H"],c:["A","B","R"],d:["40","A","B"],v:["20","30","40","50","60","80","100"]},
+  "050":{a:["40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","ABA","ABR","ANA","ANR","ARA","BAB","BAR","BNA","BNB","BNR","BRA","BRB","RAR","RBR","RNR"],d:["40","A","B"]},
+  "060":{a:["35","40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["40","A","B"]},
+  "061":{a:["50","55","60"],x:["B","E","D","R","N","H","BE","BD","BR","BN","BH"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN","ANB","ANR","BNA","BNR","RNA","RNB"],d:["50","A","B"],sin:["50BA-B","50BA-E","50BA-D","50BA-R","50BA-N","50BA-H","50RA-B","50RA-E","50RA-D","50RA-R","50RA-N","50RA-H","50RB-B","50RB-E","50RB-D","50RB-R","50RB-N","50RB-H","50BNA-B","50BNA-E","50BNA-D","50BNA-R","50BNA-N","50BNA-H","50RNA-B","50RNA-E","50RNA-D","50RNA-R","50RNA-N","50RNA-H","50RNB-B","50RNB-E","50RNB-D","50RNB-R","50RNB-N","50RNB-H","55BA-B","55BA-E","55BA-D","55BA-R","55BA-N","55BA-H","55RA-B","55RA-E","55RA-D","55RA-R","55RA-N","55RA-H","55RB-B","55RB-E","55RB-D","55RB-R","55RB-N","55RB-H","55BNA-B","55BNA-E","55BNA-D","55BNA-R","55BNA-N","55BNA-H","55RNA-B","55RNA-E","55RNA-D","55RNA-R","55RNA-N","55RNA-H","55RNB-B","55RNB-E","55RNB-D","55RNB-R","55RNB-N","55RNB-H","60BA-B","60BA-E","60BA-D","60BA-R","60BA-N","60BA-H","60RA-B","60RA-E","60RA-D","60RA-R","60RA-N","60RA-H","60RB-B","60RB-E","60RB-D","60RB-R","60RB-N","60RB-H","60BNA-B","60BNA-E","60BNA-D","60BNA-R","60BNA-N","60BNA-H","60RNA-B","60RNA-E","60RNA-D","60RNA-R","60RNA-N","60RNA-H","60RNB-B","60RNB-E","60RNB-D","60RNB-R","60RNB-N","60RNB-H"]},
+  "063":{a:["50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["50","A","B"]},
+  "064":{a:["40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN","ANB","ANR","BNA","BNR","RNA","RNB"],d:["40","A","B"]},
+  "065":{a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["40","A","B"]},
+  "066":{a:["45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["45","A","B"]},
+  "067":{a:["35","40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["40","A","B"]},
+  "068":{a:["35","40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","AB","BA","BR","RB"],d:["45","A","E"],v:["45"]},
+  "069":{a:["50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","AB","BA","BR","RB"],d:["50","A","E"],v:["50"]},
+  "070":{a:["35","40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["40","A","B"]},
+  "071":{a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["40","A","B"]},
+  "074":{a:["35","40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","AB","AR","BA","BR","RA","RB"],d:["40","A","B"],v:["40"]},
+  "075":{a:["35","40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","AB","AR","BA","BR","RA","RB"],d:["50","A","E"],v:["50"]},
+  "077":{a:["40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","AB","BA","BR","RB"],d:["45","A","E"],v:["45"]},
+  "078":{a:["40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","AB","AR","BA","BR","RA","RB","ABR","ARB","BAR","BRA","RAB","RBA"],d:["50","A","R"],v:["50"]},
+  "079":{a:["40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","AB","AR","BA","BR","RA","RB","ABR","ARB","BAR","BRA","RAB","RBA"],d:["60","A","R"],v:["60"]},
+  "080":{a:["40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AN","BN","RN","ABA","ABR","ANR","ARA","BAB","BAR","BNA","BNR","BRA","BRB","RAR","RBR"],d:["40","A","B"]},
+  "081":{a:["45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["45","A","B"]},
+  "082":{a:["45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["45","A","B"]},
+  "083":{a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["40","A","B"]},
+  "084":{a:["35","40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["40","A","B"]},
+  "090":{a:["40","45","50","55","60"],x:["E","D","R","N","L","H"],c:["A","B","R","ABA","BAB","BRB","RBR"],d:["50","A","E"],v:["50"]},
+  "091":{a:["45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["45","A","E"],v:["45"]},
+  "092":{a:["35","40","45","50","55","60"],x:["E","D","R","N","L","H"],c:["A","B","R","AB","BA","BR","RB"],d:["40","A","E"],v:["40"]},
+  "093":{a:["30","35","40","45","50","55","60"],x:["B","E","D","N","L","H"],c:["A","B","R","AB","AR","BA","BR","RA","RB"],d:["50","A","E"],v:["50"]},
+  "096":{a:["25","30","35","40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R"],d:["30","A","B"],v:["30"]},
+  "097":{a:["35","40","45","50","55","60"],x:["E","D","R","N","L","H"],c:["A","B","R","AB","BA","BR","RB"],d:["45","A","E"],v:["45"]},
+  "098":{a:["40"],x:["B","E","D","R","N","L","H"],c:["A","B","R"],d:["40","A","B"],v:["40"]},
+  "099":{a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","AB","BA","BR","RB"],d:["45","A","B"],v:["45"]},
+  "163":{a:["50","55","60"],x:["B","E","D","R","N","H","BE","BR","BH"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN","ANB","ANR","BNA","BNR","RNA","RNB"],d:["50","A","B"],sin:["50BA-B","50BA-E","50BA-D","50BA-R","50BA-N","50BA-H","50BR-B","50BR-E","50BR-D","50BR-R","50BR-N","50BR-H","50RA-B","50RA-E","50RA-D","50RA-R","50RA-N","50RA-H","50BNA-B","50BNA-E","50BNA-D","50BNA-R","50BNA-N","50BNA-H","50BNR-B","50BNR-E","50BNR-D","50BNR-R","50BNR-N","50BNR-H","50RNA-B","50RNA-E","50RNA-D","50RNA-R","50RNA-N","50RNA-H","55BA-B","55BA-E","55BA-D","55BA-R","55BA-N","55BA-H","55BR-B","55BR-E","55BR-D","55BR-R","55BR-N","55BR-H","55RA-B","55RA-E","55RA-D","55RA-R","55RA-N","55RA-H","55BNA-B","55BNA-E","55BNA-D","55BNA-R","55BNA-N","55BNA-H","55BNR-B","55BNR-E","55BNR-D","55BNR-R","55BNR-N","55BNR-H","55RNA-B","55RNA-E","55RNA-D","55RNA-R","55RNA-N","55RNA-H","60BA-B","60BA-E","60BA-D","60BA-R","60BA-N","60BA-H","60BR-B","60BR-E","60BR-D","60BR-R","60BR-N","60BR-H","60RA-B","60RA-E","60RA-D","60RA-R","60RA-N","60RA-H","60BNA-B","60BNA-E","60BNA-D","60BNA-R","60BNA-N","60BNA-H","60BNR-B","60BNR-E","60BNR-D","60BNR-R","60BNR-N","60BNR-H","60RNA-B","60RNA-E","60RNA-D","60RNA-R","60RNA-N","60RNA-H"]},
+  "170":{a:["45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["45","A","B"],v:["45"]},
+  "176":{a:["30","35","40","45","50","55","60"],x:["E","D","R","N","L","H"],c:["A","B","R","AB","BA","BR","RB"],d:["45","A","E"],v:["45"]},
+  "191":{a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","ABA","BAB","BRB","RBR"],d:["40","A","B"],v:["40"]},
   "196":{a:["40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AB","BA","BR","RB"],d:["40","A","B"]},
   "199":{a:["50","55","60"],x:["E","D","R","N"],c:["A","B","R","AB","BA","BR","RB"],d:["50","A","E"]},
   "200":{a:["35","40","45","50","55","60"],x:["B","E","D","R","N","BE"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["40","A","B"]},
-  "301":{a:["45","50","55","60"],x:["B","E","D","R","N","BE","EB"],c:["A","B","R","BA","BR"],d:["45","A","B"]},
-  "302":{a:["45","50","55","60"],x:["B","E","D","R","N","BE","EB"],c:["A","B","R","BA","BR"],d:["45","A","B"]},
+  "301":{a:["45","50","55","60"],x:["B","E","D","R","N","BE","EB"],c:["A","B","R","BA","BR"],d:["45","A","B"],sin:["45A-BE","45B-BE","45R-BE","50A-BE","50B-BE","50R-BE","55A-BE","55B-BE","55R-BE","60A-BE","60B-BE","60R-BE"]},
+  "302":{a:["45","50","55","60"],x:["B","E","D","R","N","BE","EB"],c:["A","B","R","BA","BR"],d:["45","A","B"],sin:["45A-EB","45B-EB","45R-EB","50A-EB","50B-EB","50R-EB","55A-EB","55B-EB","55R-EB","60A-EB","60B-EB","60R-EB"]},
+  "304":{a:["50","55","60"],x:["B","E","D","R","N","H","BE","BD","BR","BN","BH"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN","ANB","ANR","BNA","BNR","RNA","RNB"],d:["50","A","B"],sin:["50BA-B","50BA-E","50BA-D","50BA-R","50BA-N","50BA-H","50BR-B","50BR-E","50BR-D","50BR-R","50BR-N","50BR-H","50RA-B","50RA-E","50RA-D","50RA-R","50RA-N","50RA-H","50ANB-B","50ANB-E","50ANB-D","50ANB-R","50ANB-N","50ANB-H","50ANR-B","50ANR-E","50ANR-D","50ANR-R","50ANR-N","50ANR-H","50BNR-B","50BNR-E","50BNR-D","50BNR-R","50BNR-N","50BNR-H","55BA-B","55BA-E","55BA-D","55BA-R","55BA-N","55BA-H","55BR-B","55BR-E","55BR-D","55BR-R","55BR-N","55BR-H","55RA-B","55RA-E","55RA-D","55RA-R","55RA-N","55RA-H","55ANB-B","55ANB-E","55ANB-D","55ANB-R","55ANB-N","55ANB-H","55ANR-B","55ANR-E","55ANR-D","55ANR-R","55ANR-N","55ANR-H","55BNR-B","55BNR-E","55BNR-D","55BNR-R","55BNR-N","55BNR-H","60BA-B","60BA-E","60BA-D","60BA-R","60BA-N","60BA-H","60BR-B","60BR-E","60BR-D","60BR-R","60BR-N","60BR-H","60RA-B","60RA-E","60RA-D","60RA-R","60RA-N","60RA-H","60ANB-B","60ANB-E","60ANB-D","60ANB-R","60ANB-N","60ANB-H","60ANR-B","60ANR-E","60ANR-D","60ANR-R","60ANR-N","60ANR-H","60BNR-B","60BNR-E","60BNR-D","60BNR-R","60BNR-N","60BNR-H"]},
   "312":{a:["40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AB","BA","BR","RB"],d:["40","A","B"]},
+  "323":{a:["45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AN","BN","RN","ABA","ABR","ANB","ANR","ARA","ARB","BAB","BAR","BNA","BNR","BRA","BRB","RAB","RAR","RBA","RBR","RNA","RNB"],d:["45","A","B"]},
+  "330":{a:["20","25","30","35","40","45","50","55","60","65","70","75","80","85","90","95","100"],x:["B","E","D","R","N","L","H"],c:["A","B","R"],d:["40","A","B"],v:["20","30","40","50","60","80","100"]},
   "331":{a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AR","BA","BR"],d:["40","A","B"]},
   "332":{a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AB","AR","BA","BR","RA","RB"],d:["40","A","B"]},
   "340":{a:["40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["40","A","B"]},
@@ -268,7 +329,7 @@ const IMG={
   "342":{a:["35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AB","AR","BA","BR","RA","RB"],d:["40","A","B"]},
   "344":{a:["40","45","50","55","60"],x:["B","E","D","R","N","EB"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["40","A","B"]},
   "346":{a:["40","45","50","55","60"],x:["E"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["40","A","E"]},
-  "347":{a:["40","45","50","55","60"],x:["B","E"],c:["A","B","R","ABA","ABR","ARA","ARB","BAB","BAR","BRA","BRB","RAB","RAR","RBA","RBR"],d:["40","A","E"]},
+  "347":{a:["40","45","50","55","60"],x:["B","E"],c:["A","B","R","ABA","ABR","ARA","ARB","BAB","BAR","BRA","BRB","RAB","RAR","RBA","RBR"],d:["40","A","E"],sin:["40A-B","40B-B","40R-B","40ABA-B","40ABR-B","40ARA-B","40ARB-B","40BAB-B","40BAR-B","40BRA-B","40BRB-B","40RAB-B","40RAR-B","40RBA-B","40RBR-B","45A-B","45B-B","45R-B","45ABA-B","45ABR-B","45ARA-B","45ARB-B","45BAB-B","45BAR-B","45BRA-B","45BRB-B","45RAB-B","45RAR-B","45RBA-B","45RBR-B","50A-B","50B-B","50R-B","50ABA-B","50ABR-B","50ARA-B","50ARB-B","50BAB-B","50BAR-B","50BRA-B","50BRB-B","50RAB-B","50RAR-B","50RBA-B","50RBR-B","55A-B","55B-B","55R-B","55ABA-B","55ABR-B","55ARA-B","55ARB-B","55BAB-B","55BAR-B","55BRA-B","55BRB-B","55RAB-B","55RAR-B","55RBA-B","55RBR-B","60A-B","60B-B","60R-E","60ABA-B","60ABR-B","60ARA-B","60ARB-B","60BAB-B","60BAR-B","60BRA-B","60BRB-B","60RAB-B","60RAR-B","60RBA-B","60RBR-B"]},
   "348":{a:["40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","ABA","ABR","ANA","ANB","ANR","ARA","ARB","BAB","BAR","BNA","BNB","BNR","BRA","BRB","RAB","RAR","RBA","RBR","RNA","RNB","RNR"],d:["40","A","B"]},
   "349":{a:["40","45","50","55","60"],x:["B","E"],c:["A","B","R","AB","AN","AR","BA","BN","BR","RA","RB","RN"],d:["40","A","B"]},
   "350":{a:["35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AB","AR","BA","BR","RA","RB"],d:["40","A","B"]},
@@ -277,7 +338,10 @@ const IMG={
   "360":{a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","ABA","BAB","BRB","RBR"],d:["40","A","B"]},
   "362":{a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["40","A","B"]},
   "370":{a:["50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","ABA","ABR","BAB","BAR","BRA","BRB","RBR"],d:["50","A","B"]},
+  "373":{a:["40","45","50","55","60"],x:["B","E","D","R","N","L","H"],c:["A","B","R","ABA","BAB","BAR","BNA","BNR","RBR"],d:["50","A","E"],v:["50"]},
   "393":{a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AR","BA","BR"],d:["40","A","B"]},
+  "400":{a:["20","25","30","35","40","45","50","55","60","65","70","75","80","85","90","95","100"],x:["B","E","D","R","N","L","H"],c:["A","B","R"],d:["40","A","B"],v:["20","30","40","50","60","80","100"]},
+  "491":{a:["40","45","50","55","60"],x:["B","E","D","R","N","H"],c:["A","B","R","AN","BN","RN","ABA","ABR","ARA","BAB","BAR","BNA","BNR","BRA","BRB","RAR","RBR"],d:["40","A","B"]},
   "590":{a:["50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","ABA","BAB","BRB","RBR"],d:["50","A","B"]},
   "592":{a:["40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AB","BA","BR","RB"],d:["40","A","B"]},
   "593":{a:["30","35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","AR","BA","BR"],d:["40","A","B"]},
@@ -285,14 +349,55 @@ const IMG={
   "601":{a:["35","40","45","50","55","60"],x:["B","E","D","R","N"],c:["A","B","R","ABA","ABR","ARA","BAB","BAR","BRA","BRB","RAR","RBR"],d:["40","A","B"]}
 };
 
-/* Catálogo: 28 modelos reales (carpeta = nº de modelo tras el renombrado). */
+/* Catálogo: 69 modelos reales (carpeta = nº de modelo tras el renombrado). v0.1.7 · los 28 de siempre y los 19
+   de la Colección Colour con fotos nuevas de fábrica (3-4/12); su familia es la del visor 3D. Las Grecas, los
+   Nombres y el MapaMundi tienen fotos pero esperan sus datos (tabla de pesos y personalización).
+   v0.1.8 · y los 22 del visor 3D que no llevan tallado y aún no tienen fotos de fábrica (IMG[n].v): 040, 068, 069, 074, 075, 077, 078, 079, 090, 091, 092, 093, 096, 097, 098, 099, 170, 176, 191, 330, 373 y 400. */
 const MODELOS = [
+  {num:"040", familia:"Gota lisa"},
+  {num:"050", familia:"Gota con banda rebajada"},
+  {num:"060", familia:"Gota"},
+  {num:"061", familia:"Gota"},
+  {num:"063", familia:"Plano"},
+  {num:"064", familia:"Gota"},
+  {num:"065", familia:"Media caña"},
+  {num:"066", familia:"Plano"},
+  {num:"067", familia:"Plano"},
+  {num:"068", familia:"Gota"},
+  {num:"069", familia:"Gota con borde en escalón"},
+  {num:"070", familia:"Plano con escalón a un lado"},
+  {num:"071", familia:"Plano"},
+  {num:"074", familia:"Plano con borde suave"},
+  {num:"075", familia:"Gota con borde en escalón"},
+  {num:"077", familia:"Plano"},
+  {num:"078", familia:"Plano"},
+  {num:"079", familia:"Plano"},
+  {num:"080", familia:"Plano con banda rebajada"},
+  {num:"081", familia:"Plano con bisel"},
+  {num:"082", familia:"Gota"},
+  {num:"083", familia:"Gota"},
+  {num:"084", familia:"Gota"},
+  {num:"090", familia:"Plano"},
+  {num:"091", familia:"Plano"},
+  {num:"092", familia:"Media caña"},
+  {num:"093", familia:"Media caña"},
+  {num:"096", familia:"Plano con bisel"},
+  {num:"097", familia:"Plano"},
+  {num:"098", familia:"Plano con bisel"},
+  {num:"099", familia:"Plano"},
+  {num:"163", familia:"Plano"},
+  {num:"170", familia:"Plano"},
+  {num:"176", familia:"Plano"},
+  {num:"191", familia:"Gota con bordes en escalón"},
   {num:"196", familia:"Plano"},
   {num:"199", familia:"Plano"},
   {num:"200", familia:"Media caña"},
   {num:"301", familia:"Media caña"},
   {num:"302", familia:"Plano"},
+  {num:"304", familia:"Media caña"},
   {num:"312", familia:"Plano"},
+  {num:"323", familia:"Plano con banda rebajada"},
+  {num:"330", familia:"Plano liso"},
   {num:"331", familia:"Plano"},
   {num:"332", familia:"Plano"},
   {num:"340", familia:"Gota"},
@@ -309,14 +414,18 @@ const MODELOS = [
   {num:"360", familia:"Gota con bordes suaves"},
   {num:"362", familia:"Plano con bordes suaves"},
   {num:"370", familia:"Plano"},
+  {num:"373", familia:"Plano"},
   {num:"393", familia:"Media caña"},
+  {num:"400", familia:"Media caña lisa"},
+  {num:"491", familia:"Media caña con banda"},
   {num:"590", familia:"Plano"},
   {num:"592", familia:"Media caña"},
   {num:"593", familia:"Media caña"},
   {num:"597", familia:"Plano"},
   {num:"601", familia:"Media caña"}
 ];
-MODELOS.forEach(function(m){ m.folder=m.num; m.mc = m.familia.toLowerCase().indexOf("media caña")!==-1; m.perfil = perfilBasico(m.familia); });
+/* v0.1.8 · los modelos sin fotos de fábrica (IMG[n].v) llevan las imágenes del visor 3D en syccoro-img/visor3d/<n>/ */
+MODELOS.forEach(function(m){ m.folder=(IMG[m.num] && IMG[m.num].v) ? 'visor3d/'+m.num : m.num; m.mc = m.familia.toLowerCase().indexOf("media caña")!==-1; m.perfil = perfilBasico(m.familia); });
 const MODELO_POR_NUM = {};
 MODELOS.forEach(function(m){ MODELO_POR_NUM[m.num]=m; });
 
@@ -325,10 +434,17 @@ function folderDe(modeloNum){
   return m ? m.folder : modeloNum;
 }
 function candidatos(c){
-  var f = folderDe(c.modelo);
+  var f = folderDe(c.modelo), base = imgBase(c.modelo);   /* v0.1.7 · el almacén del modelo */
   var info = IMG[c.modelo];
   var colBase = esPlata(c) ? 'B' : c.color;   /* plata: usar imagen del oro blanco */
-  var u = function(a,col,ac){ return IMG_BASE + f + '/' + a + '-' + c.modelo + col + '-' + ac + '.webp'; };
+  /* v0.1.7 · en los modelos a los que les faltan fotos (info.sin), no se piden las que no existen */
+  var u = function(a,col,ac){ return (info && info.sin && info.sin.indexOf(a + col + '-' + ac)!==-1) ? '' : base + f + '/' + a + '-' + c.modelo + col + '-' + ac + '.webp'; };
+  if(info && info.v){   /* v0.1.8 · modelo sin fotos de fábrica: imagen del visor 3D, en el ancho de v más cercano */
+    var nv = parseInt(c.ancho,10) || 40;
+    var av = info.v.slice().sort(function(p,q){ return Math.abs(p-nv)-Math.abs(q-nv) || q-p; })[0];
+    var cv = info.c.indexOf(colBase)!==-1 ? colBase : info.d[1], xv = info.x.indexOf(c.acabado)!==-1 ? c.acabado : info.d[2];
+    return [u(av, cv, xv), u(info.d[0], info.d[1], info.d[2])].filter(function(v,i,l){ return v && l.indexOf(v)===i; });
+  }
   var lista = [ u(c.ancho, colBase, c.acabado) ];
   if(info){
     info.a.forEach(function(a){ lista.push(u(a, colBase, c.acabado)); });
@@ -337,7 +453,7 @@ function candidatos(c){
   } else {
     lista.push(u("40", colBase, "B"));
   }
-  return lista.filter(function(v,i){ return lista.indexOf(v)===i; });
+  return lista.filter(function(v,i){ return v && lista.indexOf(v)===i; });
 }
 function cargarImagen(imgEl, phEl, c){
   var cands = candidatos(c);
@@ -439,7 +555,21 @@ function escC(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').re
 function combosModelo(num){
   var f=IMG[num]; if(!f) return [];
   var out=[];
-  for(var i=0;i<f.c.length;i++) out.push({ a:f.a[(i*3)%f.a.length], c:f.c[i], x:f.x[i%f.x.length] });
+  /* v0.1.8 · modelo sin fotos de fábrica: cada color con un acabado distinto, en un ancho con imagen del visor 3D */
+  if(f.v){ for(var j=0;j<f.c.length;j++) out.push({ a:f.v[(j*3)%f.v.length], c:f.c[j], x:f.x[j%f.x.length] }); return out; }
+  /* v0.1.7 · cada color con un ancho y un acabado que tengan foto (en 061, 163 y 304 no las hay todas: info.sin) */
+  function hay(a,c,x){ return !f.sin || f.sin.indexOf(a + c + '-' + x)===-1; }
+  for(var i=0;i<f.c.length;i++){
+    var a=f.a[(i*3)%f.a.length], x=f.x[i%f.x.length], c=f.c[i];
+    if(!hay(a,c,x)){
+      var otra=null;
+      f.x.forEach(function(x2){ if(!otra && hay(a,c,x2)) otra={a:a, x:x2}; });
+      f.a.forEach(function(a2){ f.x.forEach(function(x2){ if(!otra && hay(a2,c,x2)) otra={a:a2, x:x2}; }); });
+      if(!otra) continue;
+      a=otra.a; x=otra.x;
+    }
+    out.push({ a:a, c:c, x:x });
+  }
   return out;
 }
 function anchoT(a){ return String((parseInt(a,10)/10).toFixed(1)).replace('.',','); }
@@ -454,9 +584,9 @@ var HAY_CURSOR = !!(window.matchMedia && window.matchMedia('(hover: hover)').mat
 function cardModelo(m){
   var card=document.createElement('button');
   card.className='card'; card.type='button'; card.setAttribute('data-num', m.num);
-  card.innerHTML='<div class="thumb"><img decoding="async" alt="Modelo '+escC(m.num)+'">'
+  card.innerHTML='<div class="thumb"><img decoding="async" loading="lazy" alt="Modelo '+escC(m.num)+'">'   /* v0.1.7 · 47 fotos (69 desde la v0.1.8): cada una al verse */
     +'<div class="ph"><b>Imagen pendiente</b></div></div>'
-    +'<div class="meta"><span><b>Modelo '+escC(m.num)+'</b><span>'+escC(m.familia)+'</span></span>'
+    +'<div class="meta"><span><b>Modelo '+escC(m.num)+'</b><span>'+escC(m.familia)+((IMG[m.num] && IMG[m.num].v) ? ' · imagen 3D' : '')+'</span></span>'   /* v0.1.8 */
     +'<span class="mboceto" aria-hidden="true">'+bocetoPerfil(m.perfil,false,1.0)+'</span></div>'
     +'<div class="combi"></div>';
   var img=card.querySelector('img'), ph=card.querySelector('.ph'), combiEl=card.querySelector('.combi');
