@@ -17,7 +17,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO · configurador-particular.html · v0.5.3
+   SYCCORO · configurador-particular.html · v0.5.4
+   v0.5.4 (09/12): TODOS LOS MATIZADOS. Jorge vio en el guiado que el
+   346 solo ofrecía esmeril: donde se hace un matizado se hacen todos
+   (esmeril, diamantado, rayado suave, rayado fuerte, arenado suave y
+   arenado), en el guiado y en el modo libre. El brillo, solo donde ya
+   estaba. Ganan acabados 093, 346, 347 y 349; en los demás solo cambia
+   el orden de los arenados (el suave, antes). Si el acabado no tiene
+   foto, se enseña la de otro mate, rotulada; en 3D se ve tal cual (el
+   visor lo pinta aunque su catálogo aún no lo traiga en ese modelo).
    v0.5.3 (09/12): LOS MODELOS DEL VISOR 3D SIN FOTOS DE FÁBRICA.
    (1) 22 MODELOS MÁS, 69 en total: 040, 068, 069, 074, 075, 077,
    078, 079, 090, 091, 092, 093, 096, 097, 098, 099, 170, 176, 191,
@@ -1135,7 +1143,7 @@
   </button>
 
   <div class="nota-pie">
-    Configurador Particular Syccoro · v0.5.3 (base v0.23.1).
+    Configurador Particular Syccoro · v0.5.4 (base v0.23.1).
   </div>
 </main>
 
@@ -1294,6 +1302,12 @@ window.Syccoro3D = (function(){
         if(Math.abs(e.grosor - o.grosor) > 0.001){ V.poner({ grosor:o.grosor }); e = V.leer(); }      /* un alto que no está en su lista */
         if(o.piedras.length){ V.poner({ engaste:{ dist:(DIST[c.engDist] || 'linea') } }); e = V.leer(); }
         res = (e.modelo === num && e.ancho === o.ancho && e.ref && e.ref.color === col && e.ref.acabado === o.acabado) ? 'ok' : 'nocombi';
+        /* v0.5.4 · un matizado que el catálogo del visor aún no trae en este modelo (donde se hace uno se hacen los seis):
+           el visor lo pinta en las zonas mate igual que los suyos, aunque no lo reconozca como referencia. Vale si el
+           modelo, el ancho, el color (de su catálogo) y el acabado de cada zona son justo los pedidos */
+        if(res === 'nocombi' && !e.ref && e.modelo === num && e.ancho === o.ancho && !o.piedras.length && o.acabado.length === 1
+           && ['E','D','R','N','L','H'].indexOf(o.acabado) !== -1 && r.mate && (r.c || []).indexOf(col) !== -1 && !(r.tallado && r.tallado[o.acabado])
+           && JSON.stringify(e.acabado) === JSON.stringify(r.mate.map(function(z){ return z ? o.acabado : 'B'; }))) res = 'ok';
       }
     }catch(err){ res = 'nomodelo'; }
     m.ultima = firma; m.res = res;
@@ -1654,6 +1668,9 @@ MODELOS.forEach(function(m){ MODELO_POR_NUM[m.num]=m; });
 const ANCHO_HABITUAL_MAX = 60, ANCHO_MAX_ORO = 100, ANCHO_MAX_PLATA = 80;
 const ANCHOS_SIN_FOTO = { "590":["40","45"], "592":["35"], "597":["35"] };
 const ACABADOS_MATE = ["R","N","D"], ACABADOS_SIN_FOTO = ["L","H"];
+/* v0.5.4 · Jorge (9/12): donde se hace un matizado se hacen todos (esmeril, diamantado, rayado suave, rayado
+   fuerte, arenado suave y arenado). El brillo, solo donde ya está: los modelos sin brillo llevan una parte mate */
+const MATIZADOS = ["E","D","R","N","L","H"], ORDEN_ACABADOS = ["B","E","D","R","N","L","H"];
 function anchoNum(cod){ var n=parseInt(cod,10); return isFinite(n) ? n : NaN; }
 function esAnchoEspecial(c){ return anchoNum(c && c.ancho) > ANCHO_HABITUAL_MAX; }
 /* Anchos que se pueden pedir de un modelo, de menor a mayor. Dependen del metal: la plata llega a 8,0 mm */
@@ -1665,14 +1682,16 @@ function anchosModelo(c){
   out.sort(function(p,q){ return anchoNum(p)-anchoNum(q); });
   return out;
 }
-/* Acabados que se pueden pedir de un modelo: los de sus fotos y, si lleva algún rayado o el diamantado, los dos
-   arenados (detrás de los de una letra y delante de los combinados) */
+/* Acabados que se pueden pedir de un modelo: los de sus fotos (o los del visor 3D) y, v0.5.4, si lleva algún
+   matizado, todos los matizados. Primero los de una letra, en el orden de siempre, y detrás los combinados */
 function acabadosModelo(modeloNum){
   var info=IMG[modeloNum]; if(!info) return ["B"];
   var x=info.x.slice();
-  if(x.some(function(k){ return ACABADOS_MATE.indexOf(k)!==-1; })){
-    var pos=0; x.forEach(function(k,i){ if(k.length===1) pos=i+1; });
-    ACABADOS_SIN_FOTO.forEach(function(k){ if(x.indexOf(k)===-1){ x.splice(pos,0,k); pos++; } });
+  if(x.some(function(k){ return MATIZADOS.indexOf(k)!==-1; })){
+    var unos=x.filter(function(k){ return k.length===1; }), dobles=x.filter(function(k){ return k.length!==1; });
+    MATIZADOS.forEach(function(k){ if(unos.indexOf(k)===-1) unos.push(k); });
+    unos.sort(function(p,q){ var a=ORDEN_ACABADOS.indexOf(p), b=ORDEN_ACABADOS.indexOf(q); return (a===-1?99:a)-(b===-1?99:b); });
+    x=unos.concat(dobles);
   }
   /* v0.5.2 · la misma regla en los combinados: donde hay brillo con rayado o diamantado (BR, BN, BD) se hace también
      brillo con arenado (BH) y con arenado suave (BL). Van al final, detrás de los combinados que tienen foto */
@@ -1685,6 +1704,11 @@ function acabadosModelo(modeloNum){
    el último; en los combinados, primero otro combinado y después el mate solo */
 function acabadosParecidos(x){
   if(x==='L' || x==='H') return [x==='L' ? 'H' : 'L','E','R','D','N','B'];
+  /* v0.5.4 · con todos los matizados a la venta: si el pedido no tiene foto, la de otro mate antes que la del brillo */
+  if(x==='E') return ['R','L','H','N','D','B'];
+  if(x==='R') return ['E','N','L','H','D','B'];
+  if(x==='N') return ['R','E','H','L','D','B'];
+  if(x==='D') return ['E','R','N','H','L','B'];
   if(x && x.length===2 && x.charAt(0)==='B'){
     var m=x.charAt(1);
     return ['BH','BL','BE','BR','BD','BN'].filter(function(k){ return k!==x; }).concat([m, m==='L' ? 'H' : (m==='H' ? 'L' : 'E'),'E','R','D','N','B']);
