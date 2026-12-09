@@ -2,7 +2,14 @@
 <html lang="es">
 <head>
 <!-- ============================================================
-   ALIANZAS EXPRESS · express.html · v0.5.8
+   ALIANZAS EXPRESS · express.html · v0.5.9
+   v0.5.9 (09/12): ENTREGA EN 24/48 H, con la fórmula de toda la web (Jorge, 9/12): «Alianzas
+   Express · Entrega en 24/48 h», «Alianzas en stock, listas para su envío inmediato» y, junto al
+   botón de tramitar, las condiciones del servicio: plazo orientativo en días laborables (sujeto
+   a disponibilidad, horario de recepción del pedido y transporte), lo recibido después del
+   horario de expedición sale el siguiente día laborable y el sábado depende del transportista y
+   puede llevar suplemento. El email «en tramitación» dice lo mismo. Antes, 24-72 h según destino.
+   El pedido (pedidosExpress) no cambia.
    v0.5.8 (02/12): dos arreglos de la auditoría del 1/12.
    (1) UN REINTENTO YA NO DUPLICA EL PEDIDO. Si el envío fallaba (o
    llegaba a Syccoro y lo que se perdía era la respuesta, que con mala
@@ -101,7 +108,7 @@
    copia al profesional vía Trigger Email (colección mail), semáforo con
    ámbar y rojo más diferenciados.
    Sección web del servicio Express: alianzas en stock con entrega
-   24-72 h. Acceso exclusivo profesional (mismo control que el
+   24/48 h (desde la v0.5.9; antes, 24-72 h). Acceso exclusivo profesional (mismo control que el
    configurador pro). El profesional ve las tallas con semáforo
    (Disponible / Últimas unidades / En fabricación) SIN cantidades
    exactas, y guarda pedidos en Firestore (pedidosExpress).
@@ -194,6 +201,9 @@ h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
 .btn.oro{background:transparent;color:var(--az);border:1px solid var(--oro)}
 .btn.oro:hover{background:var(--oro);color:#fff;filter:none}
 .aviso-conf{font-size:.78rem;color:var(--gris);margin-top:10px;font-style:italic}
+.cond-exp{font-size:.78rem;color:var(--gris);margin-top:12px;padding-top:10px;border-top:1px solid var(--linea);line-height:1.5}   /* v0.5.9 */
+.cond-exp b{display:block;color:var(--az);font-weight:600;margin-bottom:3px}
+.cond-exp p{margin:0 0 4px}
 .res-apx{font-size:.78rem;color:var(--gris);font-style:italic;margin:-4px 0 12px}
 
 /* Mis pedidos */
@@ -267,9 +277,9 @@ h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
 </header>
 
 <main>
-  <div class="eyebrow">Servicio Express · entrega 24–72 h</div>
+  <div class="eyebrow">Alianzas Express · Entrega en 24/48 h</div>
   <h1>Alianzas en stock</h1>
-  <p class="intro">Alianzas fabricadas y listas para salir del taller. Consulta la disponibilidad por talla,
+  <p class="intro">Alianzas en stock, listas para su envío inmediato. Consulta la disponibilidad por talla,
   marca las unidades que necesitas y tramita el pedido: lo confirmamos contigo enseguida.</p>
 
   <!-- Producto -->
@@ -278,7 +288,7 @@ h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
     <div class="p-datos">
       <h2>Media caña lisa · oro amarillo</h2>
       <div class="p-specs" id="prodSpecs">18K · brillo · 3,0 × 0,85 mm · interior plano</div>
-      <span class="p-badge">⚡ Entrega en 24–72 h</span>
+      <span class="p-badge">⚡ Entrega en 24/48 h</span>
       <div class="p-nota">Fotografía de la alianza del servicio. El pedido viaja asegurado hasta tu joyería, con la alianza en su bolsita de terciopelo; el estuche lo pones tú al entregarla. Más modelos y medidas se irán incorporando.</div>
     </div>
   </div>
@@ -315,6 +325,11 @@ h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
     <textarea id="pedNota" maxlength="1000" placeholder="Nota para Syccoro (opcional): referencia interna, urgencia, aviso de entrega…"></textarea>
     <button class="btn" type="button" id="btnGuardarPedido" disabled>Tramitar pedido Express</button>
     <div class="aviso-conf">Los pedidos se confirman por parte de Syccoro según disponibilidad en el momento de prepararlos.</div>
+    <div class="cond-exp">   <!-- v0.5.9 · condiciones del servicio, antes de tramitar -->
+      <b>Condiciones del servicio Express</b>
+      <p>Plazo orientativo en días laborables, sujeto a disponibilidad, horario de recepción del pedido y servicio de transporte.</p>
+      <p>Los pedidos recibidos después del horario de expedición se enviarán el siguiente día laborable. Las entregas en sábado están sujetas a disponibilidad del transportista y pueden conllevar un suplemento.</p>
+    </div>
   </div>
 
   <!-- Mis pedidos -->
@@ -569,7 +584,7 @@ function avisarPorEmail(numero, lineas, total, nota){
     envios.push(db.collection('mail').add({
       to: [usuario.email],
       message: { subject: 'Syccoro · tu pedido Express ' + numero + ' está en tramitación',
-        text: 'Hemos recibido tu pedido y ya está en tramitación. En cuanto quede confirmado y salga hacia tu joyería (24-72 h según destino) te llegará otro aviso.\n\n' + texto }
+        text: 'Hemos recibido tu pedido y ya está en tramitación. En cuanto quede confirmado y salga hacia tu joyería te llegará otro aviso.\n\nPlazo orientativo de entrega: 24/48 h en días laborables, sujeto a disponibilidad, horario de recepción del pedido y servicio de transporte.\n\n' + texto }
     }));
   }
   /* El pedido ya está guardado en Firestore: un fallo del aviso no lo pierde */

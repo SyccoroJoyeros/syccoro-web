@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Configurador de Alianzas · Syccoro</title>
 <!-- ============================================================
-   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.7
+   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.8
+   v0.6.8 (09/12): MINIATURAS DEL VISOR 3D EN EL CATÁLOGO (Jorge: «aplica las nuevas
+   imágenes al catálogo de los configuradores a ver qué tal queda»). En el catálogo y en
+   el paso «El modelo» del modo guiado, los 46 modelos con foto de fábrica que el visor
+   reconoce enseñan su imagen del visor (syccoro-img/visor3d/<n>/, ancho y combinación de
+   serie): misma pose, luz y tamaño que los 22 del visor. La foto grande del configurador
+   sigue siendo la de fábrica. El 061 sigue con su foto. Si la del visor no carga, se
+   prueba la de fábrica, y «imagen 3D» solo sale cuando lo que se ve es del visor.
    v0.6.7 (09/12): TEXTOS DE LA AUDITORÍA DEL 9/12. «Fondo de las imágenes», con tilde, y «Visualización no disponible para esta combinación»
    donde no hay imagen (antes, «Imagen pendiente»).
    (base v0.23.1 · la versión visible está también en el pie de la página)
@@ -362,6 +369,7 @@
   .cat-meta span{font-size:11px;color:var(--mute);letter-spacing:.04em}
   .cat-meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .cat-meta-txt{min-width:0}
+.m3d[hidden]{display:none}   /* v0.6.8 · «imagen 3D» solo si la miniatura es del visor */
   .cat-boceto{flex:0 0 auto;width:44px;opacity:.9;pointer-events:none}
   .cat-boceto svg{width:100%;height:auto;display:block}
 
@@ -1165,7 +1173,7 @@
   </section>
 
   <div class="nota-pie">
-    Configurador Profesional Syccoro · v0.6.7 (base v0.23.1).
+    Configurador Profesional Syccoro · v0.6.8 (base v0.23.1).
   </div>
 </main>
 
@@ -1853,6 +1861,10 @@ const MODELOS = [
 ];
 /* v0.6.3 · los modelos sin fotos de fábrica (IMG[n].v) llevan las imágenes del visor 3D en syccoro-img/visor3d/<n>/ */
 MODELOS.forEach(function(m){ m.folder=(IMG[m.num] && IMG[m.num].v) ? 'visor3d/'+m.num : m.num; m.mc = m.familia.toLowerCase().indexOf("media caña")!==-1; m.perfil = perfilBasico(m.familia); });
+/* v0.6.8 · MINIATURAS DEL VISOR 3D de los modelos con foto de fábrica que el visor reconoce: [ancho, color, acabado]
+   de serie, en syccoro-img/visor3d/<n>/. Solo para las miniaturas (catálogo, modo guiado y la del modelo elegido);
+   la foto grande sigue siendo la de fábrica. El 061 no está: el visor no reconoce sus combinaciones. */
+const MINI_VISOR = {"050":["40","A","B"],"060":["40","A","B"],"063":["50","A","B"],"064":["40","A","B"],"065":["40","A","B"],"066":["45","A","B"],"067":["40","A","B"],"070":["40","A","B"],"071":["40","A","B"],"080":["40","A","B"],"081":["45","A","B"],"082":["45","A","B"],"083":["40","A","B"],"084":["40","A","B"],"163":["50","A","B"],"196":["40","A","B"],"199":["50","A","E"],"200":["40","A","B"],"301":["45","A","B"],"302":["45","A","B"],"304":["50","A","B"],"312":["40","A","B"],"323":["45","A","B"],"331":["40","A","B"],"332":["40","A","B"],"340":["40","A","B"],"341":["40","A","B"],"342":["40","A","B"],"344":["40","A","B"],"346":["40","A","E"],"347":["40","A","E"],"348":["40","A","B"],"349":["40","A","B"],"350":["40","A","B"],"351":["40","A","B"],"352":["40","A","B"],"360":["40","A","B"],"362":["40","A","B"],"370":["50","A","B"],"393":["40","A","B"],"491":["40","A","B"],"590":["50","A","B"],"592":["40","A","B"],"593":["40","A","B"],"597":["40","A","B"],"601":["40","A","B"]};
 const MODELO_POR_NUM = {};
 MODELOS.forEach(function(m){ MODELO_POR_NUM[m.num]=m; });
 /* ============================================================
@@ -3533,6 +3545,15 @@ function fotoNotaTxt(c, k){
 }
 /* v0.6.3 · ¿es uno de los modelos sin fotos de fábrica, con imágenes del visor 3D? */
 function esModeloVisor(num){ return !!(IMG[num] && IMG[num].v); }
+/* v0.6.8 · ¿la miniatura de este modelo sale del visor 3D? (los 22 sin fotos de fábrica y los de MINI_VISOR) */
+function miniVisor(num){ return esModeloVisor(num) || !!MINI_VISOR[num]; }
+/* v0.6.8 · la etiqueta «imagen 3D» de la tarjeta, según lo que de verdad se ve */
+function marcarMini3D(imgEl){
+  var es3d = (imgEl.currentSrc || imgEl.src || "").indexOf("/visor3d/") !== -1;
+  var caja = imgEl.closest ? imgEl.closest(".cat-card, .wmod") : null;
+  var et = caja ? caja.querySelector(".m3d") : null;
+  if(et) et.hidden = !es3d;
+}
 function cargarImagen(imgEl, phEl, c){
   var cands = fotosCandidatas(c);
   var i = 0;
@@ -3563,7 +3584,9 @@ function cargarThumb(imgEl, modeloNum, phEl){
   var f = folderDe(modeloNum), base = imgBase(modeloNum);   /* v0.6.2 · el almacén del modelo */
   var info = IMG[modeloNum];
   var cands = [];
-  if('loading' in imgEl) imgEl.loading = 'lazy';   /* v0.6.2 · 47 miniaturas (69 desde la v0.6.3): las que no se ven, cuando se vean */
+  if('loading' in imgEl) imgEl.loading = 'lazy';
+  var mv = MINI_VISOR[modeloNum];   /* v0.6.8 · primero, la del visor 3D (siempre en syccoro-img) */
+  if(mv) cands.push(IMG_BASE + 'visor3d/' + modeloNum + '/' + mv[0] + '-' + modeloNum + mv[1] + '-' + mv[2] + '.webp');   /* v0.6.2 · 47 miniaturas (69 desde la v0.6.3): las que no se ven, cuando se vean */
   if(info){
     cands.push(base + f + '/' + info.d[0] + '-' + modeloNum + info.d[1] + '-' + info.d[2] + '.webp');
     cands.push(base + f + '/' + info.a[0] + '-' + modeloNum + info.c[0] + '-' + info.x[0] + '.webp');
@@ -3573,7 +3596,7 @@ function cargarThumb(imgEl, modeloNum, phEl){
   var i=0;
   function sig(){
     if(i>=cands.length){ imgEl.style.display="none"; if(phEl) phEl.style.display="flex"; return; }
-    imgEl.onload=function(){ imgEl.style.display="block"; if(phEl) phEl.style.display="none"; };
+    imgEl.onload=function(){ imgEl.style.display="block"; if(phEl) phEl.style.display="none"; marcarMini3D(imgEl); };
     imgEl.onerror=sig;
     imgEl.src=cands[i++];
   }
@@ -4429,7 +4452,7 @@ function cardModelo(m){
     +   'Visualización no disponible para esta combinación'
     + '</div>'
     + '</div>'
-    + '<div class="cat-meta"><span class="cat-meta-txt"><b>Modelo '+esc(m.num)+'</b><span>'+esc(m.familia)+(esModeloVisor(m.num) ? ' · imagen 3D' : '')+'</span></span>'   /* v0.6.3 */
+    + '<div class="cat-meta"><span class="cat-meta-txt"><b>Modelo '+esc(m.num)+'</b><span>'+esc(m.familia)+'<span class="m3d"'+(miniVisor(m.num) ? '' : ' hidden')+'> · imagen 3D</span></span></span>'   /* v0.6.3 · v0.6.8: también las del visor de MINI_VISOR */
     + '<span class="cat-boceto" aria-hidden="true">'+bocetoPerfil(m.perfil, false, 1.0)+'</span></div>';
   var img=card.querySelector("img");
   var ph=card.querySelector(".cat-ph");
@@ -5241,7 +5264,7 @@ window.SyccoroGuiado = (function(){
         + fam.map(function(m){
             return '<button type="button" class="wmod'+(wiz.modelo===m.num?' sel':'')+'" data-v="'+m.num+'">'
               + '<span class="wmod-thumb"><img data-thumb="'+m.num+'" alt="Modelo '+m.num+'"></span>'
-              + '<span class="wmod-meta"><b>Modelo '+m.num+'</b><span>'+m.familia+(esModeloVisor(m.num) ? ' · imagen 3D' : '')+'</span></span></button>';   /* v0.6.3 */
+              + '<span class="wmod-meta"><b>Modelo '+m.num+'</b><span>'+m.familia+'<span class="m3d"'+(miniVisor(m.num) ? '' : ' hidden')+'> · imagen 3D</span></span></span></button>';   /* v0.6.3 · v0.6.8 */
           }).join('')
         + '</div>';
     }

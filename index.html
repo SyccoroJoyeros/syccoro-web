@@ -42,7 +42,12 @@ if((location.hash || '').toLowerCase() === '#tallas'){ location.replace('bibliot
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO WEB · index.html · v0.5.2 (09/12) — TEXTOS DE LA AUDITORÍA DEL 9/12: «Personalización
+   SYCCORO WEB · index.html · v0.5.3 (09/12) — ALIANZAS EXPRESS EN 24/48 H (Jorge, 9/12): en el
+   hero, en la tarjeta del servicio («Alianzas en stock, listas para su envío inmediato») y con su
+   propia nota (**), la misma de toda la web: plazo orientativo en días laborables, sujeto a
+   disponibilidad, horario de recepción del pedido y servicio de transporte. Antes, 24–72 h según
+   destino, con el asterisco de los plazos a medida.
+   v0.5.2 (09/12) — TEXTOS DE LA AUDITORÍA DEL 9/12: «Personalización
    a medida» (no «sin límites»), «Dos formas de elegir vuestras alianzas», «Un diseño, múltiples
    posibilidades», la entrega urgente se consulta con la joyería y el plazo se confirma al formalizar
    cada pedido; «Visualización no disponible» en el carrusel.
@@ -423,6 +428,7 @@ header{
 .modelo .num{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--az-noche)}
 .modelo .fam{font-size:.78rem;color:var(--gris);text-transform:uppercase;letter-spacing:.12em}
 .modelos-nota{text-align:center;margin-top:34px;color:var(--gris);font-size:.95rem}
+.modelos-nota.nota-express{margin-top:10px;font-size:.88rem}   /* v0.5.3 · la nota del Express, aparte de la de los plazos a medida */
 @media(max-width:900px){.modelos-grid{grid-template-columns:repeat(2,1fr)}}
 
 
@@ -785,7 +791,7 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
     <div>
       <div class="eyebrow">Alianzas de boda · Fabricado en España</div>
       <h1>Cada alianza cuenta una historia.<br><em>Nosotros la fabricamos.</em></h1>
-      <p>Porque ninguna historia es igual a otra, ninguna alianza debería serlo. Diseñad la vuestra online, al detalle, en oro de 18 o 9 quilates o plata de ley: la fabricamos en exclusiva y vuestra joyería de confianza os la entrega en mano. ¿Fecha cercana? Alianzas Express en 24–72 horas.</p>
+      <p>Porque ninguna historia es igual a otra, ninguna alianza debería serlo. Diseñad la vuestra online, al detalle, en oro de 18 o 9 quilates o plata de ley: la fabricamos en exclusiva y vuestra joyería de confianza os la entrega en mano. ¿Fecha cercana? Alianzas Express en 24/48&nbsp;h.</p>
       <p class="hero-frase" id="heroFrase" aria-hidden="true">Fabricada para vuestra historia.</p>
       <div class="hero-actions">
         <a class="btn btn-oro cta-config" href="configurador-particular.html">Diseñad vuestra alianza</a>
@@ -887,10 +893,10 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
       <div class="serv-card reveal">
         <span class="tag">Entrega rápida</span>
         <h3>Alianzas Express</h3>
-        <p>Cuando el plazo es reducido, el Servicio Express ofrece una selección permanente de alianzas ya fabricadas, en stock, para una entrega rápida sin renunciar a la calidad Syccoro.</p>
+        <p>Alianzas en stock, listas para su envío inmediato: una selección permanente, ya fabricada, para cuando el plazo es reducido, sin renunciar a la calidad Syccoro.</p>
         <div class="serv-plazo">
-          <span class="num">24–72</span>
-          <span class="lbl">horas, según destino*</span>
+          <span class="num">24/48</span>
+          <span class="lbl">horas**</span>
         </div>
         <ul class="serv-fiables">
           <li>Envío asegurado hasta vuestra joyería.</li>
@@ -900,6 +906,7 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
       </div>
     </div>
     <p class="modelos-nota">* Plazos habituales: <b>1 o 2 semanas</b> si la alianza no lleva engaste y <b>2 o 3</b> si lleva piedras. Aun así os recomendamos encargarlas con <b>un mes de margen</b>: da tiempo a ajustar una talla con calma y cubre cualquier imprevisto. Si vuestra fecha aprieta, consultad con vuestra joyería las posibilidades de entrega urgente. Confirmamos el plazo de entrega al formalizar cada pedido.</p>
+    <p class="modelos-nota nota-express">** Alianzas Express: plazo orientativo en días laborables, sujeto a disponibilidad, horario de recepción del pedido y servicio de transporte.</p>
   </div>
 </section>
 
