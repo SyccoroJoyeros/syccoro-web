@@ -17,7 +17,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO · configurador-particular.html · v0.5.5
+   SYCCORO · configurador-particular.html · v0.5.6
+   v0.5.6 (09/12): SEPARACIÓN TAMBIÉN ALREDEDOR DEL ARO (Jorge). Juntas,
+   0,5 (de serie), 1, 2 o 3 mm, como en las demás distribuciones; cambia
+   cuántas piedras caben (paso: piedra + 0,3 mm + la separación; con la
+   de serie, el de siempre). En 3D, juntas y de serie; con 1, 2 o 3 mm,
+   foto y aviso (el visor aún no las distingue alrededor del aro).
    v0.5.5 (09/12): COMBINADOS Y SEPARACIÓN ENTRE PIEDRAS. (1) Los
    combinados con brillo, con todos los matizados (Jorge): donde hay
    brillo con un matizado, los seis (BE BD BR BN BL BH); donde hay un
@@ -1159,7 +1164,7 @@
   </button>
 
   <div class="nota-pie">
-    Configurador Particular Syccoro · v0.5.5 (base v0.23.1).
+    Configurador Particular Syccoro · v0.5.6 (base v0.23.1).
   </div>
 </main>
 
@@ -1242,7 +1247,8 @@ window.Syccoro3D = (function(){
   var DIST = { u1:'linea', l3:'linea', l5:'linea', d3:'diagonal', d5:'diagonal', z7:'salteadas', aro:'aro' };
   var AVISO = { nomodelo:'Este modelo aún no está en 3D: se enseña la foto.',
                 nocombi:'Esta combinación aún no está en 3D: se enseña la foto.',
-                nosep:'Con esa separación las piedras no caben en 3D en esta talla: se enseña la foto.',      /* v0.5.5 */
+                nosep:'Con esa separación las piedras no caben en 3D en esta talla: se enseña la foto.',
+                noaro:'Alrededor del aro, esa separación aún no se ve en 3D: se enseña la foto.',      /* v0.5.6 */      /* v0.5.5 */
                 sin3d:'Este dispositivo no ha podido arrancar el 3D: se enseña la foto.',
                 archivo:'No se ha podido cargar el visor 3D: se enseña la foto.' };
   var quiere = false, enGuiado = false, gCfg = null;
@@ -1320,6 +1326,8 @@ window.Syccoro3D = (function(){
         if(o.piedras.length){
           /* v0.5.5 · con su separación (la de serie, 0,5 mm, si no se ha elegido otra). Si el visor no la puede poner
              (las piedras no caben en la talla), se dice y se enseña la foto: el 3D no enseña otra cosa que la pedida */
+          /* v0.5.6 · alrededor del aro el visor solo distingue juntas o de serie: con 1, 2 o 3 mm, foto y aviso */
+          if(c.engDist === 'aro' && [0, ENG_SEP_SERIE].indexOf(engSepDe(c)) === -1){ m.ultima = firma; m.res = 'noaro'; return 'noaro'; }
           V.poner({ engaste:{ dist:(DIST[c.engDist] || 'linea'), sep:engSepDe(c) } }); e = V.leer();
           if(engSepAplica(c) && e.engaste && Math.abs((+e.engaste.sep) - engSepDe(c)) > 1e-6){ m.ultima = firma; m.res = 'nosep'; return 'nosep'; }
         }
@@ -2064,7 +2072,7 @@ function engDescLineas(c){
    0,5 = la de serie (no se guarda). Solo con dos o más piedras en fila, en diagonal o salteadas. No entra en la
    referencia ni en el precio: viaja en el cfg y sale en la descripción del engaste («3 en línea, separadas 2 mm») */
 var ENG_SEPS = [0, 0.5, 1, 2, 3], ENG_SEP_SERIE = 0.5;
-function engSepAplica(c){ return engTotal(c) >= 2 && ['l3','l5','d3','d5','z7'].indexOf(c.engDist) !== -1; }
+function engSepAplica(c){ return (engTotal(c) >= 2 && ['l3','l5','d3','d5','z7'].indexOf(c.engDist) !== -1) || (engTotal(c) > 0 && c.engDist === 'aro'); }   /* v0.5.6 · y alrededor del aro */
 function engSepDe(c){ var v = +c.engSep; return (engSepAplica(c) && c.engSep != null && ENG_SEPS.indexOf(v) !== -1) ? v : ENG_SEP_SERIE; }
 function engSepTxt(c){
   if(!engSepAplica(c)) return '';
@@ -2081,10 +2089,14 @@ function pintarEngSep(c){
     return '<button type="button" class="chip" data-engsep="' + s + '" aria-pressed="' + (s === v) + '">' + (s ? String(s).replace('.', ',') + ' mm' : 'Juntas') + '</button>';
   }).join('');
   cont.querySelectorAll('[data-engsep]').forEach(function(b){ b.addEventListener('click', function(){ setEngSep(parseFloat(b.getAttribute('data-engsep'))); }); });
-  if(nota) nota.textContent = 'El hueco de piedra a piedra. De serie, 0,5 mm.';
+  if(nota) nota.textContent = c.engDist === 'aro' ? 'Alrededor del aro, la separación cambia cuántas piedras caben. De serie, 0,5 mm.' : 'El hueco de piedra a piedra. De serie, 0,5 mm.';
 }
 function setEngSep(v){
-  objetivos().forEach(function(c){ if(!engSepAplica(c)) return; if(v === ENG_SEP_SERIE) delete c.engSep; else c.engSep = v; });
+  objetivos().forEach(function(c){
+    if(!engSepAplica(c)) return; if(v === ENG_SEP_SERIE) delete c.engSep; else c.engSep = v;
+    /* v0.5.6 · alrededor del aro, la separación cambia cuántas piedras caben */
+    if(c.engDist === 'aro' && !engHayExtra(c)){ var tipo = engTipoRef(c), kQ = tipo === 'diam' ? 'diamQty' : 'circQty', kS = tipo === 'diam' ? 'diamSize' : 'circSize'; c[kQ] = engAroEstimacion(c, engMmDe(c[kS])); engDistEspejo(c); }
+  });
   refrescar();
 }
 /* Distribución elegida + detalles escritos a mano, en una sola frase. */
@@ -2977,7 +2989,10 @@ function engMmDe(ct){ return ENG_MM[ct] || 1.30; }
    paso piedra + 0,8 mm. Jorge confirma la cifra final al aceptar. */
 function engAroEstimacion(c, mm){
   var per = (parseInt(c.talla,10)||16) + 40 + 2*Math.PI*(Number(c.grosor)||1);
-  return Math.max(8, Math.min(30, Math.round(per/(mm+0.8))));
+  /* v0.5.6 · con la separación elegida: de serie (0,5 mm) el paso de siempre, piedra + 0,8 mm; juntas, piedra + 0,3 mm;
+     con 1, 2 o 3 mm, piedra + 0,3 mm + la separación */
+  var hueco = (c.engDist === 'aro' && c.engSep != null && ENG_SEPS.indexOf(+c.engSep) !== -1) ? +c.engSep : ENG_SEP_SERIE;
+  return Math.max(8, Math.min(30, Math.round(per/(mm + 0.3 + hueco))));
 }
 /* Piedra talla brillante vista desde arriba (tabla + facetas). */
 function piedraSVG(px, py, dia){
