@@ -42,7 +42,9 @@ if((location.hash || '').toLowerCase() === '#tallas'){ location.replace('bibliot
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO WEB · index.html · v0.5.3 (09/12) — ALIANZAS EXPRESS EN 24/48 H (Jorge, 9/12): en el
+   SYCCORO WEB · index.html · v0.5.4 (09/12) — SIN SELECTOR DE IDIOMA (auditoría del 9/12): solo
+   enseñaba el aviso de prototipo; queda oculto (y su código, intacto) hasta que haya traducciones.
+   v0.5.3 (09/12) — ALIANZAS EXPRESS EN 24/48 H (Jorge, 9/12): en el
    hero, en la tarjeta del servicio («Alianzas en stock, listas para su envío inmediato») y con su
    propia nota (**), la misma de toda la web: plazo orientativo en días laborables, sujeto a
    disponibilidad, horario de recepción del pedido y servicio de transporte. Antes, 24–72 h según
@@ -745,7 +747,7 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
       <a href="#biblioteca">Biblioteca</a>
       <a href="#acceso">Cuentas</a>
       <a href="#contacto">Contacto</a>
-      <span class="lang">
+      <span class="lang" hidden>   <!-- v0.5.4 · oculto hasta que haya traducciones (auditoría del 9/12) -->
         <select id="langSel" aria-label="Idioma">
           <option value="es" selected>ES</option>
           <option value="en">EN</option>

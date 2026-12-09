@@ -17,7 +17,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO · configurador-particular.html · v0.5.8
+   SYCCORO · configurador-particular.html · v0.5.9
+   v0.5.9 (09/12): AUDITORÍA DEL 9/12, SEGUNDA TANDA. Cada cuenta, sus diseños: la clave es
+   syccoro_cfg_carrito_part_<uid> (antes, la misma que el configurador profesional y para todas las
+   cuentas del navegador). Lo de antes se reparte sin perder nada: los diseños sin modo vienen aquí y
+   lo del profesional se queda para su configurador.
    v0.5.8 (09/12): MINIATURAS DEL VISOR 3D EN EL CATÁLOGO (Jorge: «aplica las nuevas
    imágenes al catálogo de los configuradores a ver qué tal queda»). En el catálogo y en
    el paso «El modelo» del modo guiado, los 46 modelos con foto de fábrica que el visor
@@ -1175,7 +1179,7 @@
   </button>
 
   <div class="nota-pie">
-    Configurador Particular Syccoro · v0.5.8 (base v0.23.1).
+    Configurador Particular Syccoro · v0.5.9 (base v0.23.1).
   </div>
 </main>
 
@@ -2255,16 +2259,45 @@ function cerrarPvp(){}
    Guarda los diseños (con un nombre) en este navegador para consultarlos,
    descargarlos en PDF o llevarlos a la joyería. Sin importes: la versión
    particular no maneja precios. Persistencia ligera (localStorage). */
-var CART_KEY = 'syccoro_cfg_carrito';
+/* v0.5.9 · CADA CONFIGURADOR Y CADA CUENTA, SU CARRITO (auditoría del 9/12: los dos configuradores compartían
+   'syccoro_cfg_carrito' y el profesional guarda coste, PVP y peso). La clave es ahora 'syccoro_cfg_carrito_part_<uid>': otra
+   cuenta en este navegador no ve lo de la anterior. Lo guardado con la clave de antes se reparte sin perder nada:
+   los diseños sin modo vienen aquí y lo del profesional (con modo) se queda para su configurador, y la clave vieja se borra cuando ya no le queda nada. Hasta conocer la sesión
+   se usa 'syccoro_cfg_carrito_part_anon', que pasa a la cuenta al entrar. */
+var CART_KEY_VIEJA = 'syccoro_cfg_carrito', CART_PREF = 'syccoro_cfg_carrito_part_', CART_UID = null;
+function cartKey(){ return CART_PREF + (CART_UID || 'anon'); }
 function clon(o){ return JSON.parse(JSON.stringify(o)); }
-function cargarCarrito(){ try{ return JSON.parse(localStorage.getItem(CART_KEY)||'[]'); }catch(e){ return []; } }
-/* v0.4.16 · El almacén se comparte con el configurador profesional (misma
-   clave). Esta página SOLO enseña los diseños propios: las entradas del pro
+function cargarCarrito(){ try{ var a = JSON.parse(localStorage.getItem(cartKey())||'[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function esDeEsteCarrito(e){ return !!e && !e.modo; }
+function sumarAlCarrito(lista){
+  if(!lista || !lista.length) return;
+  var act = cargarCarrito(), ids = {}; act.forEach(function(e){ ids[e.id] = 1; });
+  guardarCarrito(act.concat(lista.filter(function(e){ return e && !ids[e.id]; })));
+}
+function leerLista(k){ try{ var a = JSON.parse(localStorage.getItem(k)||'[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+/* al conocer (o perder) la sesión: su clave, y lo de antes repartido */
+function carritoSesion(uid){
+  CART_UID = uid || null;
+  if(CART_UID){
+    try{
+      if(localStorage.getItem(CART_KEY_VIEJA) !== null){
+        var viejo = leerLista(CART_KEY_VIEJA);
+        sumarAlCarrito(viejo.filter(esDeEsteCarrito));
+        var resto = viejo.filter(function(e){ return !esDeEsteCarrito(e); });
+        if(resto.length) localStorage.setItem(CART_KEY_VIEJA, JSON.stringify(resto)); else localStorage.removeItem(CART_KEY_VIEJA);
+      }
+      if(localStorage.getItem(CART_PREF + 'anon') !== null){ sumarAlCarrito(leerLista(CART_PREF + 'anon')); localStorage.removeItem(CART_PREF + 'anon'); }
+    }catch(e){}
+  }
+  if(typeof pintarBadgeCarrito === 'function') pintarBadgeCarrito();
+}
+/* v0.4.16 · (hasta la v0.5.9) El almacén se compartía con el configurador profesional (misma
+   clave); desde la v0.5.9 cada uno y cada cuenta tiene el suyo, y este filtro queda por si acaso. Esta página SOLO enseña los diseños propios: las entradas del pro
    llevan modo ('coste'/'pvp') y en la tablet de una joyería enseñaban sus
    clientes y referencias a cualquiera. Las escrituras (guardar, borrar)
    siguen sobre el almacén completo, para no tocar lo del profesional. */
 function misDisenos(){ return cargarCarrito().filter(function(e){ return !e.modo; }); }
-function guardarCarrito(arr){ try{ localStorage.setItem(CART_KEY, JSON.stringify(arr)); }catch(e){} }
+function guardarCarrito(arr){ try{ localStorage.setItem(cartKey(), JSON.stringify(arr)); }catch(e){} }
 
 /* Líneas (alianzas + cantidad) del estado actual, según el tipo. */
 function lineasActuales(){
@@ -5086,6 +5119,7 @@ window.SyccoroGuiado = (function(){
   var msg  = document.getElementById('gateMsg');
   var btn  = document.getElementById('gateBtn');
   auth.onAuthStateChanged(function(user){
+    carritoSesion(null);   /* v0.5.9 · nada de la cuenta anterior hasta saber quién entra */
     if(!user){
       msg.textContent = 'El configurador es gratuito: entra o crea tu cuenta con tu nombre y correo para diseñar y guardar vuestras alianzas.';
       btn.hidden = false; gate.hidden = false; return;
@@ -5095,6 +5129,7 @@ window.SyccoroGuiado = (function(){
       btn.hidden = false; gate.hidden = false; return;
     }
     gate.hidden = true;
+    carritoSesion(user.uid);   /* v0.5.9 · sus diseños */
     if(window.SyccoroGuiado) SyccoroGuiado.trasAcceso();
     /* Si la cuenta es profesional o admin, se le recuerda dónde está su
        configurador con tarifas (evita la confusión de entrar aquí). */

@@ -3,9 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">   <!-- v0.6.9 · página con acceso: fuera de los buscadores -->
 <title>Configurador de Alianzas · Syccoro</title>
 <!-- ============================================================
-   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.8
+   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.9
+   v0.6.9 (09/12): AUDITORÍA DEL 9/12, SEGUNDA TANDA. (1) Cada cuenta, su carrito: la clave es
+   syccoro_cfg_carrito_pro_<uid> (antes, la misma para los dos configuradores y para todas las
+   cuentas del navegador). Lo de antes se reparte sin perder presupuestos: lo que tiene modo (coste
+   o pvp) viene aquí; los diseños del particular se quedan para él. (2) Los márgenes de PVP, también
+   por cuenta (syccoro_cfg_pvp_<uid>; los del navegador pasan a la primera cuenta que entra).
+   (3) noindex: es una página con acceso.
    v0.6.8 (09/12): MINIATURAS DEL VISOR 3D EN EL CATÁLOGO (Jorge: «aplica las nuevas
    imágenes al catálogo de los configuradores a ver qué tal queda»). En el catálogo y en
    el paso «El modelo» del modo guiado, los 46 modelos con foto de fábrica que el visor
@@ -1173,7 +1180,7 @@
   </section>
 
   <div class="nota-pie">
-    Configurador Profesional Syccoro · v0.6.8 (base v0.23.1).
+    Configurador Profesional Syccoro · v0.6.9 (base v0.23.1).
   </div>
 </main>
 
@@ -2143,16 +2150,24 @@ var COTIZACION = null;   /* PRO: la cotización llega SIEMPRE de Firestore (tari
 /* ---- Modo de precio (Coste / PVP) y margen de beneficio ----
    PVP = coste × (1 + % ÷ 100), con % por metal, igual que la calculadora. */
 var MODO_KEY = 'syccoro_cfg_modo';
-var PVP_KEY  = 'syccoro_cfg_pvp';
+var PVP_KEY_VIEJA = 'syccoro_cfg_pvp', PVP_UID = null;   /* v0.6.9 · los márgenes, por cuenta: syccoro_cfg_pvp_<uid> */
+function pvpKey(){ return PVP_UID ? PVP_KEY_VIEJA + '_' + PVP_UID : PVP_KEY_VIEJA; }
 function cargarModo(){ try{ return localStorage.getItem(MODO_KEY)==='pvp' ? 'pvp':'coste'; }catch(e){ return 'coste'; } }
 function guardarModo(m){ try{ localStorage.setItem(MODO_KEY, m); }catch(e){} }
 function cargarPvp(){
   var def={pct18:80, pct9:90, pctAg:100};
-  try{ var o=JSON.parse(localStorage.getItem(PVP_KEY)||'{}');
+  try{ var o=JSON.parse(localStorage.getItem(pvpKey())||'{}');
        return {pct18:(o.pct18!=null?+o.pct18:def.pct18), pct9:(o.pct9!=null?+o.pct9:def.pct9), pctAg:(o.pctAg!=null?+o.pctAg:def.pctAg)}; }
   catch(e){ return def; }
 }
-function guardarPvp(cfg){ try{ localStorage.setItem(PVP_KEY, JSON.stringify(cfg)); }catch(e){} }
+function guardarPvp(cfg){ try{ localStorage.setItem(pvpKey(), JSON.stringify(cfg)); }catch(e){} }
+/* v0.6.9 · al entrar: los márgenes de esta cuenta (los que había en el navegador, sin dueño, pasan a la primera que entra) */
+function pvpSesion(uid){
+  PVP_UID = uid || null;
+  if(PVP_UID){ try{ var v = localStorage.getItem(PVP_KEY_VIEJA); if(v !== null){ if(localStorage.getItem(pvpKey()) === null) localStorage.setItem(pvpKey(), v); localStorage.removeItem(PVP_KEY_VIEJA); } }catch(e){} }
+  PVP_CFG = cargarPvp();
+  if(typeof pintarChipPvp === 'function') pintarChipPvp();
+}
 var MODO_PRECIO = cargarModo();
 var PVP_CFG = cargarPvp();
 
@@ -2709,10 +2724,39 @@ function guardarPvpDesdeInput(){
    Guarda presupuestos (con nombre de cliente) en el navegador para consultarlos
    y compararlos sin reconfigurar. Cada entrada es de un modo: 'coste' o 'pvp'.
    El carrito muestra solo las del modo activo. Persistencia ligera (localStorage). */
-var CART_KEY = 'syccoro_cfg_carrito';
+/* v0.6.9 · CADA CONFIGURADOR Y CADA CUENTA, SU CARRITO (auditoría del 9/12: los dos configuradores compartían
+   'syccoro_cfg_carrito' y el profesional guarda coste, PVP y peso). La clave es ahora 'syccoro_cfg_carrito_pro_<uid>': otra
+   cuenta en este navegador no ve lo de la anterior. Lo guardado con la clave de antes se reparte sin perder nada:
+   lo del profesional (con modo coste o pvp) viene aquí y los diseños sin modo se quedan para el particular, y la clave vieja se borra cuando ya no le queda nada. Hasta conocer la sesión
+   se usa 'syccoro_cfg_carrito_pro_anon', que pasa a la cuenta al entrar. */
+var CART_KEY_VIEJA = 'syccoro_cfg_carrito', CART_PREF = 'syccoro_cfg_carrito_pro_', CART_UID = null;
+function cartKey(){ return CART_PREF + (CART_UID || 'anon'); }
 function clon(o){ return JSON.parse(JSON.stringify(o)); }
-function cargarCarrito(){ try{ return JSON.parse(localStorage.getItem(CART_KEY)||'[]'); }catch(e){ return []; } }
-function guardarCarrito(arr){ try{ localStorage.setItem(CART_KEY, JSON.stringify(arr)); }catch(e){} }
+function cargarCarrito(){ try{ var a = JSON.parse(localStorage.getItem(cartKey())||'[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function esDeEsteCarrito(e){ return !!(e && e.modo); }
+function sumarAlCarrito(lista){
+  if(!lista || !lista.length) return;
+  var act = cargarCarrito(), ids = {}; act.forEach(function(e){ ids[e.id] = 1; });
+  guardarCarrito(act.concat(lista.filter(function(e){ return e && !ids[e.id]; })));
+}
+function leerLista(k){ try{ var a = JSON.parse(localStorage.getItem(k)||'[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+/* al conocer (o perder) la sesión: su clave, y lo de antes repartido */
+function carritoSesion(uid){
+  CART_UID = uid || null;
+  if(CART_UID){
+    try{
+      if(localStorage.getItem(CART_KEY_VIEJA) !== null){
+        var viejo = leerLista(CART_KEY_VIEJA);
+        sumarAlCarrito(viejo.filter(esDeEsteCarrito));
+        var resto = viejo.filter(function(e){ return !esDeEsteCarrito(e); });
+        if(resto.length) localStorage.setItem(CART_KEY_VIEJA, JSON.stringify(resto)); else localStorage.removeItem(CART_KEY_VIEJA);
+      }
+      if(localStorage.getItem(CART_PREF + 'anon') !== null){ sumarAlCarrito(leerLista(CART_PREF + 'anon')); localStorage.removeItem(CART_PREF + 'anon'); }
+    }catch(e){}
+  }
+  if(typeof pintarBadgeCarrito === 'function') pintarBadgeCarrito();
+}
+function guardarCarrito(arr){ try{ localStorage.setItem(cartKey(), JSON.stringify(arr)); }catch(e){} }
 
 /* Precio congelado (snapshot) de una config: versión coste y versión PVP. */
 function snapshotPrecios(c){
@@ -5881,6 +5925,7 @@ window.SyccoroGuiado = (function(){
     }).catch(function(){ /* sin conexión: el aviso de «sin cotización» ya lo cubre */ });
   }
   auth.onAuthStateChanged(function(user){
+    carritoSesion(null);   /* v0.6.9 · nada de la cuenta anterior hasta saber quién entra */
     if(!user){ denegar('Este configurador es exclusivo para joyerías profesionales. Inicia sesión con tu cuenta profesional para acceder.', true); return; }
     db.collection('usuarios').doc(user.uid).get().then(function(snap){
       var d = snap.exists ? (snap.data() || {}) : {};
@@ -5888,6 +5933,7 @@ window.SyccoroGuiado = (function(){
       var esPro   = d.rol === 'profesional' && (d.estado === undefined || d.estado === 'aprobado');
       if(esAdmin || esPro){
         gate.hidden = true;
+        pvpSesion(user.uid); carritoSesion(user.uid);   /* v0.6.9 · sus márgenes y su carrito */
         window.usuarioPro = { uid:user.uid, email:user.email||'', comercial:d.comercial||d.nombre||'' };
         cargarTarifas();
         if(window.SyccoroGuiado) SyccoroGuiado.trasAcceso();
