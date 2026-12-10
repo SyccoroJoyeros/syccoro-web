@@ -13,7 +13,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   PANEL DE ADMINISTRACIÓN · admin.html · v0.6.10
+   PANEL DE ADMINISTRACIÓN · admin.html · v0.6.11
+   v0.6.11 (10/12 noche) · AUDITORÍA DEL 10/12: «Uso de la web» por la hora del servidor y días de Madrid, con lo que
+   las cifras son y no son (estimaciones), «procedencia inmediata», máximo de 20 000 visitas por consulta y borrado de
+   las de más de 24 meses; «Presupuestos guardados» con el formato nuevo (un documento por presupuesto, cada cuenta se
+   lee al abrirla, borradores con «Tramitado» o «Sin tramitar»). Los dos, con su aviso de «apagado hasta el asesor».
+   El dispositivo donde se abre el panel no cuenta en las estadísticas.
    v0.6.10 (10/12): pestañas «USO DE LA WEB» (usoVisitas: páginas, tiempo, procedencia, recorridos, pasos del
    configurador, modelos, guías…, por tipo de visitante) y «PRESUPUESTOS GUARDADOS» (carritos de cada cuenta). Solo
    lectura; todo lo que llega de la web se escapa.
@@ -354,6 +359,13 @@ main.on{display:block}
 .car-e{border-top:1px solid var(--linea);padding:9px 14px;font-size:.85rem}
 .car-e span{color:#5F6673}
 
+/* v0.6.11 · avisos de las pestañas nuevas */
+.uso-aviso{background:#FDF3E8;border:1px solid #EBC99A;color:#7A4A06;padding:9px 12px;font-size:.86rem;margin:0 0 12px}
+.uso-nota{font-size:.82rem;color:#5F6673;margin:0 0 14px}
+.car-estado{display:inline-block;font-size:.75rem;font-weight:600;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px}
+.car-estado.tram{background:#E8F5EE;color:#1A6B3A}
+.car-estado.sin{background:#F3EFE6;color:#5F6673}
+
 .t-grid{overflow-x:auto}
 .t-grid table{width:100%;border-collapse:collapse;font-size:.86rem}
 .t-grid th,.t-grid td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--linea)}
@@ -550,7 +562,9 @@ main.on{display:block}
     <div id="panelUso" style="display:none">
       <div class="t-sec">
         <h3>Uso de la web</h3>
-        <p>Visitas de cada página, tiempo con la página a la vista y lo que se hace en ellas, por tipo de visitante. Sin cookies ni datos personales: no se sabe quién es cada visitante, y no cuentan las visitas del administrador ni las de quien tiene activado «No rastrear».</p>
+        <p>Visitas de cada página, tiempo con la página a la vista y lo que se hace en ellas, por tipo de visitante. Sin cookies ni datos personales guardados: no se guarda quién es cada visitante, y no cuentan el equipo de Syccoro (en los dispositivos donde se ha abierto este panel) ni quien tiene activado «No rastrear».</p>
+        <p class="uso-aviso" id="usoApagado">Las estadísticas están preparadas pero <b>apagadas</b>: empezarán a contar cuando el asesor dé el visto bueno al texto de privacidad.</p>
+        <p class="uso-nota">Son estimaciones: cuentan visitas a páginas, no personas; el tiempo es el que la página está a la vista, no atención; una salida muy rápida puede no contarse. Días en hora de Madrid. Las visitas se borran solas a los 24 meses.</p>
         <div class="uso-rango" role="group" aria-label="Periodo">
           <button type="button" data-dias="1" aria-pressed="false">Hoy</button>
           <button type="button" data-dias="7" aria-pressed="true">7 días</button>
@@ -565,7 +579,8 @@ main.on{display:block}
     <div id="panelCarritos" style="display:none">
       <div class="t-sec">
         <h3>Presupuestos y diseños guardados</h3>
-        <p>Lo que cada joyería y cada particular con cuenta tiene guardado en el carrito de su configurador. Se copia en su cuenta desde el 10/12, en cuanto entra en el configurador; lo de antes solo estaba en su navegador. Un presupuesto ya tramitado puede seguir aquí si no lo han borrado.</p>
+        <p>Lo que cada joyería y cada particular con cuenta tiene guardado en el carrito de su configurador. Son <b>borradores</b>, no pedidos: los pedidos están en «Pedidos». Cada presupuesto dice si ya se tramitó. Ábrelos solo cuando sirva para ayudar a esa cuenta: así se les ha explicado.</p>
+        <p class="uso-aviso" id="carApagado">Guardar en la cuenta está preparado pero <b>apagado</b> hasta el visto bueno del asesor: de momento, cada presupuesto sigue solo en el dispositivo donde se hizo.</p>
         <div id="carLista"><div class="cargando">Cargando…</div></div>
       </div>
     </div>
@@ -682,6 +697,7 @@ auth.onAuthStateChanged(function(user){
   db.collection('usuarios').doc(user.uid).get()
     .then(function(snap){
       if(snap.exists && snap.data().rol === 'admin'){
+        try{ localStorage.setItem('syccoro_uso_no_contar', '1'); }catch(e){}   /* v0.6.11 · este dispositivo no cuenta en «Uso de la web» */
         document.getElementById('cabUser').style.display = 'flex';
         document.getElementById('adminEmail').textContent = user.email;
         muestra('panel');
@@ -1723,24 +1739,33 @@ function comQuitar(id){
 document.getElementById('comPublicar').addEventListener('click', comPublicar);
 
 
-/* ============ Uso de la web (v0.6.10) ============ */
-var USO_DIAS = 7, USO_LISTO = false;
+/* ============ Uso de la web (v0.6.11 · auditoría del 10/12) ============ */
+var USO_ACTIVO = false, NUBE_ACTIVA_WEB = false;   /* lo mismo que en las páginas: se encienden a la vez */
+var USO_DIAS = 7, USO_LISTO = false, USO_MAX = 20000;
 var USO_PAG = { portada:'Portada', catalogo:'Catálogo', biblioteca:'Biblioteca', configurador:'Configurador particular',
   'configurador-pro':'Configurador PRO', express:'Alianzas Express', 'area-profesional':'Área profesional',
   'mis-pedidos':'Mis pedidos', acceso:'Acceso', 'registro-pro':'Registro profesional' };
 var USO_TIPOS = [['anonimo','Sin cuenta'], ['particular','Particulares'], ['profesional','Profesionales'], ['pendiente','Pro pendientes'], ['desconocido','Sin dato']];
 var USO_PASOS = { guiado:'Abren el modo guiado', guardado:'Guardan un diseño o presupuesto', 'abre-guardado':'Abren uno guardado',
-  pdf:'Descargan el PDF', qr:'Abren «Enlace y QR»', json:'Descargan el archivo .json', borrador:'Recuperan el diseño a medias',
-  'cliente-json':'Cargan el .json de un cliente', tramitar:'Abren «Tramitar pedido»', pedido:'Tramitan un pedido',
+  pdf:'Descargan el PDF', qr:'Abren «Enlace y QR»', 'qr-sin-textos':'Comparten el QR sin el texto del grabado', json:'Descargan el archivo .json',
+  borrador:'Recuperan el diseño a medias', 'cliente-json':'Cargan el .json de un cliente', tramitar:'Abren «Tramitar pedido»',
+  'pedido-ok':'Envían un pedido (recibido por Syccoro)', incidencia:'Avisan de una incidencia en un pedido',
   'llega:enlace-diseno':'Llegan con un enlace o QR de diseño', 'llega:guiado':'Llegan al modo guiado por enlace',
   'modo:cat':'Usan el catálogo del configurador', 'modo:carrito':'Abren el carrito', 'precio:pvp':'Pasan a precios PVP',
   'cuenta:guardar':'Sin cuenta: piden guardar más de 2', 'cuenta:pdf':'Sin cuenta: piden el PDF', 'cuenta:qr':'Sin cuenta: piden el QR',
   'cuenta:json':'Sin cuenta: piden el .json', opinion:'Abren «Ayudadnos a mejorar»' };
+var USO_DIA_MADRID = (function(){
+  try{ var f = new Intl.DateTimeFormat('en-CA', { timeZone:'Europe/Madrid', year:'numeric', month:'2-digit', day:'2-digit' });
+       return function(ms){ return f.format(new Date(ms)); }; }
+  catch(e){ return function(ms){ var d = new Date(ms); return d.getFullYear() + '-' + usoPad(d.getMonth() + 1) + '-' + usoPad(d.getDate()); }; }
+})();
 function usoPad(n){ return (n < 10 ? '0' : '') + n; }
-function usoFecha(d){ return d.getFullYear() + '-' + usoPad(d.getMonth() + 1) + '-' + usoPad(d.getDate()); }
 function usoTiempo(s){ s = Math.round(s || 0); if(s < 60) return s + ' s'; var m = Math.floor(s / 60), r = s % 60; return m + ' min' + (r ? ' ' + r + ' s' : ''); }
 function usoMediana(a){ if(!a.length) return 0; a = a.slice().sort(function(x, y){ return x - y; }); var m = Math.floor(a.length / 2); return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+function usoMs(t){ try{ return t && t.toMillis ? t.toMillis() : (t && t.seconds ? t.seconds * 1000 : 0); }catch(e){ return 0; } }
+function usoPasosDe(v){ return Array.isArray(v.ev) ? v.ev.map(String) : (typeof v.ev === 'string' && v.ev ? v.ev.split(' ') : []); }
 function usoInit(){
+  var ap = document.getElementById('usoApagado'); if(ap) ap.hidden = USO_ACTIVO;
   if(!USO_LISTO){
     USO_LISTO = true;
     document.querySelectorAll('.uso-rango button').forEach(function(b){
@@ -1750,20 +1775,39 @@ function usoInit(){
         usoCargar();
       });
     });
+    usoPurgar();
   }
   usoCargar();
+}
+/* Conservación: las visitas de más de 24 meses se borran (una vez al día como mucho, 300 en cada tanda) */
+function usoPurgar(){
+  try{ var u = +localStorage.getItem('syccoro_uso_purga') || 0; if(Date.now() - u < 864e5) return; localStorage.setItem('syccoro_uso_purga', String(Date.now())); }catch(e){}
+  var corte = new Date(Date.now() - 730 * 864e5), vueltas = 0;
+  (function tanda(){
+    db.collection('usoVisitas').where('ts', '<', corte).limit(300).get().then(function(qs){
+      if(!qs || qs.empty) return;
+      var b = db.batch(); qs.forEach(function(d){ b.delete(d.ref); });
+      return b.commit().then(function(){ if(qs.size === 300 && ++vueltas < 10) tanda(); });
+    }).catch(function(){});
+  })();
 }
 function usoCargar(){
   var el = document.getElementById('usoRes');
   el.innerHTML = '<div class="cargando">Cargando…</div>';
-  var d = new Date(); d.setDate(d.getDate() - (USO_DIAS - 1));
-  var desde = usoFecha(d);
-  db.collection('usoVisitas').where('d', '>=', desde).get().then(function(qs){
+  var hoy = USO_DIA_MADRID(Date.now()), desdeDia = USO_DIA_MADRID(Date.now() - (USO_DIAS - 1) * 864e5);
+  var desde = new Date(Date.now() - (USO_DIAS + 1) * 864e5);   /* un día de margen; el corte exacto se hace en hora de Madrid */
+  db.collection('usoVisitas').where('ts', '>=', desde).orderBy('ts', 'desc').limit(USO_MAX).get().then(function(qs){
     var V = [];
-    qs.forEach(function(doc){ var x = doc.data() || {}; if(typeof x.d === 'string' && x.d >= desde) V.push(x); });
-    el.innerHTML = usoPintar(V, desde);
+    qs.forEach(function(doc){
+      var x = doc.data() || {}, ms = usoMs(x.ts); if(!ms) return;
+      x.d = USO_DIA_MADRID(ms); if(x.d < desdeDia || x.d > hoy) return;
+      x.evs = usoPasosDe(x); V.push(x);
+    });
+    el.innerHTML = (qs.size >= USO_MAX ? '<p class="uso-aviso">Hay más de ' + USO_MAX.toLocaleString('es-ES') + ' visitas en este periodo: se muestran las más recientes. Elige un periodo más corto para verlo entero.</p>' : '')
+      + usoPintar(V, desdeDia, hoy);
   }).catch(function(err){
-    el.innerHTML = '<p class="vacio">No se han podido leer las visitas (' + esc(err && (err.code || err.message) || 'error') + '). ¿Está publicada la regla de <code>usoVisitas</code>?</p>';
+    el.innerHTML = '<p class="vacio">No se han podido leer las visitas (' + esc(err && (err.code || err.message) || 'error') + ').'
+      + (USO_ACTIVO ? ' ¿Está publicada la regla de <code>usoVisitas</code>?' : '') + '</p>';
   });
 }
 function usoTabla(filas, cab){
@@ -1774,20 +1818,21 @@ function usoTabla(filas, cab){
 }
 function usoContar(V, filtro, clave){
   var c = {};
-  V.forEach(function(v){ if(filtro && !filtro(v)) return; (Array.isArray(v.ev) ? v.ev : []).forEach(function(e){ e = String(e); var k = clave(e); if(k) c[k] = (c[k] || 0) + 1; }); });
+  V.forEach(function(v){ if(filtro && !filtro(v)) return; v.evs.forEach(function(e){ var k = clave(e); if(k) c[k] = (c[k] || 0) + 1; }); });
   return Object.keys(c).map(function(k){ return [k, c[k]]; }).sort(function(a, b){ return b[1] - a[1]; });
 }
-function usoPintar(V, desde){
+function usoSiguienteDia(d){ var t = Date.parse(d + 'T12:00:00Z') + 864e5; return new Date(t).toISOString().slice(0, 10); }
+function usoPintar(V, desde, hoy){
   if(!V.length) return '<p class="vacio">Aún no hay visitas en este periodo.</p>';
   var porTipo = {}, porDisp = {}, tiempos = [];
   V.forEach(function(v){ porTipo[v.t] = (porTipo[v.t] || 0) + 1; porDisp[v.disp] = (porDisp[v.disp] || 0) + 1; if(typeof v.s === 'number') tiempos.push(v.s); });
-  var h = '<div class="uso-cifras"><div><b>' + V.length + '</b><span>visitas a páginas</span></div>'
-    + '<div><b>' + usoTiempo(usoMediana(tiempos)) + '</b><span>tiempo típico por página (mediana)</span></div>'
+  var h = '<div class="uso-cifras"><div><b>' + V.length + '</b><span>visitas a páginas (no personas)</span></div>'
+    + '<div><b>' + usoTiempo(usoMediana(tiempos)) + '</b><span>tiempo típico a la vista por página (mediana)</span></div>'
     + USO_TIPOS.filter(function(t){ return porTipo[t[0]]; }).map(function(t){ return '<div><b>' + porTipo[t[0]] + '</b><span>' + t[1] + '</span></div>'; }).join('')
     + '<div><b>' + Math.round((porDisp.movil || 0) / V.length * 100) + ' %</b><span>desde el móvil</span></div></div>';
-  /* visitas por día */
-  var dias = {}, d0 = new Date(desde + 'T12:00:00'), hoy = usoFecha(new Date()), lista = [];
-  for(var d = new Date(d0); usoFecha(d) <= hoy; d.setDate(d.getDate() + 1)) lista.push(usoFecha(d));
+  /* visitas por día (hora de Madrid) */
+  var dias = {}, lista = [];
+  for(var d = desde, i = 0; d <= hoy && i < 400; d = usoSiguienteDia(d), i++) lista.push(d);
   V.forEach(function(v){ dias[v.d] = (dias[v.d] || 0) + 1; });
   var maxD = 1; lista.forEach(function(x){ if((dias[x] || 0) > maxD) maxD = dias[x]; });
   if(lista.length > 1) h += '<div class="uso-blq"><h4>Visitas por día</h4><div class="uso-dias">'
@@ -1800,63 +1845,76 @@ function usoPintar(V, desde){
   h += '<div class="uso-blq"><h4>Páginas</h4><table class="uso-t"><thead><tr><th>Página</th><th class="n">Visitas</th><th class="n">Sin cuenta</th><th class="n">Particulares</th><th class="n">Profesionales</th><th class="n">Tiempo típico</th></tr></thead><tbody>'
     + pags.map(function(k){ var p = P[k]; return '<tr><td>' + esc(USO_PAG[k] || k) + '</td><td class="n">' + p.n + '</td><td class="n">' + (p.t.anonimo || 0) + '</td><td class="n">' + (p.t.particular || 0)
       + '</td><td class="n">' + ((p.t.profesional || 0) + (p.t.pendiente || 0)) + '</td><td class="n">' + usoTiempo(usoMediana(p.s)) + '</td></tr>'; }).join('')
-    + '</tbody></table></div>';
+    + '</tbody></table>'
+    + (P.biblioteca ? '<p class="uso-nota">En la Biblioteca el tipo de visitante sale como «Sin dato»: esa página no carga la cuenta.</p>' : '') + '</div>';
   /* procedencia */
   var fuera = {}, dentro = {};
   V.forEach(function(v){ var r = String(v.ref || ''); if(r.indexOf('web:') === 0){ var k = (USO_PAG[r.slice(4)] || r.slice(4)) + ' → ' + (USO_PAG[v.p] || v.p); dentro[k] = (dentro[k] || 0) + 1; } else fuera[r || 'directo'] = (fuera[r || 'directo'] || 0) + 1; });
-  var NOMBRE_REF = { directo:'Directo (escrito o guardado)', google:'Google', bing:'Bing', instagram:'Instagram', facebook:'Facebook', whatsapp:'WhatsApp', 'syccoro.es':'syccoro.es', otros:'Otras webs' };
-  h += '<div class="uso-blq"><h4>De dónde llegan</h4>' + usoTabla(Object.keys(fuera).map(function(k){ return [NOMBRE_REF[k] || k, fuera[k]]; }).sort(function(a, b){ return b[1] - a[1]; }), ['Origen', 'Visitas']) + '</div>';
-  h += '<div class="uso-blq"><h4>Recorridos dentro de la web (de una página a otra)</h4>' + usoTabla(Object.keys(dentro).map(function(k){ return [k, dentro[k]]; }).sort(function(a, b){ return b[1] - a[1]; }).slice(0, 15), ['Recorrido', 'Veces']) + '</div>';
+  var NOMBRE_REF = { directo:'Directo (escrito, guardado o sin dato)', google:'Google', bing:'Bing', instagram:'Instagram', facebook:'Facebook', whatsapp:'WhatsApp', 'syccoro.es':'syccoro.es', otros:'Otras webs' };
+  h += '<div class="uso-blq"><h4>De dónde llegan (procedencia inmediata)</h4>' + usoTabla(Object.keys(fuera).map(function(k){ return [NOMBRE_REF[k] || k, fuera[k]]; }).sort(function(a, b){ return b[1] - a[1]; }), ['Origen', 'Visitas']) + '</div>';
+  h += '<div class="uso-blq"><h4>Dentro de la web: página anterior → página</h4>' + usoTabla(Object.keys(dentro).map(function(k){ return [k, dentro[k]]; }).sort(function(a, b){ return b[1] - a[1]; }).slice(0, 15), ['Paso de una página a otra', 'Visitas']) + '</div>';
   /* configuradores */
   [['configurador', 'Configurador particular'], ['configurador-pro', 'Configurador PRO']].forEach(function(c){
     var n = P[c[0]] ? P[c[0]].n : 0; if(!n) return;
     var pasos = usoContar(V, function(v){ return v.p === c[0]; }, function(e){ return USO_PASOS[e] ? e : ''; });
-    if(pasos.length) h += '<div class="uso-blq"><h4>' + c[1] + ': qué hacen (en ' + n + (n === 1 ? ' visita' : ' visitas') + ')</h4>' + usoTabla(pasos.map(function(x){ return [USO_PASOS[x[0]], x[1]]; }), ['Paso', 'Visitas']) + '</div>';
+    if(pasos.length) h += '<div class="uso-blq"><h4>' + c[1] + ': visitas con cada paso (de ' + n + (n === 1 ? ' visita' : ' visitas') + ')</h4>' + usoTabla(pasos.map(function(x){ return [USO_PASOS[x[0]], x[1]]; }), ['Paso', 'Visitas']) + '</div>';
   });
   /* modelos */
-  var cat = usoContar(V, null, function(e){ var m = e.match(/^(?:modelo|llega:modelo):([a-z]?\d{3})$/); return m && e.indexOf('llega:') === 0 ? m[1] : ''; });
-  var catTodos = usoContar(V, function(v){ return v.p === 'catalogo'; }, function(e){ var m = e.match(/^modelo:([a-z]?\d{3})$/); return m ? m[1] : ''; });
-  var cfg = usoContar(V, function(v){ return v.p === 'configurador' || v.p === 'configurador-pro'; }, function(e){ var m = e.match(/^modelo:([a-z]?\d{3})$/); return m ? m[1] : ''; });
+  var cat = usoContar(V, null, function(e){ var m = e.match(/^llega:modelo:([a-z]?\d{2,5})$/); return m ? m[1] : ''; });
+  var catTodos = usoContar(V, function(v){ return v.p === 'catalogo'; }, function(e){ var m = e.match(/^modelo:([a-z]?\d{2,5})$/); return m ? m[1] : ''; });
+  var cfg = usoContar(V, function(v){ return v.p === 'configurador' || v.p === 'configurador-pro'; }, function(e){ var m = e.match(/^modelo:([a-z]?\d{2,5})$/); return m ? m[1] : ''; });
   var catMix = {}; cat.concat(catTodos).forEach(function(x){ catMix[x[0]] = Math.max(catMix[x[0]] || 0, x[1]); });
   var catL = Object.keys(catMix).map(function(k){ return ['Modelo ' + k.toUpperCase(), catMix[k]]; }).sort(function(a, b){ return b[1] - a[1]; }).slice(0, 15);
-  if(catL.length) h += '<div class="uso-blq"><h4>Modelos que se abren desde el catálogo</h4>' + usoTabla(catL, ['Modelo', 'Veces']) + '</div>';
+  if(catL.length) h += '<div class="uso-blq"><h4>Modelos que se abren desde el catálogo</h4>' + usoTabla(catL, ['Modelo', 'Visitas']) + '</div>';
   if(cfg.length) h += '<div class="uso-blq"><h4>Modelos elegidos en los configuradores</h4>' + usoTabla(cfg.slice(0, 15).map(function(x){ return ['Modelo ' + x[0].toUpperCase(), x[1]]; }), ['Modelo', 'Visitas']) + '</div>';
   /* catálogo: filtros; Biblioteca: guías; área profesional: tarjetas */
-  var filt = usoContar(V, function(v){ return v.p === 'catalogo'; }, function(e){ return e.indexOf('filtro:') === 0 ? e.slice(7) : (e === 'buscar' ? 'buscador' : ''); });
+  var filt = usoContar(V, function(v){ return v.p === 'catalogo'; }, function(e){ return e === 'filtro:quitar' ? 'quitar filtros' : (e.indexOf('filtro:') === 0 ? e.slice(7) : (e === 'buscar' ? 'buscador' : '')); });
   if(filt.length) h += '<div class="uso-blq"><h4>Catálogo: filtros y buscador</h4>' + usoTabla(filt, ['Filtro', 'Visitas']) + '</div>';
   var guias = usoContar(V, function(v){ return v.p === 'biblioteca'; }, function(e){ return e.indexOf('guia:') === 0 ? e.slice(5) : ''; });
-  if(guias.length) h += '<div class="uso-blq"><h4>Biblioteca: apartados leídos (más de 4 s a la vista)</h4>' + usoTabla(guias.slice(0, 20), ['Apartado', 'Visitas']) + '</div>';
+  if(guias.length) h += '<div class="uso-blq"><h4>Biblioteca: apartados a la vista más de 4 s</h4>' + usoTabla(guias.slice(0, 20), ['Apartado', 'Visitas']) + '</div>';
   var tarj = usoContar(V, function(v){ return v.p === 'area-profesional'; }, function(e){ return e.indexOf('tarjeta:') === 0 ? e.slice(8) : ''; });
   if(tarj.length) h += '<div class="uso-blq"><h4>Área profesional: accesos que se usan</h4>' + usoTabla(tarj, ['Acceso', 'Visitas']) + '</div>';
-  var opi = usoContar(V, null, function(e){ return e === 'opinion' ? 'Abren «Ayudadnos a mejorar»' : ''; });
-  if(opi.length) h += '<div class="uso-blq"><h4>Sugerencias y errores</h4>' + usoTabla(opi, ['', 'Visitas']) + '</div>';
+  var otros = usoContar(V, null, function(e){ return e === 'opinion' ? 'Abren «Ayudadnos a mejorar»' : (e === 'incidencia' ? 'Avisan de una incidencia en un pedido' : (e === 'pedido-ok' ? 'Envían un pedido (recibido por Syccoro)' : '')); });
+  if(otros.length) h += '<div class="uso-blq"><h4>Pedidos, incidencias y sugerencias</h4>' + usoTabla(otros, ['', 'Visitas']) + '</div>';
   return h;
 }
 
-/* ============ Presupuestos guardados (v0.6.10) ============ */
+/* ============ Presupuestos guardados (v0.6.11 · un documento por presupuesto) ============ */
 function carMs(t){ try{ return t && t.toMillis ? t.toMillis() : (t && t.seconds ? t.seconds * 1000 : 0); }catch(e){ return 0; } }
 function carFechaTxt(ms){ if(!ms) return '—'; var d = new Date(ms); return d.toLocaleDateString('es-ES') + ' ' + d.toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' }); }
 function carEuros(n){ return (typeof n === 'number' && isFinite(n)) ? n.toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 }) + ' €' : ''; }
 function carInit(){
+  var ap = document.getElementById('carApagado'); if(ap) ap.hidden = NUBE_ACTIVA_WEB;
   var el = document.getElementById('carLista');
   el.innerHTML = '<div class="cargando">Cargando…</div>';
   db.collection('carritos').get().then(function(qs){
     var L = [];
-    qs.forEach(function(doc){ var x = doc.data() || {}; x._id = doc.id; L.push(x); });
+    qs.forEach(function(doc){ var x = doc.data() || {}; x._id = doc.id; if(typeof x.n === 'number' && x.n > 0) L.push(x); });
     L.sort(function(a, b){ return carMs(b.actualizado) - carMs(a.actualizado); });
-    var conAlgo = L.filter(function(x){ return Array.isArray(x.entradas) && x.entradas.length; });
-    el.innerHTML = conAlgo.length ? conAlgo.map(carFicha).join('') : '<p class="vacio">Aún no hay presupuestos ni diseños guardados en ninguna cuenta.</p>';
+    el.innerHTML = L.length ? L.map(carFicha).join('') : '<p class="vacio">Aún no hay presupuestos ni diseños guardados en ninguna cuenta.</p>';
+    el.querySelectorAll('details.car-f').forEach(function(dt){
+      dt.addEventListener('toggle', function(){ if(dt.open && !dt.dataset.leido){ dt.dataset.leido = '1'; carLeer(dt); } });
+    });
   }).catch(function(err){
-    el.innerHTML = '<p class="vacio">No se han podido leer (' + esc(err && (err.code || err.message) || 'error') + '). ¿Está publicada la regla de <code>carritos</code>?</p>';
+    el.innerHTML = '<p class="vacio">No se han podido leer (' + esc(err && (err.code || err.message) || 'error') + ').'
+      + (NUBE_ACTIVA_WEB ? ' ¿Está publicada la regla de <code>carritos</code>?' : '') + '</p>';
   });
 }
 function carFicha(x){
   var c = CUENTAS.find(function(u){ return u._id === x.uid; }) || {};
   var quien = c.comercial || ((c.nombre || '') + ' ' + (c.apellidos || '')).trim() || c.email || x.uid;
-  var E = x.entradas;
-  return '<details class="car-f"><summary><b>' + esc(quien) + '</b> <span>· ' + (x.tipo === 'pro' ? 'joyería' : 'particular') + ' · '
-    + E.length + (x.tipo === 'pro' ? ' presupuesto' : ' diseño') + (E.length === 1 ? '' : 's') + ' · actualizado ' + carFechaTxt(carMs(x.actualizado))
-    + (c.email ? ' · ' + esc(c.email) : '') + '</span></summary>' + E.map(carEntrada).join('') + '</details>';
+  return '<details class="car-f" data-cid="' + esc(x._id) + '"><summary><b>' + esc(quien) + '</b> <span>· ' + (x.tipo === 'pro' ? 'joyería' : 'particular') + ' · '
+    + x.n + (x.tipo === 'pro' ? ' presupuesto' : ' diseño') + (x.n === 1 ? '' : 's') + ' · actualizado ' + carFechaTxt(carMs(x.actualizado))
+    + (c.email ? ' · ' + esc(c.email) : '') + '</span></summary><div class="car-cuerpo"><div class="cargando">Cargando…</div></div></details>';
+}
+function carLeer(dt){
+  var caja = dt.querySelector('.car-cuerpo'), cid = dt.getAttribute('data-cid');
+  db.collection('carritos').doc(cid).collection('entradas').where('borrado', '==', false).get().then(function(qs){
+    var E = [];
+    qs.forEach(function(d){ var x = d.data() || {}, e = null; try{ e = JSON.parse(x.json); }catch(er){} if(e && typeof e === 'object') E.push(e); });
+    E.sort(function(a, b){ return String(b.fecha || '').localeCompare(String(a.fecha || '')); });
+    caja.innerHTML = E.length ? E.map(carEntrada).join('') : '<p class="vacio">No le queda ninguno guardado.</p>';
+  }).catch(function(err){ caja.innerHTML = '<p class="vacio">No se han podido leer (' + esc(err && (err.code || err.message) || 'error') + ').</p>'; });
 }
 function carEntrada(e){
   e = e || {};
@@ -1864,7 +1922,9 @@ function carEntrada(e){
   var mods = lin.map(function(l){ var g = (l && l.cfg) || {}; return 'Modelo ' + esc(g.modelo) + ' · talla ' + esc(g.talla) + ((l && l.cant > 1) ? ' × ' + esc(l.cant) : ''); }).join(' / ');
   var imp = e.modo ? (' · ' + (e.modo === 'pvp' ? 'PVP ' : 'coste ') + carEuros(e.totalConIva) + ' con IVA') : '';
   var f = Date.parse(e.fecha);
-  return '<div class="car-e"><b>' + esc(e.cliente || 'Sin nombre') + '</b> · ' + carFechaTxt(isNaN(f) ? 0 : f) + imp + '<br><span>' + mods + '</span></div>';
+  var est = e.tramitado ? '<span class="car-estado tram">Tramitado' + (e.tramitado.numero ? ': ' + esc(e.tramitado.numero) : '') + '</span>'
+          : (e.modo ? '<span class="car-estado sin">Sin tramitar</span>' : '');
+  return '<div class="car-e"><b>' + esc(e.cliente || 'Sin nombre') + '</b>' + est + ' · ' + carFechaTxt(isNaN(f) ? 0 : f) + imp + '<br><span>' + mods + '</span></div>';
 }
 
 /* ============ Filtros y buscador ============ */

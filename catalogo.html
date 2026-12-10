@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<link rel="canonical" href="https://syccorojoyeros.github.io/syccoro-web/catalogo.html">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Catálogo de modelos · Syccoro</title>
 <meta name="description" content="Todos los modelos de alianzas Syccoro con buscador: media caña, plano y gota, en oro de 18K y 9K y plata de ley. Elige un modelo y diséñalo en el configurador.">
@@ -14,7 +15,11 @@
 <meta property="og:url" content="https://syccorojoyeros.github.io/syccoro-web/catalogo.html">
 <meta name="twitter:card" content="summary_large_image">
 <!-- ============================================================
-   CATÁLOGO PÚBLICO · catalogo.html · v0.1.14
+   CATÁLOGO PÚBLICO · catalogo.html · v0.1.15
+   v0.1.15 (10/12 noche): AUDITORÍA DEL 10/12 (noche): estadísticas v2 (hora del servidor, pasos de una lista cerrada, el pedido cuenta
+   al recibirse, el equipo de Syccoro no cuenta), APAGADAS hasta el visto bueno del asesor.
+   Auditoría (catálogo): con un filtro o una búsqueda puestos, se dice cuántos modelos salen y hay «Quitar filtros»
+   (todo de un toque). Enlace canónico.
    v0.1.14 (10/12): USO DE LA WEB (Jorge, 10/12): estadísticas propias en usoVisitas (página, tipo de visitante, dispositivo,
    procedencia, segundos a la vista y pasos), sin cookies ni datos personales; solo con su regla publicada.
    Aquí, además: modelos que se abren y filtros.
@@ -177,6 +182,10 @@ h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
 .meta .mboceto svg{width:100%;height:auto;display:block}
 .combi{font-size:.7rem;color:var(--gris);padding:0 12px 9px;min-height:1.4em;letter-spacing:.02em}
 .nada{color:var(--gris);font-style:italic;padding:20px 4px}
+.cat-res{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:.92rem;color:#5F6673;margin:4px 0 14px}
+.cat-res[hidden]{display:none}
+.cat-res button{background:#fff;border:1px solid #D8D0BF;border-radius:999px;padding:6px 14px;font:inherit;font-size:.88rem;color:#123781;cursor:pointer}
+.cat-res button:focus-visible{outline:2px solid #123781;outline-offset:2px}
 .avisoBg{position:fixed;inset:0;background:rgba(11,34,85,.6);display:none;align-items:center;justify-content:center;z-index:500;padding:20px}
 .avisoBg.open{display:flex}
 .aviso{background:#fff;border:1px solid var(--linea);border-top:3px solid var(--oro);max-width:430px;width:100%;
@@ -221,6 +230,7 @@ footer{border-top:1px solid var(--linea);padding:22px;text-align:center;font-siz
   </div>
   <p class="filtros-lbl" aria-hidden="true">Detalles</p>
   <div class="filtros filtros-d" id="filtrosD" role="group" aria-label="Filtrar por detalles"></div>
+  <p class="cat-res" id="catRes" role="status" hidden><span></span><button type="button" id="quitarFiltros">Quitar filtros</button></p>   <!-- v0.1.15 -->
   <div class="grid" id="grid"></div>
 </main>
 
@@ -691,6 +701,8 @@ function pintar(){
     }
     return true;
   });
+  var res=document.getElementById('catRes'), activo=!!(filtro || filtroD || toks.length);   /* v0.1.15 */
+  if(res){ res.hidden=!activo; if(activo) res.querySelector('span').textContent=lista.length+(lista.length===1?' modelo':' modelos')+' con '+((filtro||filtroD)&&toks.length?'estos filtros y la búsqueda':(toks.length?'esta búsqueda':(filtro&&filtroD?'estos filtros':'este filtro'))); }
   var g=document.getElementById('grid');
   g.innerHTML='';
   if(!lista.length){ g.innerHTML='<div class="nada">No hay modelos que coincidan.</div>'; return; }
@@ -753,6 +765,16 @@ document.querySelectorAll('#filtros button').forEach(function(b){
     pintar();
   }); });
 })();
+/* v0.1.15 · auditoría: los filtros puestos se quitan de un toque (perfil, detalles, búsqueda y el aviso del QR) */
+document.getElementById('quitarFiltros').addEventListener('click', function(){
+  filtro=''; filtroD=''; document.getElementById('q').value='';
+  document.querySelectorAll('#filtros button').forEach(function(x){ x.setAttribute('aria-pressed', String(!x.dataset.pf)); });
+  document.querySelectorAll('#filtrosD button').forEach(function(x){ x.setAttribute('aria-pressed', String(!x.dataset.fd)); });
+  var av=document.getElementById('avisoModelo'); if(av) av.hidden=true;
+  if(location.hash){ try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){} }
+  pintar();
+  try{ document.getElementById('q').focus(); }catch(e){}
+});
 pintar();
 verModeloDelAncla();   /* v0.1.5 · después del primer pintado */
 </script>
@@ -795,7 +817,7 @@ verModeloDelAncla();   /* v0.1.5 · después del primer pintado */
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Catálogo v0.1.14"};
+  var OP = {"pagina": "Catálogo v0.1.15"};
   var T = {"tit": "Ayudadnos a mejorar", "sub": "Contadnos qué no funciona o qué os gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejoraríais, retocaríais o añadiríais?", "phErr": "Qué estabais haciendo y qué ha ocurrido", "phSug": "Vuestra idea, con el detalle que queráis", "correo": "Vuestro correo, para poder contestaros", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escribidnos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribid al menos unas palabras.", "correoMal": "Revisad el correo: lo necesitamos para contestaros.", "muchos": "Ya nos habéis escrito varias veces seguidas: esperad unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
@@ -931,20 +953,31 @@ verModeloDelAncla();   /* v0.1.5 · después del primer pintado */
 })();
 </script>
 <script id="usoJS">
-/* USO DE LA WEB (10/12): estadísticas propias para el panel de administración («Uso de la web»). Sin cookies ni datos
-   personales: cada visita guarda la página, el tipo de visitante, el dispositivo, de dónde llega, los segundos con la
-   página a la vista y los pasos dados. Solo con la regla de `usoVisitas` publicada; si no, no hace nada. */
+/* USO DE LA WEB · v2 (auditoría del 10/12): estadísticas propias para el panel de administración («Uso de la web»).
+   Sin cookies ni datos personales: cada visita guarda la página, el tipo de visitante, el dispositivo, de dónde llega,
+   los segundos con la página a la vista y los pasos dados (códigos de una lista cerrada). La fecha la pone el
+   servidor. APAGADO hasta el visto bueno del asesor (ACTIVO); con él encendido, solo funciona con la regla de
+   `usoVisitas` publicada. */
 (function(){
   "use strict";
+  var ACTIVO = false;
   var CONF = {"pagina": "catalogo", "cargar": false}, CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
+  var PASO = /^(guardado|abre-guardado|pdf|json|qr|qr-sin-textos|borrador|guiado|cliente-json|tramitar|pedido-ok|buscar|opinion|incidencia|llega:enlace-diseno|llega:guiado|llega:cargar|llega:carrito|modo:[a-z]{1,12}|precio:(coste|pvp)|cuenta:[a-z]{1,12}|(llega:)?modelo:[a-z]?[0-9]{2,5}|filtro:[a-z0-9_-]{1,30}|guia:[a-z0-9_-]{1,40}|tarjeta:[a-z0-9#_-]{1,40})$/;
+  var nulo = function(){};
+  window.SyccoroUso = { anota:nulo, envolver:nulo, verAlAbrir:nulo };
+  if(!ACTIVO) return;
   try{ if(navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true) return; }catch(e){}
+  try{ if(localStorage.getItem('syccoro_uso_no_contar') === '1') return; }catch(e){}   /* equipo de Syccoro o quien lo pidió */
   var ev = [], acum = 0, desde = document.hidden ? 0 : Date.now();
-  var tipo = 'desconocido', ref = '', disp = 'ordenador', dia = '', docRef = null, creado = null, parado = false, ultimo = 0;
-  function limpio(c){ return String(c == null ? '' : c).toLowerCase().replace(/[^a-z0-9:_.\-]/g, '').slice(0, 40); }
-  function anota(c){ c = limpio(c); if(c && ev.indexOf(c) === -1 && ev.length < 60){ ev.push(c); if(creado) programar(); } }
+  var tipo = 'desconocido', ref = '', disp = 'ordenador', docRef = null, creado = null, parado = false, ultimo = 0;
+  function limpio(c){
+    c = String(c == null ? '' : c);
+    try{ c = c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }catch(e){}
+    return c.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9:_#\-]/g, '').slice(0, 48);
+  }
+  function anota(c){ c = limpio(c); if(c && PASO.test(c) && ev.indexOf(c) === -1 && ev.length < 60){ ev.push(c); if(creado) programar(); } }
   function segundos(){ return Math.min(86400, Math.round((acum + (desde ? Date.now() - desde : 0)) / 1000)); }
   (function(){
-    var d = new Date(); dia = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     var ua = navigator.userAgent || '';
     disp = (/iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua)) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? 'tableta'
          : (/Mobi|iPhone|Android/i.test(ua) ? 'movil' : 'ordenador');
@@ -953,7 +986,7 @@ verModeloDelAncla();   /* v0.1.5 · después del primer pintado */
     else try{
       var u = new URL(r), h = u.hostname.replace(/^www\./, '');
       if(u.host === location.host){
-        var pg = (u.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
+        var pg = (u.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '').replace(/_v\d+(_\d+)*$/, '') || 'index';
         ref = 'web:' + ({ index:'portada', 'configurador-particular':'configurador', login:'acceso', 'registro-profesional':'registro-pro' }[pg] || pg);
       }
       else if(/(^|\.)google\./.test(h)) ref = 'google';
@@ -964,7 +997,8 @@ verModeloDelAncla();   /* v0.1.5 · después del primer pintado */
       else if(/syccoro\.es$/.test(h)) ref = 'syccoro.es';
       else ref = 'otros';
     }catch(e){ ref = 'otros'; }
-    ref = limpio(ref);
+    ref = String(ref).toLowerCase().replace(/[^a-z0-9:_.\-]/g, '').slice(0, 40);
+    if(!/^(directo|google|bing|instagram|facebook|whatsapp|syccoro\.es|otros|web:[a-z0-9_.\-]{1,36})$/.test(ref)) ref = 'otros';
     var hs = location.hash || '';
     if(/^#d=/.test(hs)) anota('llega:enlace-diseno');
     else { var m = hs.match(/modelo=([A-Za-z]?\d{3})/); if(m) anota('llega:modelo:' + m[1]); else if(/guiado/i.test(hs)) anota('llega:guiado'); else if(/carrito|cargar/i.test(hs)) anota('llega:' + (/cargar/i.test(hs) ? 'cargar' : 'carrito')); }
@@ -977,7 +1011,7 @@ verModeloDelAncla();   /* v0.1.5 · después del primer pintado */
     var d = db(); if(!d) return;
     try{
       docRef = d.collection('usoVisitas').doc();
-      creado = docRef.set({ d:dia, p:CONF.pagina, t:tipo, disp:disp, ref:ref, s:segundos(), ev:ev.slice(),
+      creado = docRef.set({ p:CONF.pagina, t:tipo, disp:disp, ref:ref, s:Math.min(900, segundos()), ev:ev.join(' '),
         ts:firebase.firestore.FieldValue.serverTimestamp() }).then(function(){ ultimo = Date.now(); }, function(){ parado = true; });
     }catch(e){ parado = true; }
   }
@@ -988,8 +1022,8 @@ verModeloDelAncla();   /* v0.1.5 · después del primer pintado */
     if(!creado){ crear(); return; }
     if(!forzar && Date.now() - ultimo < 10000){ programar(); return; }
     ultimo = Date.now();
-    var s = segundos(), e = ev.slice();
-    creado.then(function(){ if(!parado && docRef) return docRef.update({ s:s, ev:e }); }).catch(function(){});
+    var s = segundos(), e = ev.join(' ');
+    creado.then(function(){ if(!parado && docRef) return docRef.update({ s:s, ev:e }); }).catch(function(){ parado = true; });   /* pasadas 24 h ya no se actualiza */
   }
   document.addEventListener('visibilitychange', function(){
     if(document.hidden){ if(desde){ acum += Date.now() - desde; desde = 0; } actualizar(true); }
@@ -999,18 +1033,20 @@ verModeloDelAncla();   /* v0.1.5 · después del primer pintado */
   setInterval(function(){ if(!document.hidden) actualizar(); }, 90000);
   /* tipo de visitante: sin cuenta, particular, profesional (aprobado o pendiente); el administrador no cuenta */
   function empezar(){
-    var hecho = false;
+    var hecho = false, conSesion = false;
     function fin(t){ if(hecho) return; hecho = true; tipo = t; if(t === 'admin'){ parado = true; return; } crear(); }
-    setTimeout(function(){ fin(tipo); }, 6000);
+    /* sin respuesta en 8 s: si hay sesión no se cuenta (podría ser el administrador); si no, como visitante sin cuenta */
+    setTimeout(function(){ if(conSesion){ hecho = true; parado = true; } else fin(tipo); }, 8000);
     try{
       var parar = firebase.auth().onAuthStateChanged(function(u){
         try{ if(parar) parar(); }catch(e){}
         if(!u){ fin('anonimo'); return; }
+        conSesion = true;
         firebase.firestore().collection('usuarios').doc(u.uid).get().then(function(s){
           var x = (s && s.exists) ? (s.data() || {}) : {}, r = x.rol || 'particular';
           fin(r === 'admin' ? 'admin' : r === 'pendiente' ? 'pendiente'
             : r === 'profesional' ? ((x.estado === undefined || x.estado === 'aprobado') ? 'profesional' : 'pendiente') : 'particular');
-        }).catch(function(){ fin('particular'); });
+        }).catch(function(){ hecho = true; parado = true; });
       });
     }catch(e){ fin('desconocido'); }
   }
@@ -1055,7 +1091,7 @@ verModeloDelAncla();   /* v0.1.5 · después del primer pintado */
     var el = document.getElementById(id); if(!el || !window.MutationObserver) return;
     new MutationObserver(function(){ if(!el.hidden && el.style.display !== 'none') anota(codigo); }).observe(el, { attributes:true, attributeFilter:['hidden', 'style'] });
   }
-  window.SyccoroUso = { anota:anota, envolver:envolver, verAlAbrir:verAlAbrir };
+  window.SyccoroUso = { anota:anota, envolver:envolver, verAlAbrir:verAlAbrir };   /* también para apuntar éxitos desde la página */
   
   (function(){   /* se anota ANTES de salir hacia el configurador (el configurador apunta además «llega:modelo:…») */
     var f = window.elegirModelo; if(typeof f !== 'function') return;
@@ -1064,6 +1100,7 @@ verModeloDelAncla();   /* v0.1.5 · después del primer pintado */
   document.addEventListener('click', function(e){
     var b = e.target && e.target.closest ? e.target.closest('#filtros button, #filtrosD button') : null;
     if(b) anota('filtro:' + (b.getAttribute('data-pf') || b.getAttribute('data-fd') || 'todos'));
+    if(e.target && e.target.closest && e.target.closest('#quitarFiltros')) anota('filtro:quitar');
   });
   var q = document.getElementById('q'); if(q) q.addEventListener('input', function(){ anota('buscar'); });
 })();

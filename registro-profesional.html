@@ -10,7 +10,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   REGISTRO PROFESIONAL · registro-profesional.html · v0.2.4
+   REGISTRO PROFESIONAL · registro-profesional.html · v0.2.5
+   v0.2.5 (10/12 noche): AUDITORÍA DEL 10/12 (noche): estadísticas v2 (hora del servidor, pasos de una lista cerrada, el pedido cuenta
+   al recibirse, el equipo de Syccoro no cuenta), APAGADAS hasta el visto bueno del asesor.
    v0.2.4 (10/12): USO DE LA WEB (Jorge, 10/12): estadísticas propias en usoVisitas (página, tipo de visitante, dispositivo,
    procedencia, segundos a la vista y pasos), sin cookies ni datos personales; solo con su regla publicada.
    v0.2.3 (10/12): noindex en la página: el robots.txt de /syccoro-web/ (que la deja fuera desde el 11/08) no lo lee
@@ -479,7 +481,7 @@ function enviarSolicitud(ev){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Registro profesional v0.2.4"};
+  var OP = {"pagina": "Registro profesional v0.2.5"};
   var T = {"tit": "Ayúdanos a mejorar", "sub": "Cuéntanos qué no funciona o qué te gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejorarías, retocarías o añadirías?", "phErr": "Qué estabas haciendo y qué ha ocurrido", "phSug": "Tu idea, con el detalle que quieras", "correo": "Tu correo, para poder contestarte", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escríbenos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribe al menos unas palabras.", "correoMal": "Revisa el correo: lo necesitamos para contestarte.", "muchos": "Ya nos has escrito varias veces seguidas: espera unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
@@ -615,20 +617,31 @@ function enviarSolicitud(ev){
 })();
 </script>
 <script id="usoJS">
-/* USO DE LA WEB (10/12): estadísticas propias para el panel de administración («Uso de la web»). Sin cookies ni datos
-   personales: cada visita guarda la página, el tipo de visitante, el dispositivo, de dónde llega, los segundos con la
-   página a la vista y los pasos dados. Solo con la regla de `usoVisitas` publicada; si no, no hace nada. */
+/* USO DE LA WEB · v2 (auditoría del 10/12): estadísticas propias para el panel de administración («Uso de la web»).
+   Sin cookies ni datos personales: cada visita guarda la página, el tipo de visitante, el dispositivo, de dónde llega,
+   los segundos con la página a la vista y los pasos dados (códigos de una lista cerrada). La fecha la pone el
+   servidor. APAGADO hasta el visto bueno del asesor (ACTIVO); con él encendido, solo funciona con la regla de
+   `usoVisitas` publicada. */
 (function(){
   "use strict";
+  var ACTIVO = false;
   var CONF = {"pagina": "registro-pro", "cargar": false}, CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
+  var PASO = /^(guardado|abre-guardado|pdf|json|qr|qr-sin-textos|borrador|guiado|cliente-json|tramitar|pedido-ok|buscar|opinion|incidencia|llega:enlace-diseno|llega:guiado|llega:cargar|llega:carrito|modo:[a-z]{1,12}|precio:(coste|pvp)|cuenta:[a-z]{1,12}|(llega:)?modelo:[a-z]?[0-9]{2,5}|filtro:[a-z0-9_-]{1,30}|guia:[a-z0-9_-]{1,40}|tarjeta:[a-z0-9#_-]{1,40})$/;
+  var nulo = function(){};
+  window.SyccoroUso = { anota:nulo, envolver:nulo, verAlAbrir:nulo };
+  if(!ACTIVO) return;
   try{ if(navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true) return; }catch(e){}
+  try{ if(localStorage.getItem('syccoro_uso_no_contar') === '1') return; }catch(e){}   /* equipo de Syccoro o quien lo pidió */
   var ev = [], acum = 0, desde = document.hidden ? 0 : Date.now();
-  var tipo = 'desconocido', ref = '', disp = 'ordenador', dia = '', docRef = null, creado = null, parado = false, ultimo = 0;
-  function limpio(c){ return String(c == null ? '' : c).toLowerCase().replace(/[^a-z0-9:_.\-]/g, '').slice(0, 40); }
-  function anota(c){ c = limpio(c); if(c && ev.indexOf(c) === -1 && ev.length < 60){ ev.push(c); if(creado) programar(); } }
+  var tipo = 'desconocido', ref = '', disp = 'ordenador', docRef = null, creado = null, parado = false, ultimo = 0;
+  function limpio(c){
+    c = String(c == null ? '' : c);
+    try{ c = c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }catch(e){}
+    return c.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9:_#\-]/g, '').slice(0, 48);
+  }
+  function anota(c){ c = limpio(c); if(c && PASO.test(c) && ev.indexOf(c) === -1 && ev.length < 60){ ev.push(c); if(creado) programar(); } }
   function segundos(){ return Math.min(86400, Math.round((acum + (desde ? Date.now() - desde : 0)) / 1000)); }
   (function(){
-    var d = new Date(); dia = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     var ua = navigator.userAgent || '';
     disp = (/iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua)) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? 'tableta'
          : (/Mobi|iPhone|Android/i.test(ua) ? 'movil' : 'ordenador');
@@ -637,7 +650,7 @@ function enviarSolicitud(ev){
     else try{
       var u = new URL(r), h = u.hostname.replace(/^www\./, '');
       if(u.host === location.host){
-        var pg = (u.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
+        var pg = (u.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '').replace(/_v\d+(_\d+)*$/, '') || 'index';
         ref = 'web:' + ({ index:'portada', 'configurador-particular':'configurador', login:'acceso', 'registro-profesional':'registro-pro' }[pg] || pg);
       }
       else if(/(^|\.)google\./.test(h)) ref = 'google';
@@ -648,7 +661,8 @@ function enviarSolicitud(ev){
       else if(/syccoro\.es$/.test(h)) ref = 'syccoro.es';
       else ref = 'otros';
     }catch(e){ ref = 'otros'; }
-    ref = limpio(ref);
+    ref = String(ref).toLowerCase().replace(/[^a-z0-9:_.\-]/g, '').slice(0, 40);
+    if(!/^(directo|google|bing|instagram|facebook|whatsapp|syccoro\.es|otros|web:[a-z0-9_.\-]{1,36})$/.test(ref)) ref = 'otros';
     var hs = location.hash || '';
     if(/^#d=/.test(hs)) anota('llega:enlace-diseno');
     else { var m = hs.match(/modelo=([A-Za-z]?\d{3})/); if(m) anota('llega:modelo:' + m[1]); else if(/guiado/i.test(hs)) anota('llega:guiado'); else if(/carrito|cargar/i.test(hs)) anota('llega:' + (/cargar/i.test(hs) ? 'cargar' : 'carrito')); }
@@ -661,7 +675,7 @@ function enviarSolicitud(ev){
     var d = db(); if(!d) return;
     try{
       docRef = d.collection('usoVisitas').doc();
-      creado = docRef.set({ d:dia, p:CONF.pagina, t:tipo, disp:disp, ref:ref, s:segundos(), ev:ev.slice(),
+      creado = docRef.set({ p:CONF.pagina, t:tipo, disp:disp, ref:ref, s:Math.min(900, segundos()), ev:ev.join(' '),
         ts:firebase.firestore.FieldValue.serverTimestamp() }).then(function(){ ultimo = Date.now(); }, function(){ parado = true; });
     }catch(e){ parado = true; }
   }
@@ -672,8 +686,8 @@ function enviarSolicitud(ev){
     if(!creado){ crear(); return; }
     if(!forzar && Date.now() - ultimo < 10000){ programar(); return; }
     ultimo = Date.now();
-    var s = segundos(), e = ev.slice();
-    creado.then(function(){ if(!parado && docRef) return docRef.update({ s:s, ev:e }); }).catch(function(){});
+    var s = segundos(), e = ev.join(' ');
+    creado.then(function(){ if(!parado && docRef) return docRef.update({ s:s, ev:e }); }).catch(function(){ parado = true; });   /* pasadas 24 h ya no se actualiza */
   }
   document.addEventListener('visibilitychange', function(){
     if(document.hidden){ if(desde){ acum += Date.now() - desde; desde = 0; } actualizar(true); }
@@ -683,18 +697,20 @@ function enviarSolicitud(ev){
   setInterval(function(){ if(!document.hidden) actualizar(); }, 90000);
   /* tipo de visitante: sin cuenta, particular, profesional (aprobado o pendiente); el administrador no cuenta */
   function empezar(){
-    var hecho = false;
+    var hecho = false, conSesion = false;
     function fin(t){ if(hecho) return; hecho = true; tipo = t; if(t === 'admin'){ parado = true; return; } crear(); }
-    setTimeout(function(){ fin(tipo); }, 6000);
+    /* sin respuesta en 8 s: si hay sesión no se cuenta (podría ser el administrador); si no, como visitante sin cuenta */
+    setTimeout(function(){ if(conSesion){ hecho = true; parado = true; } else fin(tipo); }, 8000);
     try{
       var parar = firebase.auth().onAuthStateChanged(function(u){
         try{ if(parar) parar(); }catch(e){}
         if(!u){ fin('anonimo'); return; }
+        conSesion = true;
         firebase.firestore().collection('usuarios').doc(u.uid).get().then(function(s){
           var x = (s && s.exists) ? (s.data() || {}) : {}, r = x.rol || 'particular';
           fin(r === 'admin' ? 'admin' : r === 'pendiente' ? 'pendiente'
             : r === 'profesional' ? ((x.estado === undefined || x.estado === 'aprobado') ? 'profesional' : 'pendiente') : 'particular');
-        }).catch(function(){ fin('particular'); });
+        }).catch(function(){ hecho = true; parado = true; });
       });
     }catch(e){ fin('desconocido'); }
   }
@@ -739,7 +755,7 @@ function enviarSolicitud(ev){
     var el = document.getElementById(id); if(!el || !window.MutationObserver) return;
     new MutationObserver(function(){ if(!el.hidden && el.style.display !== 'none') anota(codigo); }).observe(el, { attributes:true, attributeFilter:['hidden', 'style'] });
   }
-  window.SyccoroUso = { anota:anota, envolver:envolver, verAlAbrir:verAlAbrir };
+  window.SyccoroUso = { anota:anota, envolver:envolver, verAlAbrir:verAlAbrir };   /* también para apuntar éxitos desde la página */
   
 })();
 </script>
