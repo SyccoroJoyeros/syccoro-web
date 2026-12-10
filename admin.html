@@ -13,7 +13,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   PANEL DE ADMINISTRACIÓN · admin.html · v0.6.8
+   PANEL DE ADMINISTRACIÓN · admin.html · v0.6.9
+   v0.6.9 (10/12): COMUNICADOS (auditoría del 9/12: «avisos de fábrica con vigencia y fecha, por
+   ejemplo calendarios vacacionales»). Se publican con su texto y sus fechas en tarifas/avisosFabrica
+   (lo leen los profesionales aprobados) y salen arriba del área profesional mientras están en fechas.
+   Cada alta y cada baja queda en el historial.
    v0.6.8 (10/12): HISTORIAL DE CAMBIOS (auditoría del 9/12: «registrar quién cambia tarifas o
    roles, confirmar cambios y conservar historial»). Pestaña «Historial»: cada cambio de tarifas,
    de la cotización del oro y del acceso de una cuenta, con quién, cuándo y qué valores (las 200
@@ -234,6 +238,17 @@ main.on{display:block}
 .acciones button:disabled{opacity:.5;cursor:not-allowed}
 .vacio{text-align:center;color:var(--gris);padding:50px 20px;background:#fff;border:1px dashed var(--linea)}
 .aviso{margin-top:18px;padding:11px 15px;font-size:.86rem;border-left:3px solid var(--oro);background:#fff;display:none}
+/* v0.6.9 · Comunicados */
+#panelComunicados .t-sec p{font-size:.9rem;color:var(--gris);line-height:1.6;margin-bottom:12px}
+.com-form{display:flex;flex-direction:column;gap:8px;max-width:520px;margin-bottom:8px}
+.com-form label{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gris)}
+.com-form textarea{font-family:inherit;font-size:.95rem;padding:10px 12px;border:1px solid var(--linea);resize:vertical}
+.com-fechas{display:flex;gap:14px;flex-wrap:wrap}
+.com-fechas label{display:flex;flex-direction:column;gap:4px}
+.com-fechas input{font-family:inherit;font-size:.95rem;padding:8px 10px;border:1px solid var(--linea)}
+.com-form .btn-verde{align-self:flex-start;margin-top:4px}
+.com-est{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.com-est.vig{color:#1A6B3A} .com-est.prog{color:#A06010} .com-est.cad{color:var(--gris)}
 /* v0.6.8 · Historial de cambios */
 #panelHistorial .t-sec p{font-size:.9rem;color:var(--gris);line-height:1.6;margin-bottom:12px}
 .h-ent{background:#fff;border:1px solid var(--linea);border-left:3px solid var(--oro);padding:13px 15px;margin-top:12px}
@@ -405,6 +420,7 @@ main.on{display:block}
       <button class="tab" data-filtro="pedidos" type="button">Pedidos</button>
       <button class="tab" data-filtro="tarifas" type="button">Tarifas</button>
       <button class="tab" data-filtro="avisos" type="button">Avisos</button>
+      <button class="tab" data-filtro="comunicados" type="button">Comunicados</button>
       <button class="tab" data-filtro="historial" type="button">Historial</button>
     </div>
 
@@ -474,6 +490,24 @@ main.on{display:block}
     </div>
 
     <!-- ============ Pestaña Tarifas ============ -->
+    <!-- ============ Pestaña Comunicados (v0.6.9) ============ -->
+    <div id="panelComunicados" style="display:none">
+      <div class="t-sec">
+        <h3>Avisos de fábrica para las joyerías</h3>
+        <p>Lo que publiques aquí sale arriba del área profesional mientras esté en fechas: vacaciones de la fábrica, un cambio en los días de envío… Cada aviso lleva su fecha de inicio y de fin, y queda anotado en el historial.</p>
+        <div class="com-form">
+          <label for="comTexto">Aviso</label>
+          <textarea id="comTexto" rows="3" maxlength="280" placeholder="Ej.: La fábrica cierra del 24/12 al 6/1. Los pedidos de esos días se fabrican a partir del 7/1."></textarea>
+          <div class="com-fechas">
+            <label>Desde <input type="date" id="comDesde"></label>
+            <label>Hasta <input type="date" id="comHasta"></label>
+          </div>
+          <button type="button" class="btn-verde" id="comPublicar">Publicar aviso</button>
+        </div>
+        <div id="comLista"><div class="cargando">Cargando avisos…</div></div>
+      </div>
+    </div>
+
     <!-- ============ Pestaña Historial (v0.6.8) ============ -->
     <div id="panelHistorial" style="display:none">
       <div class="t-sec">
@@ -1539,7 +1573,7 @@ function listaCambiosTxt(cambios, max){
   return cambios.slice(0, max).map(function(c){ return '· ' + c.e + ': ' + numTxt(c.a) + ' → ' + numTxt(c.d); }).join('\n') +
     (cambios.length > max ? '\n… y ' + (cambios.length - max) + ' más' : '');
 }
-var TIPO_TXT = { tarifas: 'Tarifas', cotizacion: 'Cotización del oro', rol: 'Acceso de una cuenta' };
+var TIPO_TXT = { tarifas: 'Tarifas', cotizacion: 'Cotización del oro', rol: 'Acceso de una cuenta', comunicado: 'Avisos de fábrica' };
 function histInit(){
   var cont = document.getElementById('histLista');
   cont.innerHTML = '<div class="cargando">Cargando historial…</div>';
@@ -1579,6 +1613,62 @@ function cargarCopia(id, btn){
   }).catch(function(err){ if(btn) btn.disabled = false; avisa('No se pudo leer la copia: ' + err.message, 'error'); });
 }
 
+/* ============ v0.6.9 · Comunicados: avisos de fábrica para el área profesional ============
+   En tarifas/avisosFabrica { avisos:[{id, texto, desde, hasta, creado, por}] }: con las reglas publicadas, esa
+   colección la leen los profesionales aprobados y solo la escribe el administrador. Cada alta y cada baja queda en
+   el historial. Se guardan los 50 últimos (los caducados siguen en la lista, sin salir en el área). */
+function comRef(){ return db.collection('tarifas').doc('avisosFabrica'); }
+function isoHoyA(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function diaCortoA(iso){ var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : '—'; }
+function comLeer(){ return comRef().get().then(function(s){ var d = s.exists ? (s.data() || {}) : {}; return Array.isArray(d.avisos) ? d.avisos : []; }); }
+function comInit(){
+  var cont = document.getElementById('comLista');
+  cont.innerHTML = '<div class="cargando">Cargando avisos…</div>';
+  comLeer().then(function(lista){
+    if(!lista.length){ cont.innerHTML = '<p class="h-vacio">No hay avisos publicados.</p>'; return; }
+    var hoy = isoHoyA();
+    cont.innerHTML = lista.map(function(a){
+      var est = (a.hasta && a.hasta < hoy) ? ['cad', 'Caducado'] : (a.desde && a.desde > hoy) ? ['prog', 'Programado'] : ['vig', 'En el área ahora'];
+      return '<article class="h-ent"><div class="h-cab"><span class="com-est ' + est[0] + '">' + est[1] + '</span>' +
+        '<time>' + esc(diaCortoA(a.desde)) + ' – ' + esc(diaCortoA(a.hasta)) + '</time></div>' +
+        '<p class="h-res">' + esc(a.texto) + '</p><div class="h-quien">por ' + esc(a.por || '—') + '</div>' +
+        '<button type="button" class="btn-borde" data-quitar="' + esc(a.id) + '">Retirar</button></article>';
+    }).join('');
+    cont.querySelectorAll('[data-quitar]').forEach(function(b){ b.addEventListener('click', function(){ comQuitar(b.dataset.quitar); }); });
+  }).catch(function(err){ cont.innerHTML = '<p class="h-vacio">No se pudieron cargar los avisos (' + esc((err && (err.code || err.message)) || 'error') + ').</p>'; });
+}
+function comPublicar(){
+  var texto = document.getElementById('comTexto').value.trim().replace(/\s+/g, ' ');
+  var desde = document.getElementById('comDesde').value, hasta = document.getElementById('comHasta').value;
+  if(texto.length < 5){ avisa('Escribe el aviso (al menos unas palabras).', 'error'); return; }
+  if(!desde || !hasta){ avisa('Pon la fecha de inicio y la de fin del aviso.', 'error'); return; }
+  if(desde > hasta){ avisa('La fecha de fin no puede ser anterior a la de inicio.', 'error'); return; }
+  if(hasta < isoHoyA()){ avisa('Ese aviso ya habría caducado: revisa la fecha de fin.', 'error'); return; }
+  if(!confirm('¿Publicar este aviso en el área profesional del ' + diaCortoA(desde) + ' al ' + diaCortoA(hasta) + '?\n\n«' + texto + '»')) return;
+  var nuevo = { id: 'av' + Date.now(), texto: texto.slice(0, 280), desde: desde, hasta: hasta, creado: Date.now(), por: quienSoy() };
+  comLeer().then(function(lista){
+    return comRef().set({ avisos: [nuevo].concat(lista).slice(0, 50), actualizado: Date.now() });
+  }).then(function(){
+    registrarCambio('comunicado', 'Aviso publicado (' + diaCortoA(desde) + ' – ' + diaCortoA(hasta) + '): ' + nuevo.texto.slice(0, 160));
+    document.getElementById('comTexto').value = '';
+    avisa('Aviso publicado. Sale en el área profesional mientras esté en fechas.', 'ok');
+    comInit();
+  }).catch(function(err){ avisa('No se pudo publicar el aviso: ' + err.message, 'error'); });
+}
+function comQuitar(id){
+  comLeer().then(function(lista){
+    var a = lista.filter(function(x){ return x.id === id; })[0];
+    if(!a){ comInit(); return; }
+    if(!confirm('¿Retirar este aviso del área profesional?\n\n«' + a.texto + '»')) return;
+    return comRef().set({ avisos: lista.filter(function(x){ return x.id !== id; }), actualizado: Date.now() }).then(function(){
+      registrarCambio('comunicado', 'Aviso retirado: ' + String(a.texto).slice(0, 160));
+      avisa('Aviso retirado.', 'ok');
+      comInit();
+    });
+  }).catch(function(err){ avisa('No se pudo retirar el aviso: ' + err.message, 'error'); });
+}
+document.getElementById('comPublicar').addEventListener('click', comPublicar);
+
 /* ============ Filtros y buscador ============ */
 document.querySelectorAll('.tab').forEach(function(t){
   t.addEventListener('click', function(){
@@ -1587,15 +1677,18 @@ document.querySelectorAll('.tab').forEach(function(t){
     filtroActual = t.dataset.filtro;
     var esTarifas = (filtroActual === 'tarifas'), esAvisos = (filtroActual === 'avisos'), esPedidos = (filtroActual === 'pedidos');
     var esHistorial = (filtroActual === 'historial');   /* v0.6.8 */
-    var esPanel = esTarifas || esAvisos || esPedidos || esHistorial;
+    var esComunicados = (filtroActual === 'comunicados');   /* v0.6.9 */
+    var esPanel = esTarifas || esAvisos || esPedidos || esHistorial || esComunicados;
     document.querySelector('.buscador').style.display = esPanel ? 'none' : '';
     document.getElementById('lista').style.display    = esPanel ? 'none' : '';
     document.getElementById('panelTarifas').style.display = esTarifas ? 'block' : 'none';
     document.getElementById('panelAvisos').style.display  = esAvisos  ? 'block' : 'none';
     document.getElementById('panelPedidos').style.display = esPedidos ? 'block' : 'none';
     document.getElementById('panelHistorial').style.display = esHistorial ? 'block' : 'none';
+    document.getElementById('panelComunicados').style.display = esComunicados ? 'block' : 'none';
     if(esTarifas) cargarTarifas();
     else if(esHistorial) histInit();
+    else if(esComunicados) comInit();
     else if(esAvisos) avInit();
     else if(esPedidos) pedInit();
     else pintaLista();

@@ -6,7 +6,11 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Área profesional · Syccoro</title>
 <!-- ============================================================
-   ÁREA PROFESIONAL · area-profesional.html · v0.3.6
+   ÁREA PROFESIONAL · area-profesional.html · v0.3.7
+   v0.3.7 (10/12): PANEL DE TRABAJO (auditoría del 9/12). Seis accesos: Nuevo presupuesto, Presupuestos
+   guardados (configurador-pro.html#carrito), Recuperar el diseño de un cliente (#cargar), Alianzas Express,
+   Mis pedidos y Atención comercial (#atencion, el bloque de contacto, ahora debajo). Arriba, los AVISOS DE
+   FÁBRICA vigentes (tarifas/avisosFabrica, que publica el administrador en «Comunicados»), p. ej. vacaciones.
    v0.3.6 (09/12): ALIANZAS EXPRESS EN 24/48 H (Jorge, 9/12): «Alianzas en stock, listas para su
    envío inmediato», entrega en 24/48 h en días laborables (antes, 24–72 horas).
    v0.3.5 (09/12): TEXTOS DE LA AUDITORÍA DEL 9/12. «Nuestro equipo revisa personalmente
@@ -105,6 +109,14 @@ header{background:var(--az-noche);color:#fff;padding:16px 0}
 .contacto-item .nota{font-size:.8rem;color:var(--gris);margin-top:3px}
 
 .serv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-top:28px}
+/* v0.3.7 · avisos de fábrica y el contacto debajo del panel */
+.avisos-fab{border-top-color:var(--az,#123781);margin-top:22px}
+.avisos-fab ul{list-style:none;margin:0;padding:0}
+.avisos-fab li{padding:10px 0;border-top:1px solid var(--linea)}
+.avisos-fab li:first-child{border-top:none;padding-top:0}
+.avisos-fab li p{margin:0;font-size:.95rem;line-height:1.55}
+.avisos-fab .vig{display:block;margin-top:4px;font-size:.78rem;color:var(--gris)}
+#atencion{margin-top:28px;scroll-margin-top:90px}
 .serv{background:#fff;border:1px solid var(--linea);padding:26px 24px;position:relative;
   box-shadow:0 8px 26px rgba(11,34,85,.07)}
 .serv h3{font-size:1.05rem;margin-bottom:8px}
@@ -217,7 +229,53 @@ footer #redesEnlaces a:hover{color:var(--oro)}
       <p>Gracias por confiar en Syccoro. El configurador con tarifas, el servicio Alianzas&nbsp;Express y el seguimiento de tus pedidos ya están disponibles desde esta página.</p>
     </div>
 
-    <div class="bloque">
+    <!-- v0.3.7 · avisos de fábrica vigentes (los publica el administrador en «Comunicados») -->
+    <div class="bloque avisos-fab" id="avisosFab" hidden>
+      <h2>Avisos de fábrica</h2>
+      <ul id="avisosFabLista"></ul>
+    </div>
+
+    <!-- v0.3.7 · panel de trabajo (auditoría del 9/12) -->
+    <div class="serv-grid">
+      <a class="serv" href="configurador-pro.html">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M9 7l1.5-3h3L15 7"/></svg>
+        <h3>Nuevo presupuesto</h3>
+        <p>Configura cada alianza —metal, perfil, ancho, acabado, piedras, grabado— con precio de coste y PVP recomendado, y genera el presupuesto al momento. También paso a paso, con el asistente.</p>
+        <span class="abrir">Abrir</span>
+      </a>
+      <a class="serv" href="configurador-pro.html#carrito">
+        <svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
+        <h3>Presupuestos guardados</h3>
+        <p>Los presupuestos que has guardado con tu cuenta en este navegador: ábrelos, cámbialos, descárgalos en PDF o tramítalos como pedido.</p>
+        <span class="abrir">Abrir</span>
+      </a>
+      <a class="serv" href="configurador-pro.html#cargar">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        <h3>Recuperar el diseño de un cliente</h3>
+        <p>¿Tu cliente ha diseñado sus alianzas en la web? Carga su archivo .json y tendrás su diseño con tus precios, listo para presupuestar.</p>
+        <span class="abrir">Cargar</span>
+      </a>
+      <a class="serv" href="express.html">
+        <svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+        <h3>Alianzas Express</h3>
+        <p>Alianzas en stock, listas para su envío inmediato: entrega en 24/48&nbsp;h en días laborables y disponibilidad en tiempo real mediante semáforo de stock.</p>
+        <span class="abrir">Abrir</span>
+      </a>
+      <a class="serv" href="mis-pedidos.html">
+        <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
+        <h3>Mis pedidos</h3>
+        <p>Consulta los pedidos que has tramitado desde la web —configurador y Alianzas&nbsp;Express— con su estado, sus fechas y su detalle completo.</p>
+        <span class="abrir">Abrir</span>
+      </a>
+      <a class="serv" href="#atencion">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>
+        <h3>Atención comercial</h3>
+        <p>Teléfono, WhatsApp y email de atención al profesional, de lunes a viernes de 8:00 a 20:00.</p>
+        <span class="abrir">Ver contacto</span>
+      </a>
+    </div>
+
+    <div class="bloque" id="atencion">
       <h2>Atención al profesional</h2>
       <div class="contacto-grid">
         <div class="contacto-item">
@@ -241,27 +299,6 @@ footer #redesEnlaces a:hover{color:var(--oro)}
           <div class="nota">Horario peninsular</div>
         </div>
       </div>
-    </div>
-
-    <div class="serv-grid">
-      <a class="serv" href="configurador-pro.html">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M9 7l1.5-3h3L15 7"/></svg>
-        <h3>Configurador con tarifas</h3>
-        <p>Configura cada alianza — metal, perfil, ancho, acabado, diamantes, grabado — con precios de coste y PVP recomendado, y genera presupuestos al momento.</p>
-        <span class="abrir">Abrir</span>
-      </a>
-      <a class="serv" href="express.html">
-        <svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
-        <h3>Alianzas Express</h3>
-        <p>Alianzas en stock, listas para su envío inmediato: entrega en 24/48&nbsp;h en días laborables y disponibilidad en tiempo real mediante semáforo de stock.</p>
-        <span class="abrir">Abrir</span>
-      </a>
-      <a class="serv" href="mis-pedidos.html">
-        <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
-        <h3>Mis pedidos</h3>
-        <p>Consulta los pedidos que has tramitado desde la web — configurador y Alianzas&nbsp;Express — con su estado y su detalle completo.</p>
-        <span class="abrir">Abrir</span>
-      </a>
     </div>
 
   </div>
@@ -353,6 +390,25 @@ const REDES_SYCCORO = {
          && (!('estado' in miFicha()) || miFicha().estado == 'aprobado'); }
      Antes la página era MÁS permisiva que la regla (le bastaba el rol), así
      que abría el panel a quien luego rebotaba en cada herramienta. */
+  /* v0.3.7 · AVISOS DE FÁBRICA con su vigencia (tarifas/avisosFabrica, que solo escribe el administrador).
+     Se enseñan los que están en fechas hoy; si no hay ninguno, el bloque no sale. */
+  function isoHoy(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function diaCorto(iso){ const p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
+  function escA(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function cargarAvisosFab(){
+    db.collection('tarifas').doc('avisosFabrica').get().then(function(s){
+      const lista = (s.exists && Array.isArray((s.data() || {}).avisos)) ? s.data().avisos : [];
+      const hoy = isoHoy();
+      const vig = lista.filter(function(a){ return a && a.texto && (!a.desde || a.desde <= hoy) && (!a.hasta || a.hasta >= hoy); });
+      if(!vig.length) return;
+      document.getElementById('avisosFabLista').innerHTML = vig.map(function(a){
+        return '<li><p>' + escA(a.texto) + '</p>' + (a.desde || a.hasta ? '<span class="vig">' +
+          (a.desde && a.hasta ? 'Del ' + diaCorto(a.desde) + ' al ' + diaCorto(a.hasta) : a.hasta ? 'Hasta el ' + diaCorto(a.hasta) : 'Desde el ' + diaCorto(a.desde)) + '</span>' : '') + '</li>';
+      }).join('');
+      document.getElementById('avisosFab').hidden = false;
+    }).catch(function(){ /* sin avisos: el panel sigue igual */ });
+  }
+
   function esProAprobado(d){
     return d.rol === 'profesional' && (d.estado === undefined || d.estado === 'aprobado');
   }
@@ -370,6 +426,7 @@ const REDES_SYCCORO = {
         proEmail.textContent = user.email;
         cabUser.style.display = 'flex';
         muestra(panel);
+        cargarAvisosFab();   /* v0.3.7 */
         return;
       }
       /* solicitud enviada y en revisión: rol 'pendiente' es lo que escribe hoy

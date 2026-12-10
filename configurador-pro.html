@@ -6,7 +6,9 @@
 <meta name="robots" content="noindex, nofollow">   <!-- v0.6.9 · página con acceso: fuera de los buscadores -->
 <title>Configurador de Alianzas · Syccoro</title>
 <!-- ============================================================
-   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.13
+   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.14
+   v0.6.14 (10/12): ENLACES DESDE EL ÁREA PROFESIONAL (auditoría del 9/12). #carrito abre los
+   presupuestos guardados; #cargar, además, señala «Cargar diseño de cliente (.json)».
    v0.6.13 (10/12): en el PDF, plazos a medida (Jorge, 10/12): 10-20 días, y 20-30 con engastes o en encargos y
    grabados especiales; para una fecha concreta, decirlo al hacer el pedido para darle prioridad; si corre
    mucha prisa, servicio urgente con suplemento de fabricación y envío por cada pieza.
@@ -992,6 +994,7 @@
   </section>
 
   <!-- Panel: Carrito / archivo de presupuestos -->
+  <style>.btn-cargar-cliente.resalta{box-shadow:0 0 0 3px #C4A15A;transition:box-shadow .3s}</style>   <!-- v0.6.14 -->
   <section id="panelCarrito" hidden>
     <div class="carrito-cab">
       <h2 class="carrito-titulo">Carrito · presupuestos guardados</h2>
@@ -1194,7 +1197,7 @@
   </section>
 
   <div class="nota-pie">
-    Configurador Profesional Syccoro · v0.6.13 (base v0.23.1).
+    Configurador Profesional Syccoro · v0.6.14 (base v0.23.1).
   </div>
 </main>
 
@@ -5916,6 +5919,12 @@ window.SyccoroGuiado = (function(){
       aplicarAnclaCatalogo();
     }catch(e){ /* enlace raro: se abre el configurador tal cual */ }
     if(hash.toLowerCase().indexOf('guiado') !== -1){ abrirWiz(); }
+    /* v0.6.14 · desde el área profesional: presupuestos guardados y cargar el diseño de un cliente */
+    else if(/carrito|cargar/i.test(hash) && typeof irModo === 'function'){
+      irModo('carrito');
+      var bc = document.getElementById('btnCargarCliente');
+      if(/cargar/i.test(hash) && bc){ bc.focus(); bc.classList.add('resalta'); setTimeout(function(){ bc.classList.remove('resalta'); }, 3000); }
+    }
   }
 
   /* ---------- cableado ---------- */
