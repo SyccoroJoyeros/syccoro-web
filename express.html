@@ -2,7 +2,11 @@
 <html lang="es">
 <head>
 <!-- ============================================================
-   ALIANZAS EXPRESS · express.html · v0.5.13
+   ALIANZAS EXPRESS · express.html · v0.5.14
+   v0.5.14 (10/12): «AYUDADNOS A MEJORAR» (Jorge, 10/12): enlace al pie para avisar de un error o proponer una mejora; llega
+   como correo a alianzas@syccoro.es (colección mail, mismas reglas que el formulario de contacto).
+   Accesibilidad (axe): rótulos en dorado de texto #8A6522 y los textos del semáforo más oscuros (verde
+   #277A4C, ámbar #8A6100, rojo #A61F1F); los puntos de color no cambian.
    v0.5.13 (10/12): AVISOS DE FÁBRICA vigentes arriba (tarifas/avisosFabrica, los que publica el
    administrador en «Comunicados» y salen también en el área profesional): unas vacaciones de la
    fábrica cambian el plazo de 24/48 h. Si no hay ninguno en fechas, no sale nada.
@@ -154,13 +158,13 @@ header{position:sticky;top:0;z-index:50;background:rgba(247,245,240,.94);backdro
   border-bottom:1px solid var(--linea);padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{font-family:"Playfair Display",serif;font-size:1.35rem;color:var(--az);font-weight:600;text-decoration:none}
 .brand small{display:block;font-family:"Source Sans 3",sans-serif;font-size:.62rem;letter-spacing:.28em;
-  text-transform:uppercase;color:var(--oro);font-weight:600}
+  text-transform:uppercase;color:#8A6522;font-weight:600}
 .head-links{margin-left:auto;display:flex;gap:16px;align-items:center;font-size:.88rem}
 .head-links a{text-decoration:none;font-weight:600}
 .head-links a:hover{color:var(--oro)}
 
 main{max-width:1060px;margin:0 auto;padding:26px 18px 60px}
-.eyebrow{font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:var(--oro);font-weight:700;margin-bottom:6px}
+.eyebrow{font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:#8A6522;font-weight:700;margin-bottom:6px}
 h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
 .intro{color:var(--gris);max-width:640px;line-height:1.55;margin-bottom:24px}
 
@@ -196,7 +200,7 @@ h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
 .tcel .tnum{font-family:"Playfair Display",serif;font-size:1.25rem;font-weight:600}
 .tcel .testado{font-size:.62rem;letter-spacing:.04em;text-transform:uppercase;font-weight:700;
   margin-top:3px;display:flex;align-items:center;justify-content:center;gap:5px;min-height:2.1em;line-height:1.15}
-.tcel.ok .testado{color:var(--verde)} .tcel.low .testado{color:var(--ambar)} .tcel.out .testado{color:var(--rojo)}
+.tcel.ok .testado{color:#277A4C} .tcel.low .testado{color:#8A6100} .tcel.out .testado{color:#A61F1F}   /* v0.5.14 · texto con 4,5:1 */
 .tcel.out{background:#FDF4F4;opacity:.85;border-color:#EAD5D5}
 .step{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}
 .step-lab{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);margin-top:8px;margin-bottom:-4px}
@@ -376,6 +380,7 @@ h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
     <div id="listaPedidos"></div>
   </div>
 </main>
+<p class="opn-pie"><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se te ocurre una mejora? Cuéntanoslo</button></p>
 
 <!-- v0.5.11 · confirmación del pedido: diálogo accesible (antes, el confirm del navegador) -->
 <div class="dlg-fondo" id="dlgPedido" hidden>
@@ -963,6 +968,180 @@ el('btnSalir').addEventListener('click', function(e){
     }, {rootMargin:'0px 0px -40px 0px'}).observe(res);
   } else { resVisible = true; }
   mira();
+})();
+</script>
+<style id="opinionCSS">
+/* «Ayudadnos a mejorar» (10/12): errores y sugerencias, al correo de Syccoro */
+.opn-lnk{background:none;border:none;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.opn-ov{position:fixed;inset:0;z-index:950;background:rgba(11,34,85,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.opn-ov[hidden]{display:none}
+@media (min-width:600px){.opn-ov{align-items:center}}
+.opn-card{background:#fff;color:#212B3D;border-radius:14px;max-width:440px;width:100%;padding:20px 20px 18px;box-sizing:border-box;
+  box-shadow:0 18px 50px rgba(11,34,85,.25);font-family:"Source Sans 3",system-ui,sans-serif;text-align:left;max-height:92vh;overflow:auto}
+.opn-card h2{font-family:"Playfair Display",Georgia,serif;font-size:1.35rem;font-weight:600;color:#123781;margin:0 0 6px;letter-spacing:0;text-transform:none}
+.opn-sub{font-size:.92rem;line-height:1.5;color:#5F6673;margin:0 0 14px}
+.opn-tipos{display:flex;gap:8px;margin:0 0 4px;padding:0;border:none}
+.opn-tipos label{flex:1;display:flex;align-items:center;gap:7px;border:1px solid #D8D0BF;border-radius:9px;padding:10px;font-size:.9rem;line-height:1.25;color:#212B3D;cursor:pointer}
+.opn-tipos label:has(input:checked){border-color:#123781;background:#EEF3FB}
+.opn-tipos input{accent-color:#123781;margin:0;width:auto!important;height:auto;padding:0;flex:0 0 auto;box-shadow:none}
+.opn-card fieldset{min-width:0}
+.opn-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.opn-lab{display:block;font-size:.82rem;font-weight:600;color:#123781;margin:12px 0 5px;letter-spacing:0;text-transform:none}
+.opn-card textarea,.opn-card input[type=email]{width:100%;box-sizing:border-box;border:1px solid #D8D0BF;border-radius:8px;padding:10px 11px;
+  font:inherit;font-size:16px;color:#212B3D;background:#fff}
+.opn-card textarea{min-height:108px;resize:vertical}
+.opn-card textarea:focus,.opn-card input:focus{outline:2px solid #123781;outline-offset:1px}
+.opn-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+.opn-nota{font-size:.8rem;line-height:1.45;color:#5F6673;margin:9px 0 0}
+.opn-msg{font-size:.9rem;line-height:1.45;margin:10px 0 0;min-height:1px}
+.opn-msg.ok{color:#286C45} .opn-msg.err{color:#B3261E}
+.opn-acc{display:flex;gap:9px;margin-top:14px}
+.opn-btn{flex:1;padding:11px;border-radius:9px;font:inherit;font-size:.95rem;font-weight:600;cursor:pointer}
+.opn-sec{background:#fff;border:1px solid #D8D0BF;color:#212B3D}
+.opn-pri{background:#123781;border:1px solid #123781;color:#fff}
+.opn-pri[disabled]{opacity:.6;cursor:default}
+.opn-pie{text-align:center;font-size:.85rem;color:#5F6673;margin:6px 16px 26px}
+</style>
+<script id="opinionJS">
+/* «Ayudadnos a mejorar» (10/12): un formulario para avisar de errores y proponer mejoras. Se abre con cualquier
+   elemento [data-opinion] ("error" o "sugerencia" lo deja elegido). Llega como correo a alianzas@syccoro.es por la
+   colección `mail`, como el formulario de contacto de la portada (mismas reglas). En las páginas sin Firebase
+   (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
+(function(){
+  "use strict";
+  var OP = {"pagina": "Alianzas Express v0.5.14"};
+  var T = {"tit": "Ayúdanos a mejorar", "sub": "Cuéntanos qué no funciona o qué te gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejorarías, retocarías o añadirías?", "phErr": "Qué estabas haciendo y qué ha ocurrido", "phSug": "Tu idea, con el detalle que quieras", "correo": "Tu correo, para poder contestarte", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escríbenos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribe al menos unas palabras.", "correoMal": "Revisa el correo: lo necesitamos para contestarte.", "muchos": "Ya nos has escrito varias veces seguidas: espera unos minutos, por favor."};
+  var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
+  var LIM_KEY = 'syccoro_opinion_envios';
+  function $(id){ return document.getElementById(id); }
+  function construir(){
+    if($('opnOv')) return;
+    var d = document.createElement('div');
+    d.className = 'opn-ov'; d.id = 'opnOv'; d.hidden = true;
+    d.innerHTML =
+      '<div class="opn-card" role="dialog" aria-modal="true" aria-labelledby="opnTit">'
+      + '<h2 id="opnTit">' + T.tit + '</h2>'
+      + '<p class="opn-sub">' + T.sub + '</p>'
+      + '<form id="opnForm" novalidate>'
+      +   '<fieldset class="opn-tipos"><legend class="opn-vh">Tipo de mensaje</legend>'
+      +     '<label><input type="radio" name="opnTipo" value="error"> Algo no funciona</label>'
+      +     '<label><input type="radio" name="opnTipo" value="sugerencia" checked> Una sugerencia</label>'
+      +   '</fieldset>'
+      +   '<label class="opn-lab" for="opnTxt" id="opnLabTxt"></label>'
+      +   '<textarea id="opnTxt" rows="5" maxlength="2400"></textarea>'
+      +   '<label class="opn-lab" for="opnCorreo">' + T.correo + '</label>'
+      +   '<input id="opnCorreo" type="email" autocomplete="email" maxlength="120" inputmode="email">'
+      +   '<input class="opn-hp" type="text" id="opnWeb" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">'
+      +   '<p class="opn-nota" id="opnNotaErr" hidden>' + T.notaErr + '</p>'
+      +   '<p class="opn-msg" id="opnMsg" role="status" aria-live="polite"></p>'
+      +   '<div class="opn-acc"><button type="button" class="opn-btn opn-sec" id="opnCerrar">Cancelar</button>'
+      +   '<button type="submit" class="opn-btn opn-pri" id="opnEnviar">Enviar</button></div>'
+      + '</form></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function(ev){ if(ev.target === d) cerrar(); });
+    d.addEventListener('keydown', function(ev){
+      if(ev.key === 'Escape'){ ev.preventDefault(); cerrar(); return; }
+      if(ev.key !== 'Tab') return;
+      var f = [].filter.call(d.querySelectorAll('input:not(.opn-hp),textarea,button'), function(x){ return !x.disabled && x.offsetParent !== null; });
+      if(!f.length) return;
+      if(ev.shiftKey && document.activeElement === f[0]){ ev.preventDefault(); f[f.length - 1].focus(); }
+      else if(!ev.shiftKey && document.activeElement === f[f.length - 1]){ ev.preventDefault(); f[0].focus(); }
+    });
+    [].forEach.call(d.querySelectorAll('input[name=opnTipo]'), function(r){ r.addEventListener('change', pintarTipo); });
+    $('opnCerrar').addEventListener('click', cerrar);
+    $('opnForm').addEventListener('submit', enviar);
+  }
+  function tipo(){ var r = document.querySelector('#opnForm input[name=opnTipo]:checked'); return r ? r.value : 'sugerencia'; }
+  function pintarTipo(){
+    var e = tipo() === 'error';
+    $('opnLabTxt').textContent = e ? T.labErr : T.labSug;
+    $('opnTxt').placeholder = e ? T.phErr : T.phSug;
+    $('opnNotaErr').hidden = !e;
+  }
+  var abridor = null;
+  function abrir(t){
+    construir();
+    abridor = document.activeElement;
+    var r = document.querySelector('#opnForm input[value="' + (t === 'error' ? 'error' : 'sugerencia') + '"]');
+    if(r) r.checked = true;
+    pintarTipo();
+    $('opnMsg').textContent = ''; $('opnMsg').className = 'opn-msg';
+    $('opnEnviar').disabled = false; $('opnEnviar').textContent = 'Enviar'; $('opnCerrar').textContent = 'Cancelar';
+    try{
+      var u = window.firebase && firebase.apps && firebase.apps.length && firebase.auth ? firebase.auth().currentUser : null;
+      if(u && u.email && !$('opnCorreo').value) $('opnCorreo').value = u.email;
+    }catch(e){}
+    $('opnOv').hidden = false;
+    setTimeout(function(){ try{ $('opnTxt').focus(); }catch(e){} }, 30);
+  }
+  function cerrar(){
+    var o = $('opnOv'); if(!o || o.hidden) return;
+    o.hidden = true;
+    if(abridor && abridor.focus) try{ abridor.focus(); }catch(e){}
+  }
+  function aviso(txt, cls){ var m = $('opnMsg'); m.textContent = txt; m.className = 'opn-msg ' + (cls || ''); }
+  function enviosRecientes(){
+    try{ var a = JSON.parse(localStorage.getItem(LIM_KEY) || '[]'), t = Date.now(); return Array.isArray(a) ? a.filter(function(x){ return t - x < 600000; }) : []; }
+    catch(e){ return []; }
+  }
+  function cargarFirebase(){
+    return new Promise(function(ok, ko){
+      function listo(){ try{ if(!firebase.apps.length) firebase.initializeApp(CFG); ok(); }catch(e){ ko(e); } }
+      var urls = [];
+      if(!window.firebase) urls.push('https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js');
+      if(!window.firebase || typeof firebase.firestore !== 'function') urls.push('https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js');
+      (function siguiente(){
+        if(!urls.length){ listo(); return; }
+        var s = document.createElement('script'); s.src = urls.shift(); s.onload = siguiente; s.onerror = ko;
+        document.head.appendChild(s);
+      })();
+    });
+  }
+  function enviar(ev){
+    ev.preventDefault();
+    var txt = ($('opnTxt').value || '').trim(), correo = ($('opnCorreo').value || '').trim(), esErr = tipo() === 'error';
+    if(txt.length < 10){ aviso(T.falta, 'err'); $('opnTxt').focus(); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo) || correo.length < 5 || correo.length > 120){ aviso(T.correoMal, 'err'); $('opnCorreo').focus(); return; }
+    if($('opnWeb').value){ aviso(T.ok, 'ok'); return; }   /* campo trampa: un robot lo rellena */
+    var rec = enviosRecientes();
+    if(rec.length >= 3){ aviso(T.muchos, 'err'); return; }
+    var h = location.hash && location.hash.indexOf('#d=') !== 0 && location.hash.length <= 40 ? location.hash : '';
+    var sesion = false;
+    try{ sesion = !!(window.firebase && firebase.apps.length && firebase.auth && firebase.auth().currentUser); }catch(e){}
+    var cuerpo = txt.slice(0, 2400) + '\n\n————————————'
+      + '\nTipo: ' + (esErr ? 'Algo no funciona' : 'Sugerencia')
+      + '\nPágina: ' + OP.pagina + ' (' + location.pathname.split('/').pop() + h + ')'
+      + '\nCorreo: ' + correo
+      + '\nCon sesión: ' + (sesion ? 'sí' : 'no')
+      + '\nFecha: ' + new Date().toLocaleString('es-ES')
+      + (esErr ? '\nNavegador: ' + String(navigator.userAgent || '').slice(0, 300)
+                + '\nPantalla: ' + window.innerWidth + ' × ' + window.innerHeight + ' (×' + (window.devicePixelRatio || 1) + ')' : '');
+    var asunto = (esErr ? 'Error en la web · ' : 'Sugerencia web · ') + OP.pagina;
+    var b = $('opnEnviar'); b.disabled = true; b.textContent = 'Enviando…';
+    cargarFirebase().then(function(){
+      return firebase.firestore().collection('mail').add({ to:['alianzas@syccoro.es'], replyTo:correo,
+        message:{ subject:asunto.slice(0, 200), text:cuerpo.slice(0, 3200) } });
+    }).then(function(){
+      rec.push(Date.now()); try{ localStorage.setItem(LIM_KEY, JSON.stringify(rec)); }catch(e){}
+      $('opnTxt').value = '';
+      b.textContent = 'Enviado'; $('opnCerrar').textContent = 'Cerrar';
+      aviso(T.ok, 'ok');
+      try{ $('opnCerrar').focus(); }catch(e){}   /* «Enviar» queda desactivado: el foco, a «Cerrar» */
+    }).catch(function(){
+      b.disabled = false; b.textContent = 'Enviar';
+      aviso(T.mal, 'err');
+    });
+  }
+  document.addEventListener('keydown', function(ev){   /* Escape cierra aunque el foco se haya salido del diálogo */
+    if(ev.key === 'Escape' && $('opnOv') && !$('opnOv').hidden) cerrar();
+  });
+  document.addEventListener('click', function(ev){
+    var el = ev.target && ev.target.closest ? ev.target.closest('[data-opinion]') : null;
+    if(!el) return;
+    ev.preventDefault();
+    abrir(el.getAttribute('data-opinion'));
+  });
+  window.SyccoroOpinion = { abrir:abrir };
 })();
 </script>
 </body>
