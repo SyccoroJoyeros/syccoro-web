@@ -17,7 +17,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO · configurador-particular.html · v0.5.13
+   SYCCORO · configurador-particular.html · v0.5.14
+   v0.5.14 (10/12): FILTRO POR DETALLES en el catálogo (el mismo del catálogo público v0.1.11; Jorge, 10/12: separar bordes
+   de biseles): lisas, 1/2/3 líneas, diagonal, banda rebajada, bisel, bordes suaves/planos/redondos y escalón;
+   el buscador también encuentra esos nombres. 191 pasa a «Plano con bordes redondos» (Alianza Arte); su
+   peso no cambia (sigue con base media caña, como en la calculadora).
    v0.5.13 (10/12): «Tono del fondo de las imágenes», con tilde, en la etiqueta del deslizador (auditoría).
    v0.5.12 (10/12): donde falta la imagen de una combinación se dice que se puede fabricar igual (auditoría del
    9/12: distinguir lo incompatible, que no se ofrece, de lo que solo no tiene imagen).
@@ -359,6 +363,9 @@
   .cat-filtros button{appearance:none;border:1px solid var(--borde-fuerte);background:var(--panel);color:var(--tinta-72);font-family:inherit;font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;transition:.16s}
   .cat-filtros button:hover{border-color:var(--oro);color:var(--tinta)}
   .cat-filtros button[aria-pressed="true"]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  .cat-filtros-lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta-72);margin:0 0 6px;font-weight:600}
+  .cat-filtros-d{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:6px}
+  .cat-filtros-d button{flex:0 0 auto;font-size:12.5px;padding:8px 13px}
   .cat-filtros button{display:inline-flex;align-items:center;gap:7px}
   .catf-svg{width:26px;display:inline-flex;pointer-events:none}
   .catf-svg svg{width:100%;height:auto}
@@ -976,12 +983,15 @@
     <div class="cat-search">
       <input id="catInput" type="text" placeholder="Busca por modelo, referencia o descripción (gota, plana, media caña, escalón…)" autocomplete="off" spellcheck="false">
     </div>
+    <p class="cat-filtros-lbl" aria-hidden="true">Perfil</p>
     <div class="cat-filtros" id="catFiltros" role="group" aria-label="Filtrar por perfil">
       <button data-pf="" aria-pressed="true">Todos</button>
       <button data-pf="Media caña" aria-pressed="false">Media caña</button>
       <button data-pf="Gota" aria-pressed="false">Gota</button>
       <button data-pf="Plano" aria-pressed="false">Plano</button>
     </div>
+    <p class="cat-filtros-lbl" aria-hidden="true">Detalles</p>
+    <div class="cat-filtros cat-filtros-d" id="catFiltrosD" role="group" aria-label="Filtrar por detalles"></div>
     <div class="cat-grid" id="catGrid"></div>
   </section>
 
@@ -1190,7 +1200,7 @@
   </button>
 
   <div class="nota-pie">
-    Configurador Particular Syccoro · v0.5.13 (base v0.23.1).
+    Configurador Particular Syccoro · v0.5.14 (base v0.23.1).
   </div>
 </main>
 
@@ -1670,7 +1680,7 @@ const MODELOS = [
   {num:"163", familia:"Plano"},
   {num:"170", familia:"Plano"},
   {num:"176", familia:"Plano"},
-  {num:"191", familia:"Gota con bordes en escalón"},
+  {num:"191", familia:"Plano con bordes redondos"},
   {num:"196", familia:"Plano"},
   {num:"199", familia:"Plano"},
   {num:"200", familia:"Media caña"},
@@ -1856,7 +1866,7 @@ function esMediaCana(modeloNum){ var m=MODELO_POR_NUM[modeloNum]; return m ? !!m
    la calculadora del taller (allí es REF_PERFIL quien lo dice). Si se añade al catálogo un
    modelo así, hay que añadirlo también aquí: si no, el configurador ofrecería un alto que la
    calculadora rechaza al importar el pedido. */
-var BASE_MEDIA_CANA = ["351","352","360","362","191"];   /* v0.5.3 · 191, gota con bordes en escalón: base media caña en REF_PERFIL */
+var BASE_MEDIA_CANA = ["351","352","360","362","191"];   /* v0.5.3 · 191: base media caña en REF_PERFIL (peso). 10/12: su nombre pasa a «Plano con bordes redondos» (Alianza Arte); el peso no cambia */
 /* v0.5.1 · El alto de 0,70 mm es solo para las alianzas LISAS —media caña (400), plano (330) y gota (040)—, de 2,0 a
    3,0 mm de ancho (dato del taller, 02/12). Ningún modelo de este catálogo es liso: todos llevan líneas, bordes o
    bandas, así que hoy el 0,70 no sale en ninguno (antes salía en la media caña de 3,0 mm: el 393 y el 593). Si se
@@ -3742,6 +3752,12 @@ function cardModelo(m){
   return card;
 }
 var catFiltro="";
+/* DETALLES de cada modelo (perfil aparte): lisas, líneas, diagonal, banda rebajada, bisel y bordes (10/12).
+   Clasificación de Drive: Visor 3D → «Modelos · perfiles y bordes» (la misma del catálogo público v0.1.11). */
+var DETALLE = {"040":["lisa"],"050":["banda"],"060":["l2"],"061":["diagonal"],"063":["l2"],"064":["l1"],"065":["l1"],"066":["l2"],"067":["l1"],"068":["lisa"],"069":["escalon"],"070":["escalon"],"071":["l1"],"074":["suaves"],"075":["escalon"],"077":["l1"],"078":["lisa"],"079":["lisa"],"080":["banda"],"081":["diagonal","bisel"],"082":["diagonal"],"083":["l1"],"084":["diagonal"],"090":["l2"],"091":["l2"],"092":["l2"],"093":["l2"],"096":["bisel"],"097":["l1"],"098":["bisel"],"099":["l1"],"163":["diagonal"],"170":["l2"],"176":["l1"],"191":["redondos"],"196":["l3"],"199":["l2"],"200":["l2"],"301":["diagonal"],"302":["diagonal"],"304":["diagonal"],"312":["l3"],"323":["banda"],"330":["lisa"],"331":["lisa"],"332":["lisa"],"340":["lisa"],"341":["lisa"],"342":["lisa"],"344":["lisa"],"346":["lisa"],"347":["lisa"],"348":["lisa"],"349":["lisa"],"350":["escalon"],"351":["escalon"],"352":["escalon"],"360":["suaves"],"362":["suaves"],"370":["lisa"],"373":["lisa"],"393":["lisa"],"400":["lisa"],"491":["l1"],"590":["l2"],"592":["l2"],"593":["l2"],"597":["l1"],"601":["l2"]};
+var DET_TXT = [['lisa','Lisas','lisa lisas liso'],['l1','1 línea','1 linea una linea'],['l2','2 líneas','2 lineas dos lineas'],['l3','3 líneas','3 lineas tres lineas'],['diagonal','Diagonal','diagonal oblicua'],['banda','Banda rebajada','banda rebajada'],['bisel','Bisel','bisel biselado'],['suaves','Bordes suaves','borde bordes suave suaves'],['planos','Bordes planos','borde bordes plano planos'],['redondos','Bordes redondos','borde bordes redondo redondos'],['escalon','Escalón','escalon escalones']];
+var catFiltroD = '';
+function textoDetalle(n){ var t=DETALLE[n]||[]; return DET_TXT.filter(function(d){ return t.indexOf(d[0])!==-1; }).map(function(d){ return d[2]; }).join(' '); }
 function pintarCatalogo(){
   var grid=document.getElementById("catGrid");
   var rawq=(document.getElementById("catInput").value||"").trim();
@@ -3749,8 +3765,9 @@ function pintarCatalogo(){
   var toks=q.split(/\s+/).filter(Boolean);
   var lista=MODELOS.filter(function(m){
     if(catFiltro && m.perfil!==catFiltro) return false;
+    if(catFiltroD && (DETALLE[m.num]||[]).indexOf(catFiltroD)===-1) return false;
     if(toks.length){
-      var hay=norm(m.num+" "+m.familia+" "+m.perfil);
+      var hay=norm(m.num+" "+m.familia+" "+m.perfil+" "+textoDetalle(m.num));
       if(!toks.every(function(t){ return hay.indexOf(t)!==-1; })) return false;
     }
     return true;
@@ -3845,6 +3862,21 @@ document.querySelectorAll("#catFiltros button").forEach(function(b){
     pintarCatalogo();
   });
 });
+
+/* botones de DETALLES: solo los que tienen modelos */
+(function(){
+  var cont=document.getElementById('catFiltrosD'); if(!cont) return;
+  var cuenta={};
+  MODELOS.forEach(function(m){ (DETALLE[m.num]||[]).forEach(function(t){ cuenta[t]=(cuenta[t]||0)+1; }); });
+  var h='<button type="button" data-fd="" aria-pressed="true">Todos los detalles</button>';
+  DET_TXT.forEach(function(d){ if(cuenta[d[0]]) h+='<button type="button" data-fd="'+d[0]+'" aria-pressed="false">'+d[1]+'</button>'; });
+  cont.innerHTML=h;
+  cont.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
+    catFiltroD=b.dataset.fd;
+    cont.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', String(x===b)); });
+    pintarCatalogo();
+  }); });
+})();
 
 /* Carrito: diálogo de guardado */
 document.getElementById("guardarCancel").addEventListener("click", cerrarGuardar);
