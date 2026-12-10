@@ -160,7 +160,13 @@ function cdnSustituye(im, url){
 </script>
 <style>
 /* ============================================================
-   BIBLIOTECA SYCCORO · biblioteca.html · v0.28.4
+   BIBLIOTECA SYCCORO · biblioteca.html · v0.28.5
+   v0.28.5 (10/12): AUDITORÍA DEL 9/12, GUÍAS 07 Y 10. Guía 07: «Tamaño, número y separación»: el
+   quilate de la piedra (peso) frente al del oro (pureza), los siete tamaños de piedra con el ancho
+   y el alto mínimos (los de la calculadora y los configuradores), las disposiciones y la
+   separación, cuántas caben, y que el visor 3D no reproduce todos los casos. Guía 10: el producto
+   Express exacto (media caña lisa, oro amarillo 18K, 3,0 × 0,85 mm, brillo), que lo pide la
+   joyería y que la disponibilidad se confirma al preparar el pedido.
    v0.28.4 (09/12): EXPRESS EN 24/48 H (Jorge, 9/12). Guía 10: texto, láminas, tabla y título
    con 24/48 h en días laborables (antes, 24-72 h según destino), y la pregunta «¿Cuánto tardan
    realmente?» con la fórmula de toda la web y las condiciones del servicio (después del horario
@@ -701,6 +707,10 @@ details:focus-within{border-color:var(--az)}
 .compara tr:last-child td{border-bottom:none}
 .compara th{font-family:'Playfair Display',serif;font-weight:500;color:var(--az-noche);border-bottom:2px solid var(--oro)}
 .compara td:first-child{color:var(--gris);font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+/* v0.28.5 · tabla de tamaños de piedra (guía 07): cabe a 360 px y la primera columna es un dato */
+.compara.tams table{min-width:0}
+.compara.tams th,.compara.tams td{padding:10px 10px}
+.compara.tams td:first-child{color:var(--az-noche);font-size:.94rem;text-transform:none;letter-spacing:0;white-space:nowrap}
 .estrellas{color:var(--oro);letter-spacing:2px}
 
 /* Consejo */
@@ -2461,6 +2471,30 @@ footer a{color:#C7D2E8}
         </figure>
       </div>
 
+      <!-- v0.28.5 · tamaño, número y separación (auditoría del 9/12) -->
+      <h2>Tamaño, número y separación</h2>
+      <div class="pregunta">
+        <h3>¿Qué quiere decir «0,015 quilates»?</h3>
+        <p>En una piedra, el quilate (ct) mide su <strong>peso</strong>: un quilate son 0,2 gramos. No tiene nada que ver con los quilates del oro (18K o 9K), que indican su <strong>pureza</strong>. Cuanto más grande es el brillante, más ancha y más alta tiene que ser la alianza para alojarlo a ras:</p>
+      </div>
+      <div class="compara tams">
+        <table>
+          <tr><th>Piedra</th><th>Diámetro</th><th>Ancho mínimo</th><th>Alto mínimo</th></tr>
+          <tr><td>0,010 ct</td><td>1,30 mm</td><td>2 mm</td><td>0,85 mm</td></tr>
+          <tr><td>0,015 ct</td><td>1,50 mm</td><td>2 mm</td><td>1,00 mm</td></tr>
+          <tr><td>0,020 ct</td><td>1,70 mm</td><td>2,5 mm</td><td>1,00 mm</td></tr>
+          <tr><td>0,025 ct</td><td>1,80 mm</td><td>3 mm</td><td>1,30 mm</td></tr>
+          <tr><td>0,030 ct</td><td>2,00 mm</td><td>3,5 mm</td><td>1,50 mm</td></tr>
+          <tr><td>0,040 ct</td><td>2,20 mm</td><td>3,5 mm</td><td>1,50 mm</td></tr>
+          <tr><td>0,060 ct</td><td>2,60 mm</td><td>4 mm</td><td>1,80 mm</td></tr>
+        </table>
+      </div>
+      <div class="pregunta">
+        <h3>¿Cuántas piedras caben, y a qué distancia?</h3>
+        <p>Pueden ir en línea, en diagonal, salteadas o alrededor de todo el aro, juntas o con un poco de separación entre ellas (de medio milímetro a tres). Cuántas caben depende del ancho y de la talla de la alianza y del tamaño de la piedra: alrededor del aro, una talla grande admite más piedras que una pequeña. El configurador calcula una cifra orientativa y el taller la confirma al preparar la alianza.</p>
+        <p>El visor 3D del configurador ayuda a imaginarla, pero no reproduce todos los casos: cuando una combinación no está, enseña la foto o el boceto. La pieza final la define siempre el taller.</p>
+      </div>
+
       <div class="consejo">
         <div class="eyebrow">Nuestro consejo</div>
         <p><strong>El tamaño no siempre es lo más importante.</strong> Una piedra pequeña y bien proporcionada suele resultar mucho más elegante que una excesivamente grande. En una alianza, el brillante debe acompañar al diseño, no dominarlo.</p>
@@ -2935,7 +2969,7 @@ footer a{color:#C7D2E8}
 
       <div class="pregunta">
         <h3>¿Qué se puede elegir en Express?</h3>
-        <p>Lo que esté disponible en ese momento: los modelos de la selección, en las medidas y tallas que haya en stock. Vuestra joyería puede consultar la disponibilidad en tiempo real y deciros al instante qué opciones existen para vuestra fecha.</p>
+        <p>Hoy, la selección Express es la <strong>media caña lisa de oro amarillo de 18K, de 3,0 × 0,85 mm, en brillo</strong> (interior plano), en las tallas que haya en stock; más modelos y medidas se irán incorporando. La pide vuestra joyería desde su área profesional, donde ve la disponibilidad al momento, y la disponibilidad se confirma siempre al preparar el pedido.</p>
       </div>
 
       <div class="consejo">
