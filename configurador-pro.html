@@ -6,7 +6,9 @@
 <meta name="robots" content="noindex, nofollow">   <!-- v0.6.9 · página con acceso: fuera de los buscadores -->
 <title>Configurador de Alianzas · Syccoro</title>
 <!-- ============================================================
-   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.14
+   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.15
+   v0.6.15 (10/12): donde falta la imagen de una combinación se dice que se puede fabricar igual (auditoría del
+   9/12: distinguir lo incompatible, que no se ofrece, de lo que solo no tiene imagen).
    v0.6.14 (10/12): ENLACES DESDE EL ÁREA PROFESIONAL (auditoría del 9/12). #carrito abre los
    presupuestos guardados; #cargar, además, señala «Cargar diseño de cliente (.json)».
    v0.6.13 (10/12): en el PDF, plazos a medida (Jorge, 10/12): 10-20 días, y 20-30 con engastes o en encargos y
@@ -1057,7 +1059,7 @@
               <div class="ph" id="ph1">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="13" r="7"/><path d="M9 4h6M12 4v3"/></svg>
                 <b>Visualización no disponible para esta combinación</b>
-                <span>Esta combinación aún no tiene render disponible.</span>
+                <span>Se puede fabricar igual: solo falta su imagen.</span>
               </div>
             </div>
             <div class="fig-cap" id="cap1">Alianza 1</div>
@@ -1069,7 +1071,7 @@
               <div class="ph" id="ph2">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="13" r="7"/><path d="M9 4h6M12 4v3"/></svg>
                 <b>Visualización no disponible para esta combinación</b>
-                <span>Esta combinación aún no tiene render disponible.</span>
+                <span>Se puede fabricar igual: solo falta su imagen.</span>
               </div>
             </div>
             <div class="fig-cap" id="cap2">Alianza 2</div>
@@ -1197,7 +1199,7 @@
   </section>
 
   <div class="nota-pie">
-    Configurador Profesional Syccoro · v0.6.14 (base v0.23.1).
+    Configurador Profesional Syccoro · v0.6.15 (base v0.23.1).
   </div>
 </main>
 
@@ -5188,7 +5190,7 @@ window.SyccoroGuiado = (function(){
       + ((window.Syccoro3D && Syccoro3D.disponible()) ? '<button type="button" class="w3d-chip" data-w3d="on">Ver en 3D</button>' : '')
       + '<div class="marco">'
       + '<img id="wizImg" alt="Vista previa de la alianza" decoding="async" data-nota="wizFotoNota">'
-      + '<div class="ph" id="wizPh"><b>Visualización no disponible para esta combinación</b><span style="font-size:12px">Esta combinación aún no tiene render.</span></div>'
+      + '<div class="ph" id="wizPh"><b>Visualización no disponible para esta combinación</b><span style="font-size:12px">Se puede fabricar igual: solo falta su imagen.</span></div>'
       + '</div><div class="wprev-cap">'+cap+'</div></div>'
       + '<p class="foto-nota" id="wizFotoNota" hidden></p>';   /* v0.6.1 · «Foto orientativa», si la foto no es la de la alianza */
   }
