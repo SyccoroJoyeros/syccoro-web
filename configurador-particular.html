@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <link rel="canonical" href="https://syccorojoyeros.github.io/syccoro-web/configurador-particular.html">
 <meta name="description" content="Diseñad vuestras alianzas de boda: modelo, metal, colores, anchura, acabados, piedras y grabado. Guardad el diseño y llevadlo a vuestra joyería.">
+<link rel="icon" type="image/png" sizes="192x192" href="https://syccorojoyeros.github.io/syccoro-img/iconos/icono-syccoro-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="https://syccorojoyeros.github.io/syccoro-img/iconos/icono-syccoro-512.png">
+<link rel="apple-touch-icon" sizes="192x192" href="https://syccorojoyeros.github.io/syccoro-img/iconos/icono-syccoro-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Configurador de Alianzas · Syccoro</title>
 <meta property="og:type" content="website">
@@ -19,7 +22,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO · configurador-particular.html · v0.5.18
+   SYCCORO · configurador-particular.html · v0.5.19
+   v0.5.19 (10/12 noche): AUDITORÍAS DEL 10/12 (noche, 2.ª tanda): iconos de la web; primera capa de protección de datos en «Ayudadnos a mejorar».
    v0.5.18 (10/12 noche) · AUDITORÍA INTEGRAL DEL 10/12:
    · Diseños en la cuenta v2 (S10–S14), como en el PRO; APAGADO hasta el asesor. Al entrar, los diseños guardados sin
      cuenta en este dispositivo no pasan solos a la cuenta: se pregunta.
@@ -2899,7 +2903,7 @@ return qrcode;
   </button>
 
   <div class="nota-pie">
-    Configurador Particular Syccoro · v0.5.18 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se os ocurre una mejora? Contádnoslo</button>
+    Configurador Particular Syccoro · v0.5.19 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se os ocurre una mejora? Contádnoslo</button>
   </div>
 </main>
 
@@ -7677,6 +7681,7 @@ window.SyccoroGuiado = (function(){
 .opn-card textarea:focus,.opn-card input:focus{outline:2px solid #123781;outline-offset:1px}
 .opn-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
 .opn-nota{font-size:.8rem;line-height:1.45;color:#5F6673;margin:9px 0 0}
+.opn-legal a{color:inherit;text-decoration:underline}
 .opn-msg{font-size:.9rem;line-height:1.45;margin:10px 0 0;min-height:1px}
 .opn-msg.ok{color:#286C45} .opn-msg.err{color:#B3261E}
 .opn-acc{display:flex;gap:9px;margin-top:14px}
@@ -7693,7 +7698,7 @@ window.SyccoroGuiado = (function(){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Configurador particular v0.5.18"};
+  var OP = {"pagina": "Configurador particular v0.5.19"};
   var T = {"tit": "Ayudadnos a mejorar", "sub": "Contadnos qué no funciona o qué os gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejoraríais, retocaríais o añadiríais?", "phErr": "Qué estabais haciendo y qué ha ocurrido", "phSug": "Vuestra idea, con el detalle que queráis", "correo": "Vuestro correo, para poder contestaros", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escribidnos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribid al menos unas palabras.", "correoMal": "Revisad el correo: lo necesitamos para contestaros.", "muchos": "Ya nos habéis escrito varias veces seguidas: esperad unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
@@ -7717,6 +7722,7 @@ window.SyccoroGuiado = (function(){
       +   '<input id="opnCorreo" type="email" autocomplete="email" maxlength="120" inputmode="email">'
       +   '<input class="opn-hp" type="text" id="opnWeb" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">'
       +   '<p class="opn-nota" id="opnNotaErr" hidden>' + T.notaErr + '</p>'
+      +   '<p class="opn-nota opn-legal">Responsable: Syccoro Joyeros S.L.U. Finalidad: atender este aviso o sugerencia y contestar. Derechos de acceso, rectificación, supresión y demás: en alianzas@syccoro.es. Más información en la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</p>'
       +   '<p class="opn-msg" id="opnMsg" role="status" aria-live="polite"></p>'
       +   '<div class="opn-acc"><button type="button" class="opn-btn opn-sec" id="opnCerrar">Cancelar</button>'
       +   '<button type="submit" class="opn-btn opn-pri" id="opnEnviar">Enviar</button></div>'

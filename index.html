@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <link rel="canonical" href="https://syccorojoyeros.github.io/syccoro-web/">
+<link rel="icon" type="image/png" sizes="192x192" href="https://syccorojoyeros.github.io/syccoro-img/iconos/icono-syccoro-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="https://syccorojoyeros.github.io/syccoro-img/iconos/icono-syccoro-512.png">
+<link rel="apple-touch-icon" sizes="192x192" href="https://syccorojoyeros.github.io/syccoro-img/iconos/icono-syccoro-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Syccoro · Alianzas de boda personalizadas, fabricadas en España</title>
 <meta property="og:type" content="website">
@@ -43,7 +46,10 @@ if((location.hash || '').toLowerCase() === '#tallas'){ location.replace('bibliot
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO WEB · index.html · v0.5.8 (10/12) — AUDITORÍA DEL 10/12 (noche): estadísticas v2 (hora del servidor, pasos de una lista cerrada, el pedido cuenta
+   SYCCORO WEB · index.html · v0.5.9 (10/12) — AUDITORÍAS DEL 10/12 (noche, 2.ª tanda): iconos de la web; primera capa de protección de datos en «Ayudadnos a mejorar».
+   Formulario de consulta con la primera capa de protección de datos (antes del botón). El acceso al área
+   profesional del menú, solo a profesionales aprobados, como las reglas.
+   v0.5.8 (10/12) — AUDITORÍA DEL 10/12 (noche): estadísticas v2 (hora del servidor, pasos de una lista cerrada, el pedido cuenta
    al recibirse, el equipo de Syccoro no cuenta), APAGADAS hasta el visto bueno del asesor.
    Y enlace canónico (auditoría, SEO).
    v0.5.7 (10/12) — USO DE LA WEB (Jorge, 10/12): estadísticas propias en usoVisitas (página, tipo de visitante, dispositivo,
@@ -646,6 +652,8 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
 .fc-miel{position:absolute;left:-9999px;top:-9999px;height:1px;width:1px;overflow:hidden}
 .fc-aviso{display:none;margin-top:14px;padding:12px 14px;border-radius:3px;font-size:.92rem}
 .fc-aviso.on{display:block}
+.fc-legal{font-size:.8rem;line-height:1.45;color:#5F6673;margin:4px 0 14px}
+.fc-legal a{color:inherit;text-decoration:underline}
 .fc-aviso.ok{background:#E8F5EE;color:#1A6B3A;border:1px solid #BFE3CF}
 .fc-aviso.error{background:#FBECEC;color:#B3261E;border:1px solid #EEC7C4}
 
@@ -1061,6 +1069,7 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
           <div class="fc-miel" aria-hidden="true">
             <label>No rellenes este campo<input type="text" name="web" tabindex="-1" autocomplete="off"></label>
           </div>
+          <p class="fc-legal">Responsable: Syccoro Joyeros S.L.U. Finalidad: responder a la consulta. Derechos de acceso, rectificación, supresión y demás: en alianzas@syccoro.es. Más información en la <a href="privacidad.html">política de privacidad</a>.</p>
           <button class="btn btn-az" type="submit" id="fcBoton">Enviar consulta</button>
           <div class="fc-aviso" id="fcAviso" role="status"></div>
         </form>
@@ -1354,7 +1363,8 @@ const REDES_SYCCORO = {
          área profesional para los profesionales (el admin también la ve). */
       db.collection('usuarios').doc(user.uid).get().then(function(snap){
         const rol = snap.exists ? snap.data().rol : 'particular';
-        const esPro = (rol === 'profesional' || rol === 'admin');
+        const fx = snap.exists ? (snap.data() || {}) : {};
+        const esPro = (rol === 'profesional' && (fx.estado === undefined || fx.estado === 'aprobado')) || rol === 'admin';   /* v0.5.9 · como las reglas */
         cuentaAdminSep.style.display = (rol === 'admin') ? 'block' : 'none';
         cuentaProSep.style.display = esPro ? 'block' : 'none';
         const dSep = document.getElementById('cuentaDisenarSep');
@@ -1880,6 +1890,7 @@ function bocetoPerfil(perfil, confort, alto){
 .opn-card textarea:focus,.opn-card input:focus{outline:2px solid #123781;outline-offset:1px}
 .opn-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
 .opn-nota{font-size:.8rem;line-height:1.45;color:#5F6673;margin:9px 0 0}
+.opn-legal a{color:inherit;text-decoration:underline}
 .opn-msg{font-size:.9rem;line-height:1.45;margin:10px 0 0;min-height:1px}
 .opn-msg.ok{color:#286C45} .opn-msg.err{color:#B3261E}
 .opn-acc{display:flex;gap:9px;margin-top:14px}
@@ -1896,7 +1907,7 @@ function bocetoPerfil(perfil, confort, alto){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Portada v0.5.8"};
+  var OP = {"pagina": "Portada v0.5.9"};
   var T = {"tit": "Ayudadnos a mejorar", "sub": "Contadnos qué no funciona o qué os gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejoraríais, retocaríais o añadiríais?", "phErr": "Qué estabais haciendo y qué ha ocurrido", "phSug": "Vuestra idea, con el detalle que queráis", "correo": "Vuestro correo, para poder contestaros", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escribidnos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribid al menos unas palabras.", "correoMal": "Revisad el correo: lo necesitamos para contestaros.", "muchos": "Ya nos habéis escrito varias veces seguidas: esperad unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
@@ -1920,6 +1931,7 @@ function bocetoPerfil(perfil, confort, alto){
       +   '<input id="opnCorreo" type="email" autocomplete="email" maxlength="120" inputmode="email">'
       +   '<input class="opn-hp" type="text" id="opnWeb" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">'
       +   '<p class="opn-nota" id="opnNotaErr" hidden>' + T.notaErr + '</p>'
+      +   '<p class="opn-nota opn-legal">Responsable: Syccoro Joyeros S.L.U. Finalidad: atender este aviso o sugerencia y contestar. Derechos de acceso, rectificación, supresión y demás: en alianzas@syccoro.es. Más información en la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</p>'
       +   '<p class="opn-msg" id="opnMsg" role="status" aria-live="polite"></p>'
       +   '<div class="opn-acc"><button type="button" class="opn-btn opn-sec" id="opnCerrar">Cancelar</button>'
       +   '<button type="submit" class="opn-btn opn-pri" id="opnEnviar">Enviar</button></div>'

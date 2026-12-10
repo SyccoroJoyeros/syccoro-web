@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
 <!-- ============================================================
-   ALIANZAS EXPRESS · express.html · v0.5.16
+   ALIANZAS EXPRESS · express.html · v0.5.17
+   v0.5.17 (10/12 noche): AUDITORÍAS DEL 10/12 (noche, 2.ª tanda): iconos de la web; primera capa de protección de datos en «Ayudadnos a mejorar».
+   Auditoría: el administrador escucha también el semáforo, así que al probar un pedido ve los precios orientativos.
    v0.5.16 (10/12 noche): AUDITORÍA DEL 10/12 (noche): estadísticas v2 (hora del servidor, pasos de una lista cerrada, el pedido cuenta
    al recibirse, el equipo de Syccoro no cuenta), APAGADAS hasta el visto bueno del asesor.
    Auditoría S03: el pedido se escribe con un nombre fijo (cuenta + número): si el mismo envío sale dos veces (dos
@@ -142,6 +144,9 @@
    verde = umbral o más · ámbar = entre 1 y umbral-1 · rojo = 0.
    ============================================================ -->
 <meta charset="UTF-8">
+<link rel="icon" type="image/png" sizes="192x192" href="https://syccorojoyeros.github.io/syccoro-img/iconos/icono-syccoro-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="https://syccorojoyeros.github.io/syccoro-img/iconos/icono-syccoro-512.png">
+<link rel="apple-touch-icon" sizes="192x192" href="https://syccorojoyeros.github.io/syccoro-img/iconos/icono-syccoro-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">   <!-- v0.5.10 · página con acceso: fuera de los buscadores -->
 <title>Alianzas Express · Syccoro</title>
@@ -826,6 +831,11 @@ function escucharStock(){
     }, function(){
       el('gridTallas').innerHTML = '<div class="res-vacio" style="grid-column:1/-1">No se pudo cargar el stock. Revisa la conexión.</div>';
     });
+    /* v0.5.17 · y el semáforo, por los precios orientativos (antes el administrador no los veía al probar) */
+    db.collection('stock').doc(SEMAFORO_ID).onSnapshot(function(snap){
+      semDoc = snap.exists ? (snap.data() || null) : null;
+      pintarTallas(); pintarResumen();
+    }, function(){});
     return;
   }
   /* El profesional escucha únicamente el semáforo (sin cifras) */
@@ -1006,6 +1016,7 @@ el('btnSalir').addEventListener('click', function(e){
 .opn-card textarea:focus,.opn-card input:focus{outline:2px solid #123781;outline-offset:1px}
 .opn-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
 .opn-nota{font-size:.8rem;line-height:1.45;color:#5F6673;margin:9px 0 0}
+.opn-legal a{color:inherit;text-decoration:underline}
 .opn-msg{font-size:.9rem;line-height:1.45;margin:10px 0 0;min-height:1px}
 .opn-msg.ok{color:#286C45} .opn-msg.err{color:#B3261E}
 .opn-acc{display:flex;gap:9px;margin-top:14px}
@@ -1022,7 +1033,7 @@ el('btnSalir').addEventListener('click', function(e){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Alianzas Express v0.5.16"};
+  var OP = {"pagina": "Alianzas Express v0.5.17"};
   var T = {"tit": "Ayúdanos a mejorar", "sub": "Cuéntanos qué no funciona o qué te gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejorarías, retocarías o añadirías?", "phErr": "Qué estabas haciendo y qué ha ocurrido", "phSug": "Tu idea, con el detalle que quieras", "correo": "Tu correo, para poder contestarte", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escríbenos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribe al menos unas palabras.", "correoMal": "Revisa el correo: lo necesitamos para contestarte.", "muchos": "Ya nos has escrito varias veces seguidas: espera unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
@@ -1046,6 +1057,7 @@ el('btnSalir').addEventListener('click', function(e){
       +   '<input id="opnCorreo" type="email" autocomplete="email" maxlength="120" inputmode="email">'
       +   '<input class="opn-hp" type="text" id="opnWeb" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">'
       +   '<p class="opn-nota" id="opnNotaErr" hidden>' + T.notaErr + '</p>'
+      +   '<p class="opn-nota opn-legal">Responsable: Syccoro Joyeros S.L.U. Finalidad: atender este aviso o sugerencia y contestar. Derechos de acceso, rectificación, supresión y demás: en alianzas@syccoro.es. Más información en la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</p>'
       +   '<p class="opn-msg" id="opnMsg" role="status" aria-live="polite"></p>'
       +   '<div class="opn-acc"><button type="button" class="opn-btn opn-sec" id="opnCerrar">Cancelar</button>'
       +   '<button type="submit" class="opn-btn opn-pri" id="opnEnviar">Enviar</button></div>'

@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <link rel="canonical" href="https://syccorojoyeros.github.io/syccoro-web/catalogo.html">
+<link rel="icon" type="image/png" sizes="192x192" href="https://syccorojoyeros.github.io/syccoro-img/iconos/icono-syccoro-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="https://syccorojoyeros.github.io/syccoro-img/iconos/icono-syccoro-512.png">
+<link rel="apple-touch-icon" sizes="192x192" href="https://syccorojoyeros.github.io/syccoro-img/iconos/icono-syccoro-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Catálogo de modelos · Syccoro</title>
 <meta name="description" content="Todos los modelos de alianzas Syccoro con buscador: media caña, plano y gota, en oro de 18K y 9K y plata de ley. Elige un modelo y diséñalo en el configurador.">
@@ -15,7 +18,10 @@
 <meta property="og:url" content="https://syccorojoyeros.github.io/syccoro-web/catalogo.html">
 <meta name="twitter:card" content="summary_large_image">
 <!-- ============================================================
-   CATÁLOGO PÚBLICO · catalogo.html · v0.1.15
+   CATÁLOGO PÚBLICO · catalogo.html · v0.1.16
+   v0.1.16 (10/12 noche): AUDITORÍAS DEL 10/12 (noche, 2.ª tanda): iconos de la web; primera capa de protección de datos en «Ayudadnos a mejorar».
+   «Mi configurador PRO», solo a profesionales aprobados (como las reglas). Fuera el aviso «Cread vuestra cuenta
+   gratuita» (#avisoBg), sin uso desde la v0.1.12.
    v0.1.15 (10/12 noche): AUDITORÍA DEL 10/12 (noche): estadísticas v2 (hora del servidor, pasos de una lista cerrada, el pedido cuenta
    al recibirse, el equipo de Syccoro no cuenta), APAGADAS hasta el visto bueno del asesor.
    Auditoría (catálogo): con un filtro o una búsqueda puestos, se dice cuántos modelos salen y hay «Quitar filtros»
@@ -186,8 +192,6 @@ h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
 .cat-res[hidden]{display:none}
 .cat-res button{background:#fff;border:1px solid #D8D0BF;border-radius:999px;padding:6px 14px;font:inherit;font-size:.88rem;color:#123781;cursor:pointer}
 .cat-res button:focus-visible{outline:2px solid #123781;outline-offset:2px}
-.avisoBg{position:fixed;inset:0;background:rgba(11,34,85,.6);display:none;align-items:center;justify-content:center;z-index:500;padding:20px}
-.avisoBg.open{display:flex}
 .aviso{background:#fff;border:1px solid var(--linea);border-top:3px solid var(--oro);max-width:430px;width:100%;
   padding:30px 26px;text-align:center;box-shadow:0 10px 40px rgba(18,55,129,.18);border-radius:10px}
 .aviso h2{font-family:"Playfair Display",serif;font-size:1.35rem;margin-bottom:8px}
@@ -233,17 +237,6 @@ footer{border-top:1px solid var(--linea);padding:22px;text-align:center;font-siz
   <p class="cat-res" id="catRes" role="status" hidden><span></span><button type="button" id="quitarFiltros">Quitar filtros</button></p>   <!-- v0.1.15 -->
   <div class="grid" id="grid"></div>
 </main>
-
-<div class="avisoBg" id="avisoBg">
-  <div class="aviso">
-    <div class="eyebrow">Syccoro · Configurador</div>
-    <h2>Cread vuestra cuenta gratuita</h2>
-    <p id="avisoTxt">Para ver y configurar este modelo a vuestro gusto —colores, anchura, grabado, piedras— solo hace falta
-    una cuenta gratuita con vuestro nombre y correo.</p>
-    <a class="a-btn" id="avisoEntrar" href="login.html?de=configurador">Entrar o crear cuenta</a>
-    <button type="button" class="a-lnk" id="avisoSeguir">Seguir mirando el catálogo</button>
-  </div>
-</div>
 
 <footer>Syccoro Alianzas · Fabricado íntegramente en España<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se os ocurre una mejora? Contádnoslo</button></footer>
 
@@ -577,7 +570,8 @@ try{
     if(typeof firebase.firestore !== 'function') return;
     firebase.firestore().collection('usuarios').doc(u.uid).get().then(function(snap){
       var rol = snap.exists ? ((snap.data()||{}).rol || '') : '';
-      if(rol === 'profesional' || rol === 'admin'){
+      var fx = snap.exists ? (snap.data() || {}) : {};
+      if((rol === 'profesional' && (fx.estado === undefined || fx.estado === 'aprobado')) || rol === 'admin'){   /* v0.1.16 · como las reglas */
         esProfesional = true;
         e.textContent = 'Mi configurador PRO';
         e.href = 'configurador-pro.html';
@@ -681,14 +675,6 @@ function elegirModelo(num, cb){
                 + '#modelo=' + num
                 + (cb ? '&a=' + cb.a + '&c=' + cb.c + '&x=' + cb.x : '');
 }
-document.getElementById('avisoSeguir').addEventListener('click', function(){
-  document.getElementById('avisoBg').classList.remove('open');
-});
-document.getElementById('avisoBg').addEventListener('click', function(e){
-  if(e.target===this) this.classList.remove('open');
-});
-document.addEventListener('keydown', function(e){ if(e.key==='Escape') document.getElementById('avisoBg').classList.remove('open'); });
-
 function pintar(){
   var q=norm((document.getElementById('q').value||'').trim());
   var toks=q.split(/\s+/).filter(Boolean);
@@ -801,6 +787,7 @@ verModeloDelAncla();   /* v0.1.5 · después del primer pintado */
 .opn-card textarea:focus,.opn-card input:focus{outline:2px solid #123781;outline-offset:1px}
 .opn-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
 .opn-nota{font-size:.8rem;line-height:1.45;color:#5F6673;margin:9px 0 0}
+.opn-legal a{color:inherit;text-decoration:underline}
 .opn-msg{font-size:.9rem;line-height:1.45;margin:10px 0 0;min-height:1px}
 .opn-msg.ok{color:#286C45} .opn-msg.err{color:#B3261E}
 .opn-acc{display:flex;gap:9px;margin-top:14px}
@@ -817,7 +804,7 @@ verModeloDelAncla();   /* v0.1.5 · después del primer pintado */
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Catálogo v0.1.15"};
+  var OP = {"pagina": "Catálogo v0.1.16"};
   var T = {"tit": "Ayudadnos a mejorar", "sub": "Contadnos qué no funciona o qué os gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejoraríais, retocaríais o añadiríais?", "phErr": "Qué estabais haciendo y qué ha ocurrido", "phSug": "Vuestra idea, con el detalle que queráis", "correo": "Vuestro correo, para poder contestaros", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escribidnos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribid al menos unas palabras.", "correoMal": "Revisad el correo: lo necesitamos para contestaros.", "muchos": "Ya nos habéis escrito varias veces seguidas: esperad unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
@@ -841,6 +828,7 @@ verModeloDelAncla();   /* v0.1.5 · después del primer pintado */
       +   '<input id="opnCorreo" type="email" autocomplete="email" maxlength="120" inputmode="email">'
       +   '<input class="opn-hp" type="text" id="opnWeb" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">'
       +   '<p class="opn-nota" id="opnNotaErr" hidden>' + T.notaErr + '</p>'
+      +   '<p class="opn-nota opn-legal">Responsable: Syccoro Joyeros S.L.U. Finalidad: atender este aviso o sugerencia y contestar. Derechos de acceso, rectificación, supresión y demás: en alianzas@syccoro.es. Más información en la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</p>'
       +   '<p class="opn-msg" id="opnMsg" role="status" aria-live="polite"></p>'
       +   '<div class="opn-acc"><button type="button" class="opn-btn opn-sec" id="opnCerrar">Cancelar</button>'
       +   '<button type="submit" class="opn-btn opn-pri" id="opnEnviar">Enviar</button></div>'
