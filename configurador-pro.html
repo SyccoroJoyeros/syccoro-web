@@ -6,7 +6,12 @@
 <meta name="robots" content="noindex, nofollow">   <!-- v0.6.9 · página con acceso: fuera de los buscadores -->
 <title>Configurador de Alianzas · Syccoro</title>
 <!-- ============================================================
-   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.11
+   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.12
+   v0.6.12 (10/12): PASO DE PIEDRAS EN EL MODO GUIADO (auditoría del 9/12). Entre la talla y el
+   grabado: sin piedras, diamantes o circonitas; cómo van (las siete disposiciones); el tamaño,
+   solo los que caben en ese ancho y ese alto; la separación (juntas a 3 mm); la boca; y en
+   pareja igual, en las dos o solo en una. Se vuelca con los mismos campos que el modo libre,
+   así que el 3D, el resumen, el carrito y el pedido lo leen como siempre.
    v0.6.11 (10/12): LAS TRES GOTAS DE 5 A 6 MM, con el mismo factor sobre Base recta que de 2 a
    4,5 mm (antes un 5 % menos por mm), como la calculadora v119. Ver la nota de peso1mm_any.
    v0.6.10 (09/12): PESO POR ENCIMA DE 6 MM DE ANCHO Y DE 1,8 MM DE ALTO, como la calculadora v118:
@@ -1186,7 +1191,7 @@
   </section>
 
   <div class="nota-pie">
-    Configurador Profesional Syccoro · v0.6.11 (base v0.23.1).
+    Configurador Profesional Syccoro · v0.6.12 (base v0.23.1).
   </div>
 </main>
 
@@ -4988,6 +4993,7 @@ refrescar();
 
   /* grabado */
   .wgrab-chips{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.wpz-h{font-size:13px;font-weight:600;color:var(--tinta);margin:16px 0 8px;letter-spacing:.02em}   /* v0.6.12 · paso de piedras */
   .wgrab-chips button{appearance:none;font-family:inherit;cursor:pointer;background:var(--panel);border:1px solid var(--borde);
     border-radius:999px;padding:10px 16px;font-size:13px;font-weight:600;color:var(--tinta-72);transition:.16s}
   .wgrab-chips button:hover{border-color:var(--oro);color:var(--tinta)}
@@ -5100,11 +5106,12 @@ refrescar();
 window.SyccoroGuiado = (function(){
 
   /* ---------- estado del asistente ---------- */
-  var CAMPOS_DISENO = ['perfil','modelo','metal','color','acabado','ancho','interior','alto','talla','grabadoTipo','grabadoVar','grabadoTxt'];
+  var CAMPOS_DISENO = ['perfil','modelo','metal','color','acabado','ancho','interior','alto','talla','piedra','pDist','pSize','pBoca','pSep','grabadoTipo','grabadoVar','grabadoTxt'];
   function wizNuevo(){
     return { tipo:null, modo:null, fase:1, talla2:'', d1:null, d2:null,
              perfil:null, modelo:null, metal:null, color:null, acabado:null,
              ancho:null, interior:'plano', alto:null, talla:'',
+             piedra:'', pDist:'u1', pSize:'', pBoca:'R', pSep:0.5, pDonde:'dos',   /* v0.6.12 · las piedras */
              grabadoTipo:'', grabadoVar:'', grabadoTxt:'' };
   }
   var wiz = wizNuevo();
@@ -5154,6 +5161,8 @@ window.SyccoroGuiado = (function(){
     if(d.ancho)   c.ancho   = d.ancho;
     if(d.alto)    c.grosor  = d.alto;
     c.confort = (d.interior==='confort');
+    if(d.piedra && d.talla) c.talla = num2(d.talla);   /* v0.6.12 · para estimar las del aro */
+    ponerPiedrasWiz(c, d);
     normalizar(c);
     return c;
   }
@@ -5210,20 +5219,66 @@ window.SyccoroGuiado = (function(){
   }
   function escWiz(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function altosDisponibles(){ return grosoresDisponibles(cfgPrevia()); }
+  /* v0.6.12 · LAS PIEDRAS DEL ASISTENTE. Mismos campos que el modo libre (setEngDist): cantidad, tamaño y
+     boca del tipo elegido, engDist, engSep (si la disposición lo admite) y el espejo diamDist/circDist. */
+  function tallaPz(v, def){ return (v === '' || v == null || isNaN(parseInt(v, 10))) ? def : num2(v); }
+  function sinPiedrasWiz(c){ c.diamQty = 0; c.circQty = 0; c.engDist = ''; delete c.engSep; engDistEspejo(c); }
+  function ponerPiedrasWiz(c, d){
+    sinPiedrasWiz(c);
+    if(!d.piedra || !d.pSize) return;
+    var dd = null; ENG_DISTS.forEach(function(x){ if(x.id === d.pDist) dd = x; });
+    if(!dd) dd = ENG_DISTS[0];
+    var diam = d.piedra === 'diam';
+    c[diam ? 'diamSize' : 'circSize'] = d.pSize;
+    c[diam ? 'diamBoca' : 'circBoca'] = d.pBoca || 'R';
+    c.engDist = dd.id;
+    if(ENG_SEPS.indexOf(+d.pSep) !== -1) c.engSep = +d.pSep;
+    c[diam ? 'diamQty' : 'circQty'] = dd.qty || engAroEstimacion(c, engMmDe(d.pSize));
+    if(!engSepAplica(c)) delete c.engSep;
+    engDistEspejo(c);
+  }
+  /* que lo elegido siga valiendo si se volvió atrás y se cambió el ancho, el alto o la talla */
+  function piedrasNormalizar(tams){
+    if(!wiz.piedra) return;
+    if(!tams.length){ wiz.pSize = ''; return; }
+    if(!tams.some(function(t){ return t.ct === wiz.pSize; })) wiz.pSize = tams[0].ct;
+    if(!ENG_DISTS.some(function(x){ return x.id === wiz.pDist; })) wiz.pDist = 'u1';
+    if(ENG_SEPS.indexOf(+wiz.pSep) === -1) wiz.pSep = ENG_SEP_SERIE;
+    if(BOCAS.indexOf(wiz.pBoca) === -1) wiz.pBoca = 'R';
+  }
+  /* «3 diamantes en línea de 0,015 ct, separados 1 mm» · «unos 18 diamantes alrededor del aro de 0,010 ct» */
+  function piedrasTxt(d){
+    if(!d.piedra || !d.pSize) return '';
+    var c = cfgDe(d), n = engTotal(c), diam = d.piedra === 'diam';
+    var nom = diam ? (n === 1 ? 'diamante' : 'diamantes') : (n === 1 ? 'circonita' : 'circonitas');
+    var donde = { l3:'en línea', l5:'en línea', d3:'en diagonal', d5:'en diagonal', z7:(diam ? 'salteados' : 'salteadas'), aro:'alrededor del aro' };
+    var t = (c.engDist === 'aro' ? 'unos ' : '') + n + ' ' + nom + (donde[c.engDist] ? ' ' + donde[c.engDist] : '') + ' de ' + sizeTxt(d.pSize);
+    if(engSepAplica(c) && c.engSep != null && c.engSep !== ENG_SEP_SERIE)
+      t += c.engSep === 0 ? (diam ? ', juntos' : ', juntas') : ((diam ? ', separados ' : ', separadas ') + String(c.engSep).replace('.', ',') + ' mm');
+    if(wiz.tipo === 'pareja' && wiz.modo !== 'diferentes' && wiz.pDonde !== 'dos')
+      t += ' (solo en la de la talla ' + tallaPz(wiz.pDonde === 'a1' ? wiz.talla : wiz.talla2, '—') + ')';
+    return ' · ' + t;
+  }
+  function piedrasNota(c){
+    var n = engTotal(c);
+    if(c.engDist === 'aro') return 'Alrededor del aro caben unas ' + n + ' en la talla ' + tallaPz(c.talla, '16') + ', según la piedra y la separación: el taller confirma la cifra exacta.';
+    return 'El taller confirma el número y la separación al preparar la alianza. En el configurador podréis afinar más: mezclar diamantes y circonitas o añadir más piedras.';
+  }
   function fichaCorta(d){
     var c=cfgDe(d);
     var metal = d.metal==='Plata' ? 'Plata de ley' : ('Oro '+d.metal+' '+colorNombre(c.color).toLowerCase());
     return 'Modelo '+d.modelo+' · '+metal+' · '+(ACABADOS[c.acabado]||c.acabado)
       + ' · '+anchoTxt(c.ancho)+' mm · alto '+fmtMm(c.grosor)+' mm'
       + (d.interior==='confort'?' · interior confort':'')
-      + (d.talla?' · talla '+num2(d.talla):'');
+      + (d.talla?' · talla '+num2(d.talla):'')
+      + piedrasTxt(d);   /* v0.6.12 */
   }
 
   /* ---------- definición de pasos ---------- */
   function pasosDiseno(metal, suf){
     var p = ['perfil','modelo','metal'];
     if(metal!=='Plata') p.push('color');
-    p.push('acabado','ancho','interior','talla','grabado');
+    p.push('acabado','ancho','interior','talla','piedras','grabado');   /* v0.6.12 · + piedras */
     return suf ? p.map(function(s){ return s+suf; }) : p;
   }
   function pasos(){
@@ -5251,6 +5306,7 @@ window.SyccoroGuiado = (function(){
       case 'talla':
         if(wiz.tipo==='pareja' && wiz.modo==='iguales') return (wiz.talla && wiz.talla2) ? 'ok' : null;
         return wiz.talla ? 'ok' : null;
+      case 'piedras':    return (!wiz.piedra || wiz.pSize) ? 'ok' : null;   /* v0.6.12 */
       case 'grabado':    return 'ok';
       case 'segunda':    return 'ok';
       case 'fin':        return 'ok';
@@ -5262,7 +5318,7 @@ window.SyccoroGuiado = (function(){
      mismo patrón lnk-bib que el configurador en modo libre). */
   var WIZ_BIB = { perfil:'perfiles', modelo:'perfiles', metal:'metales', color:'colores',
     acabado:'acabados', ancho:'anchos-grosores', interior:'anchos-grosores',
-    talla:'tallas', grabado:'grabados' };
+    talla:'tallas', piedras:'diamantes', grabado:'grabados' };
 
   /* ---------- render de cada paso ---------- */
   function render(){
@@ -5275,7 +5331,7 @@ window.SyccoroGuiado = (function(){
     /* rótulo de a qué alianza pertenece el paso (solo en pareja diferente) */
     var alian = '';
     if(wiz.tipo==='pareja' && wiz.modo==='diferentes'
-       && ['perfil','modelo','metal','color','acabado','ancho','interior','talla','grabado'].indexOf(base)!==-1){
+       && ['perfil','modelo','metal','color','acabado','ancho','interior','talla','piedras','grabado'].indexOf(base)!==-1){
       alian = '<div class="wiz-alian">Alianza '+wiz.fase+' de 2</div>';
     }
 
@@ -5448,6 +5504,34 @@ window.SyccoroGuiado = (function(){
         /* v0.6.2 · la regla de la casa entre dos tallas (Jorge, 2/12), la misma de la Biblioteca */
         + '<p class="wiz-nota">Consejo del taller: medid al final del día. Entre dos tallas, en las finas, la más justa; en las muy anchas, media o una más; con piedras, la exacta.</p>';
     }
+    else if(base==='piedras'){   /* v0.6.12 · paso de piedras */
+      var cP = cfgPrevia(), tams = tallasEngaste(cP);
+      piedrasNormalizar(tams); cP = cfgPrevia();
+      var chips = function(grupo, lista, actual){
+        return '<div class="wgrab-chips" data-pz="'+grupo+'">' + lista.map(function(o){
+          return '<button type="button" data-v="'+o[0]+'" class="'+(String(actual)===String(o[0])?'sel':'')+'" aria-pressed="'+(String(actual)===String(o[0]))+'">'+o[1]+'</button>';
+        }).join('') + '</div>';
+      };
+      html = alian + '<h2 class="wiz-tit">Las piedras</h2>'
+        + '<p class="wiz-sub">Diamantes o circonitas engastados a ras, uno a uno en el taller. Si la preferís lisa, seguid sin piedras: se pueden añadir después.</p>'
+        + chips('tipo', [['','Sin piedras'],['diam','Diamantes'],['circ','Circonitas']], wiz.piedra);
+      if(wiz.piedra){
+        if(!tams.length){
+          html += '<p class="wiz-nota">Con '+anchoTxt(cP.ancho)+' mm de ancho y '+fmtMm(cP.grosor)+' mm de alto no caben piedras a ras: volved atrás para elegir más ancho o más alto, o seguid sin piedras.</p>';
+        } else {
+          html += '<h3 class="wpz-h">Cómo van</h3>' + chips('dist', ENG_DISTS.map(function(x){ return [x.id, x.n]; }), wiz.pDist)
+            + '<h3 class="wpz-h">Tamaño de cada piedra</h3>' + chips('size', tams.map(function(t){ return [t.ct, t.disp]; }), wiz.pSize)
+            + (wiz.pDist !== 'u1' ? '<h3 class="wpz-h">Separación entre piedras</h3>' + chips('sep', ENG_SEPS.map(function(s){
+                return [s, s === 0 ? 'Juntas' : String(s).replace('.', ',') + ' mm' + (s === ENG_SEP_SERIE ? ' · la habitual' : '')]; }), wiz.pSep) : '')
+            + '<h3 class="wpz-h">Boca del engaste</h3>' + chips('boca', BOCAS.map(function(b){ return [b, b === 'R' ? 'Redonda' : 'Cuadrada']; }), wiz.pBoca)
+            + ((wiz.tipo === 'pareja' && wiz.modo !== 'diferentes')
+                ? '<h3 class="wpz-h">¿En cuál?</h3>' + chips('donde', [['dos','En las dos'],['a1','Solo en la de la talla '+tallaPz(wiz.talla,'1')],['a2','Solo en la de la talla '+tallaPz(wiz.talla2,'2')]], wiz.pDonde)
+                : '')
+            + '<p class="wiz-nota">'+piedrasNota(cP)+'</p>';
+        }
+      }
+      html += prevHTML('Así quedan');
+    }
     else if(base==='grabado'){
       var tipos=[['','Sin grabado'],['tradicional','Tradicional'],['simbolo','Con símbolo'],['canto','Al canto'],
                  ['digital','Digital'],['huella','Huella dactilar'],['corazon','Corazón · Mapamundi · Compartido'],['relieve','Altorrelieve']];
@@ -5509,6 +5593,7 @@ window.SyccoroGuiado = (function(){
           + '<dt>Ancho</dt><dd>'+anchoTxt(c.ancho)+' mm</dd>'
           + '<dt>Alto · interior</dt><dd>'+fmtMm(c.grosor)+' mm · '+(wiz.interior==='confort'?'interior confort':'interior plano')+'</dd>'
           + '<dt>'+(dosF?'Tallas':'Talla')+'</dt><dd>'+(dosF ? num2(wiz.talla)+' y '+num2(wiz.talla2) : num2(wiz.talla))+'</dd>'
+          + '<dt>Piedras</dt><dd>'+(function(t){ return t ? t.charAt(0).toUpperCase()+t.slice(1) : 'Sin piedras (se pueden añadir)'; })(piedrasTxt(wiz).replace(/^ · /, ''))+'</dd>'   /* v0.6.12 */
           + '<dt>Grabado</dt><dd>'+(wiz.grabadoTipo ? (escWiz(grabNombre(wiz)||nomGrabado(wiz.grabadoTipo))+(wiz.grabadoTxt?' · «'+escWiz(wiz.grabadoTxt)+'»':'')) : 'Sin grabado (se puede añadir)')+'</dd>'
           + '</dl></div></div>';
       }
@@ -5547,6 +5632,23 @@ window.SyccoroGuiado = (function(){
         });
         pintaEq(id, sel.value);
       });
+    }
+    else if(base==='piedras'){   /* v0.6.12 */
+      cuerpo.querySelectorAll('[data-pz] button').forEach(function(b){
+        b.addEventListener('click', function(){
+          var g = b.parentElement.getAttribute('data-pz'), v = b.getAttribute('data-v');
+          if(g === 'tipo') wiz.piedra = v;
+          else if(g === 'dist') wiz.pDist = v;
+          else if(g === 'size') wiz.pSize = v;
+          else if(g === 'sep') wiz.pSep = +v;
+          else if(g === 'boca') wiz.pBoca = v;
+          else if(g === 'donde') wiz.pDonde = v;
+          render();
+          var otra = cuerpo.querySelector('[data-pz="'+g+'"] button[data-v="'+v+'"]');   /* el foco, en el mismo botón */
+          if(otra) otra.focus();
+        });
+      });
+      pintaPrev();
     }
     else if(base==='grabado'){
       wizPintaGrabVar();
@@ -5763,6 +5865,7 @@ window.SyccoroGuiado = (function(){
     c.grabado = !!d.grabadoTipo;
     c.grabadoTxt = (d.grabadoTxt||'').trim();
     c.talla = num2(talla || '16');
+    ponerPiedrasWiz(c, d);   /* v0.6.12 */
     normalizar(c);
     return c;
   }
@@ -5778,6 +5881,10 @@ window.SyccoroGuiado = (function(){
       var D = snapshot();
       estado.a1 = volcar(D, D.talla);
       estado.a2 = volcar(D, (wiz.tipo==='pareja') ? wiz.talla2 : D.talla);
+    }
+    /* v0.6.12 · en pareja igual, las piedras en las dos o solo en una */
+    if(wiz.tipo==='pareja' && wiz.modo!=='diferentes' && wiz.piedra && wiz.pDonde!=='dos'){
+      sinPiedrasWiz(wiz.pDonde==='a1' ? estado.a2 : estado.a1);
     }
     cerrarWiz();
     irModo('cfg');
