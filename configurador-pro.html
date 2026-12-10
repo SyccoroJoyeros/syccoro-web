@@ -6,7 +6,9 @@
 <meta name="robots" content="noindex, nofollow">   <!-- v0.6.9 · página con acceso: fuera de los buscadores -->
 <title>Configurador de Alianzas · Syccoro</title>
 <!-- ============================================================
-   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.15
+   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.16
+   v0.6.16 (10/12): AVISOS DE FÁBRICA vigentes arriba del configurador (tarifas/avisosFabrica, los que
+   publica el administrador en «Comunicados»; los mismos del área profesional y del Express).
    v0.6.15 (10/12): donde falta la imagen de una combinación se dice que se puede fabricar igual (auditoría del
    9/12: distinguir lo incompatible, que no se ofrece, de lo que solo no tiene imagen).
    v0.6.14 (10/12): ENLACES DESDE EL ÁREA PROFESIONAL (auditoría del 9/12). #carrito abre los
@@ -1017,6 +1019,9 @@
 
   <!-- Panel: Configurador -->
   <section id="panelCfg">
+    <!-- v0.6.16 · avisos de fábrica vigentes -->
+    <style>.avisos-fab{background:#fff;border:1px solid #E3DFD6;border-left:3px solid #123781;padding:12px 15px;margin:0 0 16px}.avisos-fab b{display:block;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#123781;margin-bottom:6px}.avisos-fab p{margin:0 0 6px;font-size:.92rem;line-height:1.5}.avisos-fab p:last-child{margin-bottom:0}.avisos-fab span{display:block;font-size:.76rem;color:#5F6368}</style>
+    <div class="avisos-fab" id="avisosFab" role="note" hidden><b>Aviso de fábrica</b><div id="avisosFabLista"></div></div>
 
     <!-- Tipo de pedido -->
     <div class="tipo-bar">
@@ -1199,7 +1204,7 @@
   </section>
 
   <div class="nota-pie">
-    Configurador Profesional Syccoro · v0.6.15 (base v0.23.1).
+    Configurador Profesional Syccoro · v0.6.16 (base v0.23.1).
   </div>
 </main>
 
@@ -6078,6 +6083,7 @@ window.SyccoroGuiado = (function(){
         window.usuarioPro = { uid:user.uid, email:user.email||'', comercial:d.comercial||d.nombre||'' };
         cargarTarifas();
         if(window.SyccoroGuiado) SyccoroGuiado.trasAcceso();
+        if(typeof cargarAvisosFabPro === 'function') cargarAvisosFabPro();   /* v0.6.16 */
       } else if(d.rol === 'profesional' || d.rol === 'pendiente'){
         /* v0.5.11 · 'pendiente' es el rol que escribe el registro y el que
            cambia el admin al aprobar; 'profesional' sin estado aprobado es
@@ -6089,6 +6095,23 @@ window.SyccoroGuiado = (function(){
     }).catch(function(){ denegar('No se pudo comprobar el acceso. Revisa tu conexión e inténtalo de nuevo.', true); });
   });
 })();
+</script>
+<script>
+/* v0.6.16 · avisos de fábrica en fechas (tarifas/avisosFabrica): los mismos del área profesional y del Express */
+function cargarAvisosFabPro(){
+  try{
+    var d0 = new Date(), hoy = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-' + String(d0.getDate()).padStart(2, '0');
+    var dia = function(iso){ var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; };
+    var es = function(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
+    window.db.collection('tarifas').doc('avisosFabrica').get().then(function(s){
+      var l = (s.exists && Array.isArray((s.data() || {}).avisos)) ? s.data().avisos : [];
+      var v = l.filter(function(a){ return a && a.texto && (!a.desde || a.desde <= hoy) && (!a.hasta || a.hasta >= hoy); });
+      if(!v.length) return;
+      document.getElementById('avisosFabLista').innerHTML = v.map(function(a){ return '<p>' + es(a.texto) + (a.desde && a.hasta ? '<span>Del ' + dia(a.desde) + ' al ' + dia(a.hasta) + '</span>' : '') + '</p>'; }).join('');
+      document.getElementById('avisosFab').hidden = false;
+    }).catch(function(){});
+  }catch(e){}
+}
 </script>
 </body>
 </html>
