@@ -2,7 +2,10 @@
 <html lang="es">
 <head>
 <!-- ============================================================
-   ALIANZAS EXPRESS · express.html · v0.5.12
+   ALIANZAS EXPRESS · express.html · v0.5.13
+   v0.5.13 (10/12): AVISOS DE FÁBRICA vigentes arriba (tarifas/avisosFabrica, los que publica el
+   administrador en «Comunicados» y salen también en el área profesional): unas vacaciones de la
+   fábrica cambian el plazo de 24/48 h. Si no hay ninguno en fechas, no sale nada.
    v0.5.12 (10/12): SEMÁFORO CON LOS NOMBRES DE LA AUDITORÍA DEL 9/12: «Disponible», «Disponibilidad
    limitada» y «Consultar próxima disponibilidad» (antes «Últimas unidades» y «En fabricación»: una talla
    sin stock no siempre está en fabricación). En la rejilla, «Disponible», «Limitada» y «Consultar», con
@@ -177,6 +180,11 @@ h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
 .leyenda{display:flex;gap:18px;flex-wrap:wrap;font-size:.82rem;color:var(--gris);margin:0 2px 12px}
 .leyenda span{display:inline-flex;align-items:center;gap:6px}
 .ley-nota{font-size:.8rem;color:var(--gris);margin:-4px 2px 12px;line-height:1.5}   /* v0.5.12 */
+.avisos-fab{background:#fff;border:1px solid var(--linea,#E3DFD6);border-left:3px solid var(--az-noche,#123781);padding:12px 15px;margin:0 0 18px}   /* v0.5.13 */
+.avisos-fab b{display:block;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--az-noche,#123781);margin-bottom:6px}
+.avisos-fab p{margin:0 0 6px;font-size:.92rem;line-height:1.5}
+.avisos-fab p:last-child{margin-bottom:0}
+.avisos-fab span{display:block;font-size:.76rem;color:var(--gris)}
 .ley-nota a{color:var(--az-noche,#123781);font-weight:600}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .pto{width:10px;height:10px;border-radius:50%;display:inline-block}
@@ -307,6 +315,9 @@ h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
   <h1>Alianzas en stock</h1>
   <p class="intro">Alianzas en stock, listas para su envío inmediato. Consulta la disponibilidad por talla,
   marca las unidades que necesitas y tramita el pedido: lo confirmamos contigo enseguida.</p>
+
+  <!-- v0.5.13 · avisos de fábrica vigentes -->
+  <div class="avisos-fab" id="avisosFab" role="note" hidden><b>Aviso de fábrica</b><div id="avisosFabLista"></div></div>
 
   <!-- Producto -->
   <div class="tarjeta producto">
@@ -855,6 +866,19 @@ function guardarStock(){
   function denegar(texto, conLogin){
     msg.textContent = texto; btn.hidden = !conLogin; gate.hidden = false;
   }
+  /* v0.5.13 · avisos de fábrica en fechas (los mismos del área profesional) */
+  function cargarAvisosFab(){
+    var d0 = new Date(), hoy = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-' + String(d0.getDate()).padStart(2, '0');
+    var dia = function(iso){ var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; };
+    var es = function(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
+    db.collection('tarifas').doc('avisosFabrica').get().then(function(s){
+      var l = (s.exists && Array.isArray((s.data() || {}).avisos)) ? s.data().avisos : [];
+      var v = l.filter(function(a){ return a && a.texto && (!a.desde || a.desde <= hoy) && (!a.hasta || a.hasta >= hoy); });
+      if(!v.length) return;
+      el('avisosFabLista').innerHTML = v.map(function(a){ return '<p>' + es(a.texto) + (a.desde && a.hasta ? '<span>Del ' + dia(a.desde) + ' al ' + dia(a.hasta) + '</span>' : '') + '</p>'; }).join('');
+      el('avisosFab').hidden = false;
+    }).catch(function(){});
+  }
   auth.onAuthStateChanged(function(user){
     if(!user){ denegar('El servicio Alianzas Express es exclusivo para joyerías profesionales. Inicia sesión con tu cuenta profesional.', true); return; }
     db.collection('usuarios').doc(user.uid).get().then(function(snap){
@@ -868,6 +892,7 @@ function guardarStock(){
         if(esAdmin){ document.querySelectorAll('.mn-admin').forEach(function(x){ x.hidden = false; }); }
         escucharStock();
         cargarMisPedidos();
+        cargarAvisosFab();   /* v0.5.13 */
       } else if(d.rol === 'profesional' || d.rol === 'pendiente'){
         /* v0.5.6 · 'pendiente' es el rol que escribe el registro y el que
            cambia el admin al aprobar; 'profesional' sin estado aprobado es
