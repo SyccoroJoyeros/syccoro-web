@@ -6,7 +6,12 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Mis pedidos · Syccoro</title>
 <!-- ============================================================
-   MIS PEDIDOS · mis-pedidos.html · v0.3.6
+   MIS PEDIDOS · mis-pedidos.html · v0.3.7
+   v0.3.7 (10/12): BUSCAR Y FILTRAR (auditoría del 9/12). Sobre las dos listas a la vez: buscar
+   por nº de pedido, cliente (el nombre que la joyería puso), nota, modelo o referencia; estado;
+   y fecha (último mes, 3 meses, año). Filtra lo ya descargado: ni una lectura más de Firestore.
+   «Mostrando X de Y» cuando hay filtro, y su propio aviso si nada coincide. La vista PRO | PVP y
+   el «Ver 30 más» siguen igual. Solo lectura, como siempre.
    v0.3.6 (09/12): TEXTOS DE LA AUDITORÍA DEL 9/12. «Nuestro equipo revisa personalmente
    cada solicitud» (antes, «La miramos personalmente, una a una»).
    v0.3.5 (09/12): COMBINADOS CON NOMBRE. Brillo con cada matizado (BD, BR, BN,
@@ -182,6 +187,17 @@ a.serv:hover .abrir{background:var(--oro);border-color:var(--oro)}
 .vista-seg button[aria-pressed="true"]{background:var(--az);color:#fff}
 .vista-seg button:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
 .vista-nota{font-size:.86rem;color:var(--gris);flex:1 1 220px}
+/* v0.3.7 · buscar y filtrar */
+.filtros{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-top:18px}
+.filtros[hidden]{display:none}
+.filtros label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--gris)}
+.filtros .f-buscar{flex:1 1 220px}
+.filtros label:not(.f-buscar){flex:1 1 130px}
+.filtros select{width:100%}
+.filtros input,.filtros select{font:inherit;font-size:.95rem;padding:9px 10px;border:1px solid var(--linea);border-radius:6px;background:#fff;color:var(--tinta);min-height:44px}
+.filtros input:focus-visible,.filtros select:focus-visible{outline:2px solid var(--oro);outline-offset:1px}
+.f-cuenta{flex-basis:100%;font-size:.84rem;color:var(--gris)}
+.f-cuenta button{font:inherit;color:var(--az);background:none;border:0;padding:0 0 0 6px;text-decoration:underline;cursor:pointer}
 
 /* ---- Menú de navegación (desplegable de cabecera) ---- */
 .menu-nav{position:relative;display:inline-block}
@@ -282,6 +298,13 @@ footer #redesEnlaces a:hover{color:var(--oro)}
           <button type="button" data-vista="pvp" aria-pressed="false">PVP</button>
         </div>
         <span class="vista-nota" id="vistaNota" aria-live="polite"></span>
+      </div>
+      <!-- v0.3.7 · buscar y filtrar: sale cuando hay pedidos -->
+      <div class="filtros" id="filtros" role="search" hidden>
+        <label class="f-buscar">Buscar<input type="search" id="fBuscar" placeholder="Nº de pedido, cliente, modelo…" autocomplete="off"></label>
+        <label>Estado<select id="fEstado"><option value="">Todos</option><option value="pendiente">En tramitación</option><option value="aceptado">Confirmado · en fabricación</option><option value="enviado">Enviado</option><option value="anulado">Anulado</option></select></label>
+        <label>Fecha<select id="fFecha"><option value="">Todas</option><option value="31">Último mes</option><option value="92">Últimos 3 meses</option><option value="366">Último año</option></select></label>
+        <p class="f-cuenta" id="fCuenta" aria-live="polite"></p>
       </div>
     </div>
 
@@ -632,17 +655,59 @@ const REDES_SYCCORO = {
     document.getElementById(id).innerHTML =
       '<div class="ped-vacio">No se pudieron cargar los pedidos. Revisa la conexión e inténtalo de nuevo.</div>';
   }
+  /* v0.3.7 · BUSCAR Y FILTRAR sobre lo ya descargado (ni una lectura más de Firestore) */
+  const DATOS = { pro: null, exp: null };
+  function sinTildes(t){ return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function textoDe(p){
+    return sinTildes([p.numero, p.cliente, p.nota].concat((p.lineas || []).map(function(l){
+      const c = (l && l.cfg) || {};
+      return [c.modelo, c.ref, c.referencia, l && l.ref, l && l.talla ? 'talla ' + l.talla : '', c.talla ? 'talla ' + c.talla : ''].join(' ');
+    })).join(' '));
+  }
+  function filtrar(arr){
+    const q = sinTildes(document.getElementById('fBuscar').value).trim();
+    const est = document.getElementById('fEstado').value;
+    const dias = parseInt(document.getElementById('fFecha').value, 10);
+    const desde = dias > 0 ? Date.now() - dias * 864e5 : 0;
+    return arr.filter(function(p){
+      if(est && (p.estado || 'pendiente') !== est) return false;
+      if(desde){ const t = p.creado && p.creado.toMillis ? p.creado.toMillis() : 0; if(t < desde) return false; }
+      if(q && q.split(/\s+/).some(function(pal){ return textoDe(p).indexOf(pal) === -1; })) return false;
+      return true;
+    });
+  }
+  function hayFiltro(){ return !!(document.getElementById('fBuscar').value.trim() || document.getElementById('fEstado').value || document.getElementById('fFecha').value); }
+  function aplicarFiltros(){
+    const f = hayFiltro(), nada = 'Ningún pedido coincide con la búsqueda o los filtros.';
+    let vistos = 0, total = 0;
+    if(DATOS.pro){ const a = f ? filtrar(DATOS.pro) : DATOS.pro; vistos += a.length; total += DATOS.pro.length;
+      redibujaPro = pintar('listaPro', a, cardPro, f ? nada : 'Aún no has tramitado ningún pedido desde el configurador.') || null; }
+    if(DATOS.exp){ const a = f ? filtrar(DATOS.exp) : DATOS.exp; vistos += a.length; total += DATOS.exp.length;
+      pintar('listaExpress', a, cardExpress, f ? nada : 'Aún no has tramitado ningún pedido Express.'); }
+    const caja = document.getElementById('filtros');
+    caja.hidden = !total;
+    const cuenta = document.getElementById('fCuenta');
+    cuenta.innerHTML = f ? 'Mostrando ' + vistos + ' de ' + total + ' pedido' + (total === 1 ? '' : 's') +
+      '<button type="button" id="fQuitar">Quitar filtros</button>' : '';
+    const quitar = document.getElementById('fQuitar');
+    if(quitar) quitar.addEventListener('click', function(){
+      document.getElementById('fBuscar').value = ''; document.getElementById('fEstado').value = ''; document.getElementById('fFecha').value = '';
+      aplicarFiltros(); document.getElementById('fBuscar').focus();
+    });
+  }
+  let tBuscar = null;
+  document.getElementById('fBuscar').addEventListener('input', function(){ clearTimeout(tBuscar); tBuscar = setTimeout(aplicarFiltros, 200); });
+  document.getElementById('fEstado').addEventListener('change', aplicarFiltros);
+  document.getElementById('fFecha').addEventListener('change', aplicarFiltros);
   function cargarPedidos(uid){
     /* where por uid SIN orderBy: el orden se hace aquí (sin índice compuesto) */
     db.collection('pedidosPro').where('uid', '==', uid).get().then(function(snap){
       const arr = []; snap.forEach(function(d){ arr.push(d.data() || {}); });
-      redibujaPro = pintar('listaPro', ordenar(arr), cardPro,
-        'Aún no has tramitado ningún pedido desde el configurador.') || null;
+      DATOS.pro = ordenar(arr); aplicarFiltros();   /* v0.3.7 */
     }).catch(function(){ fallo('listaPro'); });
     db.collection('pedidosExpress').where('uid', '==', uid).get().then(function(snap){
       const arr = []; snap.forEach(function(d){ arr.push(d.data() || {}); });
-      pintar('listaExpress', ordenar(arr), cardExpress,
-        'Aún no has tramitado ningún pedido Express.');
+      DATOS.exp = ordenar(arr); aplicarFiltros();   /* v0.3.7 */
     }).catch(function(){ fallo('listaExpress'); });
   }
 
