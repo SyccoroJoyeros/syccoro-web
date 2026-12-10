@@ -6,7 +6,11 @@
 <meta name="robots" content="noindex, nofollow">   <!-- v0.6.9 · página con acceso: fuera de los buscadores -->
 <title>Configurador de Alianzas · Syccoro</title>
 <!-- ============================================================
-   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.18
+   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.19
+   v0.6.19 (10/12): ABRE LOS DISEÑOS COMPARTIDOS POR ENLACE O QR (#d=…, configurador particular v0.5.15): en cuanto
+   la puerta confirma el acceso, el diseño entra como el archivo .json del cliente («Diseño cargado: revísalo y
+   dale precio»), también si hubo que ir a entrar y volver. A quien no es profesional se le ofrece verlo en el
+   configurador de particulares. El código se filtra al leerlo (lo puede fabricar cualquiera).
    v0.6.18 (10/12): FILTRO POR DETALLES en el catálogo (el mismo del catálogo público v0.1.11; Jorge, 10/12: separar bordes
    de biseles): lisas, 1/2/3 líneas, diagonal, banda rebajada, bisel, bordes suaves/planos/redondos y escalón;
    el buscador también encuentra esos nombres. 191 pasa a «Plano con bordes redondos» (Alianza Arte); su
@@ -1215,7 +1219,7 @@
   </section>
 
   <div class="nota-pie">
-    Configurador Profesional Syccoro · v0.6.18 (base v0.23.1).
+    Configurador Profesional Syccoro · v0.6.19 (base v0.23.1).
   </div>
 </main>
 
@@ -3034,6 +3038,107 @@ function borrarEntradaCarrito(id){
   guardarCarrito(cargarCarrito().filter(function(x){ return x.id!==id; }));
   pintarCarrito(); pintarBadgeCarrito();
 }
+
+/* ====== DISEÑO COMPARTIDO POR ENLACE O QR (10/12) ======
+   Jorge (10/12): «lo del QR», sin servidor. El diseño viaja dentro del enlace (…#d=código): modelo, medidas,
+   acabados, piedras y grabado; ni el nombre del cliente ni nada de tarifas. Formato 1: {v:1, t:tipo,
+   l:[[cambios, cant], …]}: la primera alianza son sus cambios sobre DISENO_BASE_V1 y cada una de las
+   siguientes, sus cambios sobre la anterior. El código es 'z' + base64url(deflate-raw) o 'j' + base64url(JSON),
+   el más corto. Al leerlo se filtra todo (solo campos conocidos, del tipo esperado, con un largo máximo y sin
+   < > & " `), porque un enlace lo puede fabricar cualquiera. Las mismas funciones en los dos configuradores:
+   el de particulares escribe el código y el profesional lo lee. DISENO_BASE_V1 no se toca nunca: si los
+   valores por defecto cambian, se hace un formato 2 y el 1 se sigue leyendo igual. */
+var DISENO_BASE_V1 = { modelo:"601", color:"A", acabado:"B", ancho:"40", metal:"18K",
+  grosor:1, grosorOtro:false, confort:false, talla:"16",
+  diamQty:0, diamBoca:"R", diamSize:"0.010", diamDist:"", circQty:0, circBoca:"R", circSize:"0.010", circDist:"", engDist:"", engasteTxt:"",
+  engExtra:[], grabado:false, grabadoTipo:"", grabadoVar:"", grabadoTxt:"", plataTipo:"base", plataRodio:false, descBicolor:"" };
+var DISENO_TEXTO_LIBRE = { engasteTxt:200, grabadoTxt:200, descBicolor:200 };
+var DISENO_MAX_LINEAS = 30;
+function b64uDecodifica(t){
+  t = String(t).replace(/-/g, '+').replace(/_/g, '/');
+  while(t.length % 4) t += '=';
+  var s = atob(t), b = new Uint8Array(s.length);
+  for(var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+  return b;
+}
+async function pasaPorStream(bytes, ts){
+  var st = new Blob([bytes]).stream().pipeThrough(ts);
+  return new Uint8Array(await new Response(st).arrayBuffer());
+}
+function limpiaValorDiseno(k, v){
+  var base = DISENO_BASE_V1[k];
+  if(k === 'engExtra'){
+    if(!Array.isArray(v)) return [];
+    return v.slice(0, 8).filter(function(x){ return x && typeof x === 'object'; }).map(function(x){
+      var q = Math.floor(+x.qty);
+      return { tipo:(x.tipo === 'circ' ? 'circ' : 'diam'),
+               size:(/^\d\.\d{1,3}$/.test(String(x.size)) ? String(x.size) : '0.010'),
+               qty:(q >= 0 && q <= 200 ? q : 0),
+               boca:(/^[A-Za-z]{1,3}$/.test(String(x.boca)) ? String(x.boca) : 'R') };
+    });
+  }
+  if(typeof base === 'boolean') return v === true;
+  if(typeof base === 'number'){ var n = parseFloat(v); return (isFinite(n) && n >= 0 && n <= 1000) ? n : base; }
+  if(v == null) return '';
+  var s = String(v);
+  if(DISENO_TEXTO_LIBRE[k]) return s.replace(/[<>&"`\u0000-\u0009\u000B\u000C\u000E-\u001F]/g, '').slice(0, DISENO_TEXTO_LIBRE[k]);
+  return /^[A-Za-z0-9.,_\- ]{0,16}$/.test(s) ? s : base;
+}
+function limpiaCfgDiseno(o, prev){
+  var c = JSON.parse(JSON.stringify(prev));
+  if(o && typeof o === 'object' && !Array.isArray(o)){
+    Object.keys(o).forEach(function(k){
+      if(!Object.prototype.hasOwnProperty.call(DISENO_BASE_V1, k)) return;
+      c[k] = limpiaValorDiseno(k, o[k]);
+    });
+  }
+  return c;
+}
+/* código → {app:'syccoro-diseno', v:1, tipo, lineas:[{cfg, cant}]}, lo mismo que el archivo .json del particular.
+   Falla con Error('navegador') si el navegador no sabe descomprimir y con Error('formato') si el código no vale. */
+async function decodificarDiseno(cod){
+  cod = String(cod || '');
+  var bytes;
+  try{ bytes = b64uDecodifica(cod.slice(1)); }catch(e){ throw new Error('formato'); }
+  if(cod.charAt(0) === 'z'){
+    if(typeof DecompressionStream === 'undefined') throw new Error('navegador');
+    try{ bytes = await pasaPorStream(bytes, new DecompressionStream('deflate-raw')); }catch(e){ throw new Error('formato'); }
+  } else if(cod.charAt(0) !== 'j') throw new Error('formato');
+  var d;
+  try{ d = JSON.parse(new TextDecoder().decode(bytes)); }catch(e){ throw new Error('formato'); }
+  if(!d || d.v !== 1 || !Array.isArray(d.l) || !d.l.length || d.l.length > DISENO_MAX_LINEAS) throw new Error('formato');
+  var tipo = ({ una:1, pareja:1, varias:1 })[d.t] ? d.t : 'una';
+  var prev = DISENO_BASE_V1;
+  var lineas = d.l.map(function(x){
+    if(!Array.isArray(x)) throw new Error('formato');
+    var cfg = limpiaCfgDiseno(x[0], prev); prev = cfg;
+    var n = parseInt(x[1], 10);
+    return { cfg:cfg, cant:(n >= 1 && n <= 99 ? n : 1) };
+  });
+  return { app:'syccoro-diseno', v:1, tipo:tipo, lineas:lineas };
+}
+function codigoDeEnlace(h){
+  var m = String(h || '').match(/^#d=([zj][A-Za-z0-9_-]{2,8000})$/);
+  return m ? m[1] : null;
+}
+/* v0.6.19 · el diseño del enlace se guarda en la pestaña hasta que la puerta confirma el acceso: así sobrevive a ir a
+   login.html y volver (login devuelve a configurador-pro.html sin el #d=). */
+(function(){ try{ var c = codigoDeEnlace(location.hash); if(c) sessionStorage.setItem('syccoroDisenoCompartido', c); }catch(e){} })();
+function disenoCompartidoPendiente(){ try{ return sessionStorage.getItem('syccoroDisenoCompartido'); }catch(e){ return null; } }
+function abrirDisenoCompartidoPro(){
+  var cod = disenoCompartidoPendiente(); if(!cod) return false;
+  try{ sessionStorage.removeItem('syccoroDisenoCompartido'); }catch(e){}
+  try{ if(codigoDeEnlace(location.hash)) history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  decodificarDiseno(cod).then(function(d){
+    cargarDisenoCliente(new Blob([JSON.stringify(d)], { type:'application/json' }));
+  }).catch(function(err){
+    toastCarrito(err && err.message === 'navegador'
+      ? 'Este navegador no puede abrir el diseño compartido: actualizadlo o pedid al cliente el archivo .json.'
+      : 'El enlace del diseño no es válido o está incompleto.');
+  });
+  return true;
+}
+
 /* ====== PRO v0.3: cargar diseño de cliente ======
    Lee el archivo .json que descarga el particular desde su
    "Archivo de diseños" ({app:'syccoro-diseno', v:1, ...}) y lo
@@ -5954,6 +6059,7 @@ window.SyccoroGuiado = (function(){
      rol, las tarifas no están cargadas y la pantalla sigue tapada. Mismo
      patrón y misma expresión que el configurador particular. */
   function trasAcceso(){
+    if(typeof abrirDisenoCompartidoPro === 'function' && abrirDisenoCompartidoPro()) return;   /* v0.6.19 · enlace o QR de un diseño */
     var hash = location.hash || '';
     try{
       aplicarAnclaCatalogo();
@@ -5996,6 +6102,7 @@ window.SyccoroGuiado = (function(){
   .gate p{font-size:.92rem;color:#5A6B8C;line-height:1.5;margin:0 0 18px}
   .gate a.g-btn{display:inline-block;background:var(--tinta);color:#fff;text-decoration:none;padding:11px 26px;border-radius:4px;font-weight:600}
   .gate a.g-btn:hover{filter:brightness(1.12)}
+  .gate a.g-lnk{display:block;margin-top:16px;font-size:.88rem;color:var(--tinta);font-weight:600}   /* v0.6.19 */
 </style>
 <div class="gateBg" id="gateBg">
   <div class="gate">
@@ -6003,6 +6110,7 @@ window.SyccoroGuiado = (function(){
     <h2>Configurador profesional</h2>
     <p id="gateMsg">Comprobando acceso…</p>
     <a class="g-btn" id="gateBtn" href="login.html?de=pro" hidden>Iniciar sesión</a>
+    <a class="g-lnk" id="gateDiseno" href="configurador-particular.html" hidden>¿Sois particulares? Ver el diseño →</a>   <!-- v0.6.19 -->
   </div>
 </div>
 <script>
@@ -6026,6 +6134,11 @@ window.SyccoroGuiado = (function(){
 
   function denegar(texto, conLogin){
     msg.textContent = texto;
+    /* v0.6.19 · llega un diseño compartido: al entrar se abre; y quien no es profesional puede verlo como particular */
+    var codD = (typeof disenoCompartidoPendiente === 'function') ? disenoCompartidoPendiente() : null;
+    var gd = document.getElementById('gateDiseno');
+    if(gd){ gd.hidden = !codD; if(codD) gd.href = 'configurador-particular.html#d=' + codD; }
+    if(codD && conLogin) msg.textContent = texto + ' Al entrar se abrirá el diseño que os han compartido.';
     btn.hidden = !conLogin;
     gate.hidden = false;
   }

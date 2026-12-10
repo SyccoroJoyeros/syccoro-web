@@ -14,7 +14,10 @@
 <meta property="og:url" content="https://syccorojoyeros.github.io/syccoro-web/catalogo.html">
 <meta name="twitter:card" content="summary_large_image">
 <!-- ============================================================
-   CATÁLOGO PÚBLICO · catalogo.html · v0.1.11
+   CATÁLOGO PÚBLICO · catalogo.html · v0.1.12
+   v0.1.12 (10/12): SIN MURO DE REGISTRO. El configurador particular (v0.5.15) deja diseñar sin cuenta, con límite
+   (Jorge, 10/12), así que tocar un modelo lleva a cualquiera al configurador con ese modelo y esa combinación;
+   antes, sin cuenta, salía «Cread vuestra cuenta gratuita». El aviso sigue en la página sin usarse.
    v0.1.11 (10/12): FILTRO POR DETALLES (Jorge: separar bordes de biseles): lisas, 1/2/3 líneas, diagonal,
    banda rebajada, bisel, bordes suaves/planos/redondos y escalón, además del perfil. Solo salen los botones
    que tienen modelos. El buscador también encuentra esos nombres. 191 pasa a «Plano con bordes redondos»
@@ -649,21 +652,18 @@ function cardModelo(m){
   return card;
 }
 function elegirModelo(num, cb){
-  if(usuarioOk){
-    /* v0.1.4 · cada perfil a SU herramienta, y los dos con el modelo ya
-       cargado. El PRO lee el ancla desde su v0.5.10 (antes solo entendía
-       #guiado, por eso la v0.1.3 se lo ahorraba). */
-    /* v0.1.6 · y con la combinación puesta, si es la que se está viendo. Los
-       dos configuradores la aplican con setCampo(), que pasa por normalizar():
-       si el modelo no admitiera algo, se corrige solo. */
-    location.href = (esProfesional ? 'configurador-pro.html' : 'configurador-particular.html')
-                  + '#modelo=' + num
-                  + (cb ? '&a=' + cb.a + '&c=' + cb.c + '&x=' + cb.x : '');
-    return;
-  }
-  var bg=document.getElementById('avisoBg');
-  document.getElementById('avisoEntrar').href='login.html?de=configurador';
-  bg.classList.add('open');
+  /* v0.1.12 · todos al configurador, también sin cuenta: el particular deja diseñar sin ella, con límite (Jorge,
+     10/12). Hasta la v0.1.11, sin cuenta se abría aquí el aviso «Cread vuestra cuenta gratuita» (#avisoBg, que
+     sigue en la página sin usarse). */
+  /* v0.1.4 · cada perfil a SU herramienta, y los dos con el modelo ya
+     cargado. El PRO lee el ancla desde su v0.5.10 (antes solo entendía
+     #guiado, por eso la v0.1.3 se lo ahorraba). */
+  /* v0.1.6 · y con la combinación puesta, si es la que se está viendo. Los
+     dos configuradores la aplican con setCampo(), que pasa por normalizar():
+     si el modelo no admitiera algo, se corrige solo. */
+  location.href = ((usuarioOk && esProfesional) ? 'configurador-pro.html' : 'configurador-particular.html')
+                + '#modelo=' + num
+                + (cb ? '&a=' + cb.a + '&c=' + cb.c + '&x=' + cb.x : '');
 }
 document.getElementById('avisoSeguir').addEventListener('click', function(){
   document.getElementById('avisoBg').classList.remove('open');
