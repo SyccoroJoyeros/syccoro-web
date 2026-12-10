@@ -14,7 +14,12 @@
 <meta property="og:url" content="https://syccorojoyeros.github.io/syccoro-web/catalogo.html">
 <meta name="twitter:card" content="summary_large_image">
 <!-- ============================================================
-   CATÁLOGO PÚBLICO · catalogo.html · v0.1.10
+   CATÁLOGO PÚBLICO · catalogo.html · v0.1.11
+   v0.1.11 (10/12): FILTRO POR DETALLES (Jorge: separar bordes de biseles): lisas, 1/2/3 líneas, diagonal,
+   banda rebajada, bisel, bordes suaves/planos/redondos y escalón, además del perfil. Solo salen los botones
+   que tienen modelos. El buscador también encuentra esos nombres. 191 pasa a «Plano con bordes redondos»
+   (nombre de Alianza Arte). Datos: Drive, Visor 3D → «Modelos · perfiles y bordes». Sin foto: «Visualización no
+   disponible» (antes «Imagen pendiente»; auditoría del 9/12).
    v0.1.10 (10/12): SIN DEPENDER DEL CURSOR (auditoría del 9/12). El texto ya no dice «pasad el
    cursor»: se toca o se pulsa un modelo, y con ratón o teclado (al llegar con el tabulador)
    va enseñando combinaciones, como al pasar el ratón. Con «reducir movimiento» enseña una sola
@@ -121,6 +126,10 @@ h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
   font-family:inherit;font-size:.85rem;font-weight:600;padding:8px 15px;border-radius:999px;cursor:pointer;
   transition:.15s;display:inline-flex;align-items:center;gap:7px}
 .filtros button:hover{border-color:var(--oro)}
+/* v0.1.11 · rótulos y fila de detalles en una sola línea que se desliza (no ocupa media pantalla en el móvil) */
+.filtros-lbl{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gris,#6B7280);margin:0 0 7px;font-weight:600}
+.filtros-d{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:6px}
+.filtros-d button{flex:0 0 auto;font-size:.8rem;padding:7px 13px}
 .filtros button[aria-pressed="true"]{background:var(--az);color:#fff;border-color:var(--az)}
 .catf-svg{width:26px;display:inline-flex;pointer-events:none}
 .catf-svg svg{width:100%;height:auto}
@@ -194,12 +203,15 @@ footer{border-top:1px solid var(--linea);padding:22px;text-align:center;font-siz
     <span>Estás viendo el <b>modelo <span id="avisoModeloNum">—</span></b>, el que has escaneado en la joyería.</span>
     <button type="button" id="avisoModeloTodo">Ver el catálogo entero</button>
   </div>
+  <p class="filtros-lbl" aria-hidden="true">Perfil</p>
   <div class="filtros" id="filtros" role="group" aria-label="Filtrar por perfil">
     <button data-pf="" aria-pressed="true">Todos</button>
     <button data-pf="Media caña" aria-pressed="false">Media caña</button>
     <button data-pf="Gota" aria-pressed="false">Gota</button>
     <button data-pf="Plano" aria-pressed="false">Plano</button>
   </div>
+  <p class="filtros-lbl" aria-hidden="true">Detalles</p>
+  <div class="filtros filtros-d" id="filtrosD" role="group" aria-label="Filtrar por detalles"></div>
   <div class="grid" id="grid"></div>
 </main>
 
@@ -392,7 +404,7 @@ const MODELOS = [
   {num:"163", familia:"Plano"},
   {num:"170", familia:"Plano"},
   {num:"176", familia:"Plano"},
-  {num:"191", familia:"Gota con bordes en escalón"},
+  {num:"191", familia:"Plano con bordes redondos"},
   {num:"196", familia:"Plano"},
   {num:"199", familia:"Plano"},
   {num:"200", familia:"Media caña"},
@@ -581,6 +593,12 @@ function colorT(cod){ return String(cod).split('').map(function(ch){ return COLO
 function capCombo(cb){ return anchoT(cb.a)+' mm · '+colorT(cb.c)+' · '+(ACABADOS[cb.x]||cb.x); }
 
 var filtro='';
+/* v0.1.11 · DETALLES de cada modelo (perfil aparte): lisas, líneas, diagonal, banda rebajada, bisel y bordes.
+   Clasificación del 10/12 (Drive: Visor 3D → «Modelos · perfiles y bordes»); Jorge la irá corrigiendo. */
+var DETALLE = {"040":["lisa"],"050":["banda"],"060":["l2"],"061":["diagonal"],"063":["l2"],"064":["l1"],"065":["l1"],"066":["l2"],"067":["l1"],"068":["lisa"],"069":["escalon"],"070":["escalon"],"071":["l1"],"074":["suaves"],"075":["escalon"],"077":["l1"],"078":["lisa"],"079":["lisa"],"080":["banda"],"081":["diagonal","bisel"],"082":["diagonal"],"083":["l1"],"084":["diagonal"],"090":["l2"],"091":["l2"],"092":["l2"],"093":["l2"],"096":["bisel"],"097":["l1"],"098":["bisel"],"099":["l1"],"163":["diagonal"],"170":["l2"],"176":["l1"],"191":["redondos"],"196":["l3"],"199":["l2"],"200":["l2"],"301":["diagonal"],"302":["diagonal"],"304":["diagonal"],"312":["l3"],"323":["banda"],"330":["lisa"],"331":["lisa"],"332":["lisa"],"340":["lisa"],"341":["lisa"],"342":["lisa"],"344":["lisa"],"346":["lisa"],"347":["lisa"],"348":["lisa"],"349":["lisa"],"350":["escalon"],"351":["escalon"],"352":["escalon"],"360":["suaves"],"362":["suaves"],"370":["lisa"],"373":["lisa"],"393":["lisa"],"400":["lisa"],"491":["l1"],"590":["l2"],"592":["l2"],"593":["l2"],"597":["l1"],"601":["l2"]};
+var DET_TXT = [['lisa','Lisas','lisa lisas liso'],['l1','1 línea','1 linea una linea'],['l2','2 líneas','2 lineas dos lineas'],['l3','3 líneas','3 lineas tres lineas'],['diagonal','Diagonal','diagonal oblicua'],['banda','Banda rebajada','banda rebajada'],['bisel','Bisel','bisel biselado'],['suaves','Bordes suaves','borde bordes suave suaves'],['planos','Bordes planos','borde bordes plano planos'],['redondos','Bordes redondos','borde bordes redondo redondos'],['escalon','Escalón','escalon escalones']];
+var filtroD = '';
+function textoDetalle(n){ var t=DETALLE[n]||[]; return DET_TXT.filter(function(d){ return t.indexOf(d[0])!==-1; }).map(function(d){ return d[2]; }).join(' '); }
 /* v0.1.6 · en una pantalla táctil un toque puede disparar mouseenter y click
    a la vez. Sin esta comprobación, un toque en el móvil abriría una
    combinación que nadie ha llegado a ver. */
@@ -590,7 +608,7 @@ function cardModelo(m){
   var card=document.createElement('button');
   card.className='card'; card.type='button'; card.setAttribute('data-num', m.num);
   card.innerHTML='<div class="thumb"><img decoding="async" loading="lazy" alt="Modelo '+escC(m.num)+'">'   /* v0.1.7 · 47 fotos (69 desde la v0.1.8): cada una al verse */
-    +'<div class="ph"><b>Imagen pendiente</b></div></div>'
+    +'<div class="ph"><b>Visualización no disponible</b></div></div>'
     +'<div class="meta"><span><b>Modelo '+escC(m.num)+'</b><span>'+escC(m.familia)+((IMG[m.num] && IMG[m.num].v) ? ' · imagen 3D' : '')+'</span></span>'   /* v0.1.8 */
     +'<span class="mboceto" aria-hidden="true">'+bocetoPerfil(m.perfil,false,1.0)+'</span></div>'
     +'<div class="combi"></div>';
@@ -660,8 +678,9 @@ function pintar(){
   var toks=q.split(/\s+/).filter(Boolean);
   var lista=MODELOS.filter(function(m){
     if(filtro && m.perfil!==filtro) return false;
+    if(filtroD && (DETALLE[m.num]||[]).indexOf(filtroD)===-1) return false;   /* v0.1.11 */
     if(toks.length){
-      var hay=norm(m.num+' '+m.familia+' '+m.perfil);
+      var hay=norm(m.num+' '+m.familia+' '+m.perfil+' '+textoDetalle(m.num));
       if(!toks.every(function(t){ return hay.indexOf(t)!==-1; })) return false;
     }
     return true;
@@ -716,6 +735,18 @@ document.querySelectorAll('#filtros button').forEach(function(b){
     pintar();
   });
 });
+(function(){   /* v0.1.11 · botones de detalles: solo los que tienen modelos */
+  var cont=document.getElementById('filtrosD'), cuenta={};
+  MODELOS.forEach(function(m){ (DETALLE[m.num]||[]).forEach(function(t){ cuenta[t]=(cuenta[t]||0)+1; }); });
+  var h='<button type="button" data-fd="" aria-pressed="true">Todos los detalles</button>';
+  DET_TXT.forEach(function(d){ if(cuenta[d[0]]) h+='<button type="button" data-fd="'+d[0]+'" aria-pressed="false">'+d[1]+'</button>'; });
+  cont.innerHTML=h;
+  cont.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
+    filtroD=b.dataset.fd;
+    cont.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', String(x===b)); });
+    pintar();
+  }); });
+})();
 pintar();
 verModeloDelAncla();   /* v0.1.5 · después del primer pintado */
 </script>
