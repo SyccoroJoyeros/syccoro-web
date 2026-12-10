@@ -13,7 +13,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   PANEL DE ADMINISTRACIÓN · admin.html · v0.6.7
+   PANEL DE ADMINISTRACIÓN · admin.html · v0.6.8
+   v0.6.8 (10/12): HISTORIAL DE CAMBIOS (auditoría del 9/12: «registrar quién cambia tarifas o
+   roles, confirmar cambios y conservar historial»). Pestaña «Historial»: cada cambio de tarifas,
+   de la cotización del oro y del acceso de una cuenta, con quién, cuándo y qué valores (las 200
+   últimas, en config/historialAdmin). Al guardar tarifas: la confirmación dice qué cambia; las
+   anteriores se copian en config/tarifasCopia_<fecha> en el mismo lote y se pueden volver a cargar
+   en el formulario; si otro dispositivo las cambió mientras tanto, no se guarda y se avisa. Todo en
+   `config` (solo administrador en las reglas publicadas): no hace falta tocar las reglas.
    v0.6.7 (09/12): COMBINADOS CON NOMBRE. Brillo con cada matizado (BD, BR, BN,
    BL, BH) y cada matizado con brillo (DB, RB, NB, LB, HB), como en los
    configuradores v0.6.5 y v0.5.5: antes se pintaba la letra sola.
@@ -227,6 +234,19 @@ main.on{display:block}
 .acciones button:disabled{opacity:.5;cursor:not-allowed}
 .vacio{text-align:center;color:var(--gris);padding:50px 20px;background:#fff;border:1px dashed var(--linea)}
 .aviso{margin-top:18px;padding:11px 15px;font-size:.86rem;border-left:3px solid var(--oro);background:#fff;display:none}
+/* v0.6.8 · Historial de cambios */
+#panelHistorial .t-sec p{font-size:.9rem;color:var(--gris);line-height:1.6;margin-bottom:12px}
+.h-ent{background:#fff;border:1px solid var(--linea);border-left:3px solid var(--oro);padding:13px 15px;margin-top:12px}
+.h-cab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.h-tipo{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--az-noche)}
+.h-cab time{font-size:.78rem;color:var(--gris)}
+.h-res{margin:6px 0 2px;font-size:.92rem;color:var(--tinta,#1E1E1E);line-height:1.5}
+.h-quien{font-size:.78rem;color:var(--gris)}
+.h-ent details{margin-top:8px;font-size:.84rem}
+.h-ent summary{cursor:pointer;color:var(--az-noche);font-weight:600}
+.h-ent ul{margin:8px 0 0 18px;line-height:1.6;color:var(--tinta,#1E1E1E)}
+.h-ent .btn-borde{margin-top:10px}
+.h-vacio{color:var(--gris);font-size:.9rem;line-height:1.6}
 /* v0.3 · Avisos en el móvil */
 #panelAvisos .t-sec p{font-size:.9rem;color:var(--gris);line-height:1.6;margin-bottom:12px}
 #panelAvisos .t-sec p:last-of-type{margin-bottom:0}
@@ -385,6 +405,7 @@ main.on{display:block}
       <button class="tab" data-filtro="pedidos" type="button">Pedidos</button>
       <button class="tab" data-filtro="tarifas" type="button">Tarifas</button>
       <button class="tab" data-filtro="avisos" type="button">Avisos</button>
+      <button class="tab" data-filtro="historial" type="button">Historial</button>
     </div>
 
     <div class="buscador">
@@ -453,6 +474,15 @@ main.on{display:block}
     </div>
 
     <!-- ============ Pestaña Tarifas ============ -->
+    <!-- ============ Pestaña Historial (v0.6.8) ============ -->
+    <div id="panelHistorial" style="display:none">
+      <div class="t-sec">
+        <h3>Historial de cambios</h3>
+        <p>Quién ha cambiado las tarifas, la cotización del oro o el acceso de una cuenta, y cuándo. Antes de guardar unas tarifas nuevas se guarda una copia de las anteriores: se puede cargar en el formulario para revisarla y, si hace falta, volver a guardarla.</p>
+        <div id="histLista"><div class="cargando">Cargando historial…</div></div>
+      </div>
+    </div>
+
     <div id="panelTarifas" style="display:none">
 
       <div class="t-fino">
@@ -747,6 +777,8 @@ function cambiaRol(uid, nuevoRol, btnEl){
 
   db.collection('usuarios').doc(uid).update({ rol: nuevoRol })
     .then(function(){
+      registrarCambio('rol', (nuevoRol === 'profesional' ? 'Acceso profesional aprobado: ' : nuevoRol === 'rechazado' ? 'Acceso revocado o rechazado: ' : 'Rol cambiado: ')
+        + quien + (c && c.email && c.email !== quien ? ' (' + c.email + ')' : ''), [{ e: 'Rol', a: c ? (c.rol || null) : null, d: nuevoRol }]);   /* v0.6.8 */
       /* Al aprobar, se envía al profesional su email de bienvenida
          (vía colección "mail"). Si fallara, no bloquea la aprobación. */
       if(nuevoRol === 'profesional' && c && c.email){
@@ -890,12 +922,18 @@ function tLee(id){
 
 function cargarTarifas(){
   db.collection('tarifas').doc('actual').get().then(function(snap){
+    TARIFAS_CARGADAS = snap.exists ? snap.data() : null;   /* v0.6.8 */
     if(!snap.exists){
       document.getElementById('tFecha').textContent = 'Sin tarifas guardadas todavía: usa la caja de carga de abajo para la primera puesta en marcha.';
       return;
     }
     const d = snap.data();
     rellenarTarifas(d);
+    if(COPIA_PENDIENTE){   /* v0.6.8 · copia pedida desde el historial: al formulario, sin guardar */
+      rellenarTarifas(COPIA_PENDIENTE.tarifas);
+      avisa('Cargadas en el formulario las tarifas guardadas el ' + new Date(COPIA_PENDIENTE.guardada || 0).toLocaleString('es-ES') + '. Revísalas y pulsa «Guardar todas las tarifas» si quieres volver a ellas.', 'ok');
+      COPIA_PENDIENTE = null;
+    }
     document.getElementById('tFecha').textContent = 'Última actualización: ' + (d.actualizado ? new Date(d.actualizado).toLocaleString('es-ES') : '—');
   }).catch(function(err){
     avisa('No se pudieron cargar las tarifas: ' + err.message, 'error');
@@ -952,11 +990,14 @@ function rellenarTarifas(d){
 function guardarFino(){
   const fino = tLee('tFino');
   if(fino==null || fino<=0){ avisa('Escribe una cotización válida del oro fino.', 'error'); return; }
-  if(!confirm('¿Confirmar la cotización del oro fino a ' + String(fino).replace('.',',') + ' €/g?\n\nAfecta a los precios de toda la web.')) return;
+  const finoAntes = (TARIFAS_CARGADAS && TARIFAS_CARGADAS.oro) ? TARIFAS_CARGADAS.oro.fino : null;   /* v0.6.8 */
+  if(finoAntes === fino){ avisa('La cotización ya es ' + numTxt(fino) + ' €/g: no hay nada que guardar.', 'ok'); return; }
+  if(!confirm('¿Cambiar la cotización del oro fino' + (finoAntes != null ? ' de ' + numTxt(finoAntes) : '') + ' a ' + String(fino).replace('.',',') + ' €/g?\n\nAfecta a los precios de toda la web. Queda anotado en el historial.')) return;
   db.collection('tarifas').doc('actual').set(
     { oro: { fino: fino }, actualizado: new Date().toISOString() },
     { merge: true }
   ).then(function(){
+    registrarCambio('cotizacion', 'Cotización del oro fino: ' + numTxt(finoAntes) + ' → ' + numTxt(fino) + ' €/g', [{ e: 'Cotización del oro fino', a: finoAntes, d: fino }]);   /* v0.6.8 */
     avisa('Cotización del oro fino guardada: ' + String(fino).replace('.',',') + ' €/g.', 'ok');
     cargarTarifas();
   }).catch(function(err){ avisa('No se pudo guardar: ' + err.message, 'error'); });
@@ -993,10 +1034,31 @@ function guardarTarifas(){
     avisa('Faltan valores o no son números: ' + faltan[0] + (faltan.length>1 ? ' (y '+(faltan.length-1)+' más)' : '') + '.', 'error');
     return;
   }
-  if(!confirm('¿Guardar TODAS las tarifas?\n\nCotización del oro: ' + String(doc.oro.fino).replace('.',',') + ' €/g.\nAfectan a los precios de toda la web.')) return;
-  db.collection('tarifas').doc('actual').set(doc).then(function(){
-    avisa('Tarifas guardadas correctamente.', 'ok');
-    cargarTarifas();
+  /* v0.6.8 · antes de escribir se leen las tarifas de la base: si otro dispositivo las cambió desde que se
+     abrió esta pestaña, no se pisa su cambio. La pregunta dice qué valores cambian; las anteriores se copian
+     en config/tarifasCopia_<fecha> en el mismo lote, y el cambio queda en el historial. */
+  db.collection('tarifas').doc('actual').get().then(function(snap){
+    const enBase = snap.exists ? snap.data() : null;
+    const marca = function(x){ return x ? String(x.actualizado || '') : '(ninguna)'; };
+    if(marca(enBase) !== marca(TARIFAS_CARGADAS)){
+      avisa('Las tarifas se han cambiado en otro dispositivo desde que abriste esta pestaña. No se ha guardado nada: vuelve a abrir «Tarifas» para cargar las de ahora y repite tu cambio.', 'error');
+      return;
+    }
+    const cambios = cambiosTarifas(enBase, doc);
+    if(enBase && !cambios.length){ avisa('No has cambiado ningún valor: no hay nada que guardar.', 'ok'); return; }
+    const n = cambios.length;
+    if(!confirm(enBase
+        ? '¿Guardar ' + n + ' cambio' + (n !== 1 ? 's' : '') + ' en las tarifas?\n\n' + listaCambiosTxt(cambios, 12) + '\n\nAfectan a los precios de toda la web. Las tarifas de ahora se guardan en el historial.'
+        : '¿Guardar las tarifas por primera vez?\n\nCotización del oro: ' + String(doc.oro.fino).replace('.',',') + ' €/g.\nAfectan a los precios de toda la web.')) return;
+    const ts = Date.now(), copiaId = enBase ? 'tarifasCopia_' + ts : null;
+    const lote = db.batch();
+    if(copiaId) lote.set(db.collection('config').doc(copiaId), { tarifas: enBase, guardada: ts, por: quienSoy() });
+    lote.set(db.collection('tarifas').doc('actual'), doc);
+    return lote.commit().then(function(){
+      registrarCambio('tarifas', enBase ? n + ' cambio' + (n !== 1 ? 's' : '') + ' en las tarifas' : 'Primera carga de las tarifas', enBase ? cambios : null, copiaId);
+      avisa('Tarifas guardadas correctamente.', 'ok');
+      cargarTarifas();
+    });
   }).catch(function(err){ avisa('No se pudo guardar: ' + err.message, 'error'); });
 }
 
@@ -1423,6 +1485,100 @@ document.querySelectorAll('#pedFiltros .ped-fbtn').forEach(function(b){
   });
 });
 
+/* ============ v0.6.8 · Historial de cambios ============
+   Auditoría del 9/12: «registrar quién cambia tarifas o roles, confirmar cambios y conservar
+   historial». Cada cambio de tarifas, de la cotización del oro o del rol de una cuenta deja una
+   entrada en config/historialAdmin (las 200 últimas), con quién, cuándo y qué valores cambiaron.
+   Al guardar tarifas, las anteriores se copian en config/tarifasCopia_<fecha> en el mismo lote
+   (o se guardan las dos cosas o ninguna) y se pueden volver a cargar en el formulario. Si otro
+   dispositivo cambió las tarifas mientras esta pestaña estaba abierta, no se guarda nada y se
+   avisa (antes, el último en guardar pisaba sin saberlo el cambio del otro). */
+var HIST_DOC = 'historialAdmin', HIST_MAX = 200, TARIFAS_CARGADAS = null, COPIA_PENDIENTE = null;
+function quienSoy(){ return (auth.currentUser && auth.currentUser.email) || '—'; }
+function numTxt(v){ return v == null ? '—' : String(v).replace('.', ','); }
+function registrarCambio(tipo, resumen, cambios, copia){
+  var e = { ts: Date.now(), quien: quienSoy(), tipo: tipo, resumen: String(resumen || '').slice(0, 300) };
+  if(cambios && cambios.length){ e.cambios = cambios.slice(0, 60); if(cambios.length > 60) e.mas = cambios.length - 60; }
+  if(copia) e.copia = copia;
+  var ref = db.collection('config').doc(HIST_DOC);
+  return ref.get().then(function(s){
+    var d = s.exists ? (s.data() || {}) : {};
+    var prev = Array.isArray(d.entradas) ? d.entradas : [];
+    return ref.set({ entradas: [e].concat(prev).slice(0, HIST_MAX), actualizado: e.ts });
+  }).catch(function(err){ console.warn('Historial: no se pudo anotar el cambio:', err && err.message); });
+}
+function planoTarifas(d){
+  var o = {};
+  (function rec(x, ruta){
+    if(x && typeof x === 'object' && !Array.isArray(x)){
+      Object.keys(x).forEach(function(k){ if(ruta === '' && k === 'actualizado') return; rec(x[k], ruta ? ruta + '.' + k : k); });
+    } else if(ruta) o[ruta] = x;
+  })(d || {}, '');
+  return o;
+}
+function etiquetaRuta(r){
+  var p = r.split('.');
+  function lab(arr, k){ for(var i = 0; i < arr.length; i++) if(String(arr[i][0]) === k) return arr[i][1]; return k; }
+  try{
+    if(p[0] === 'oro') return p[1] === 'fino' ? 'Cotización del oro fino' : 'Oro · ' + lab(T_FACT, p[1]);
+    if(p[0] === 'hechuras') return 'Hechura ' + lab(T_HECH, p[1]) + ' · ' + lab(T_HECH_COLS, p[2]);
+    if(p[0] === 'suplementos') return lab(T_SUP, p[1]);
+    if(p[0] === 'grabados') return 'Grabado ' + lab(T_GRAB, p[1]);
+    if(p[0] === 'plata') return (p[1] === 'bi' ? 'Plata bicolor ' : 'Plata un color ') + lab(T_PLATA_FILAS, p[2]) + ' · ' + lab(T_PLATA_COLS, p[3]);
+    if(p[0] === 'engastes') return 'Engaste ' + lab(T_ENG, p[1]) + ' · ' + lab(T_ENG_COLS, p[2]);
+  }catch(e){}
+  return r;
+}
+function cambiosTarifas(viejo, nuevo){
+  var a = planoTarifas(viejo), b = planoTarifas(nuevo), out = [];
+  Object.keys(b).forEach(function(k){ if(a[k] !== b[k]) out.push({ e: etiquetaRuta(k), a: (k in a) ? a[k] : null, d: b[k] }); });
+  Object.keys(a).forEach(function(k){ if(!(k in b)) out.push({ e: etiquetaRuta(k), a: a[k], d: null }); });
+  return out;
+}
+function listaCambiosTxt(cambios, max){
+  return cambios.slice(0, max).map(function(c){ return '· ' + c.e + ': ' + numTxt(c.a) + ' → ' + numTxt(c.d); }).join('\n') +
+    (cambios.length > max ? '\n… y ' + (cambios.length - max) + ' más' : '');
+}
+var TIPO_TXT = { tarifas: 'Tarifas', cotizacion: 'Cotización del oro', rol: 'Acceso de una cuenta' };
+function histInit(){
+  var cont = document.getElementById('histLista');
+  cont.innerHTML = '<div class="cargando">Cargando historial…</div>';
+  db.collection('config').doc(HIST_DOC).get().then(function(s){
+    var d = s.exists ? (s.data() || {}) : {};
+    var ent = Array.isArray(d.entradas) ? d.entradas : [];
+    if(!ent.length){
+      cont.innerHTML = '<p class="h-vacio">Todavía no hay cambios anotados. Desde el 10/12/2026 queda aquí cada cambio de tarifas, de la cotización del oro y del acceso de las cuentas.</p>';
+      return;
+    }
+    cont.innerHTML = ent.map(function(e){
+      var f = new Date(e.ts || 0);
+      var cambios = Array.isArray(e.cambios) ? e.cambios : [];
+      return '<article class="h-ent">' +
+        '<div class="h-cab"><span class="h-tipo">' + esc(TIPO_TXT[e.tipo] || e.tipo || '') + '</span>' +
+        '<time datetime="' + esc(f.toISOString()) + '">' + esc(f.toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })) + '</time></div>' +
+        '<p class="h-res">' + esc(e.resumen || '') + '</p>' +
+        '<div class="h-quien">por ' + esc(e.quien || '—') + '</div>' +
+        (cambios.length ? '<details><summary>Ver ' + (cambios.length + (e.mas || 0)) + ' cambio' + ((cambios.length + (e.mas || 0)) !== 1 ? 's' : '') + '</summary><ul>' +
+          cambios.map(function(c){ return '<li>' + esc(c.e) + ': ' + esc(numTxt(c.a)) + ' → ' + esc(numTxt(c.d)) + '</li>'; }).join('') +
+          (e.mas ? '<li>… y ' + e.mas + ' más</li>' : '') + '</ul></details>' : '') +
+        (e.copia ? '<button type="button" class="btn-borde" data-copia="' + esc(e.copia) + '">Cargar en el formulario las tarifas de antes de este cambio</button>' : '') +
+        '</article>';
+    }).join('');
+    cont.querySelectorAll('[data-copia]').forEach(function(b){ b.addEventListener('click', function(){ cargarCopia(b.dataset.copia, b); }); });
+  }).catch(function(err){
+    cont.innerHTML = '<p class="h-vacio">No se pudo cargar el historial (' + esc((err && (err.code || err.message)) || 'error') + ').</p>';
+  });
+}
+function cargarCopia(id, btn){
+  if(btn) btn.disabled = true;
+  db.collection('config').doc(id).get().then(function(s){
+    if(btn) btn.disabled = false;
+    if(!s.exists || !(s.data() || {}).tarifas){ avisa('Esa copia de las tarifas ya no está.', 'error'); return; }
+    COPIA_PENDIENTE = { tarifas: s.data().tarifas, guardada: s.data().guardada };
+    document.querySelector('.tab[data-filtro="tarifas"]').click();   /* cargarTarifas() la pone en el formulario */
+  }).catch(function(err){ if(btn) btn.disabled = false; avisa('No se pudo leer la copia: ' + err.message, 'error'); });
+}
+
 /* ============ Filtros y buscador ============ */
 document.querySelectorAll('.tab').forEach(function(t){
   t.addEventListener('click', function(){
@@ -1430,13 +1586,16 @@ document.querySelectorAll('.tab').forEach(function(t){
     t.classList.add('act');
     filtroActual = t.dataset.filtro;
     var esTarifas = (filtroActual === 'tarifas'), esAvisos = (filtroActual === 'avisos'), esPedidos = (filtroActual === 'pedidos');
-    var esPanel = esTarifas || esAvisos || esPedidos;
+    var esHistorial = (filtroActual === 'historial');   /* v0.6.8 */
+    var esPanel = esTarifas || esAvisos || esPedidos || esHistorial;
     document.querySelector('.buscador').style.display = esPanel ? 'none' : '';
     document.getElementById('lista').style.display    = esPanel ? 'none' : '';
     document.getElementById('panelTarifas').style.display = esTarifas ? 'block' : 'none';
     document.getElementById('panelAvisos').style.display  = esAvisos  ? 'block' : 'none';
     document.getElementById('panelPedidos').style.display = esPedidos ? 'block' : 'none';
+    document.getElementById('panelHistorial').style.display = esHistorial ? 'block' : 'none';
     if(esTarifas) cargarTarifas();
+    else if(esHistorial) histInit();
     else if(esAvisos) avInit();
     else if(esPedidos) pedInit();
     else pintaLista();

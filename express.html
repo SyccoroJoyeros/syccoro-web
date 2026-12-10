@@ -2,7 +2,11 @@
 <html lang="es">
 <head>
 <!-- ============================================================
-   ALIANZAS EXPRESS · express.html · v0.5.11
+   ALIANZAS EXPRESS · express.html · v0.5.12
+   v0.5.12 (10/12): SEMÁFORO CON LOS NOMBRES DE LA AUDITORÍA DEL 9/12: «Disponible», «Disponibilidad
+   limitada» y «Consultar próxima disponibilidad» (antes «Últimas unidades» y «En fabricación»: una talla
+   sin stock no siempre está en fabricación). En la rejilla, «Disponible», «Limitada» y «Consultar», con
+   el nombre completo para los lectores de pantalla; bajo la leyenda, a quién consultar. Sin cantidades.
    v0.5.11 (09/12): CONFIRMACIÓN ACCESIBLE (auditoría del 9/12). En lugar del confirm del navegador,
    un diálogo con las tallas, las unidades y el resumen (los mismos importes orientativos que el
    correo), que la disponibilidad se confirma al preparar el pedido y las condiciones del servicio.
@@ -172,6 +176,9 @@ h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
 /* Leyenda */
 .leyenda{display:flex;gap:18px;flex-wrap:wrap;font-size:.82rem;color:var(--gris);margin:0 2px 12px}
 .leyenda span{display:inline-flex;align-items:center;gap:6px}
+.ley-nota{font-size:.8rem;color:var(--gris);margin:-4px 2px 12px;line-height:1.5}   /* v0.5.12 */
+.ley-nota a{color:var(--az-noche,#123781);font-weight:600}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .pto{width:10px;height:10px;border-radius:50%;display:inline-block}
 .pto.ok{background:var(--verde)} .pto.low{background:var(--ambar)} .pto.out{background:var(--rojo)}
 
@@ -328,9 +335,10 @@ h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
   <!-- Leyenda + tallas -->
   <div class="leyenda">
     <span><i class="pto ok"></i> Disponible</span>
-    <span><i class="pto low"></i> Últimas unidades</span>
-    <span><i class="pto out"></i> En fabricación</span>
+    <span><i class="pto low"></i> Disponibilidad limitada</span>
+    <span><i class="pto out"></i> Consultar próxima disponibilidad</span>
   </div>
+  <p class="ley-nota">Para las tallas en «Consultar», os decimos cuándo vuelven a estar disponibles: <a href="https://wa.me/34630929787" target="_blank" rel="noopener">WhatsApp o teléfono 630&nbsp;929&nbsp;787</a>.</p>
   <div class="tarjeta tallas" id="gridTallas">
     <div class="res-vacio" style="grid-column:1/-1">Cargando disponibilidad…</div>
   </div>
@@ -446,7 +454,10 @@ function estadosDesdeUnidades(){
   return m;
 }
 function etiqueta(cl){
-  return cl === 'ok' ? 'Disponible' : (cl === 'low' ? 'Últimas unidades' : 'En fabricación');
+  return cl === 'ok' ? 'Disponible' : (cl === 'low' ? 'Disponibilidad limitada' : 'Consultar próxima disponibilidad');
+}
+function etiquetaCorta(cl){   /* v0.5.12 · la que cabe en la casilla; la completa va para los lectores de pantalla */
+  return cl === 'ok' ? 'Disponible' : (cl === 'low' ? 'Limitada' : 'Consultar');
 }
 
 /* v0.5.5 · El semáforo llega en vivo. Si una talla que estaba marcada pasa
@@ -464,8 +475,8 @@ function depurarPedido(){
   });
   if(!fuera.length) return;
   toast(fuera.length === 1
-    ? 'La talla ' + fuera[0] + ' ha pasado a fabricación y sale de tu pedido.'
-    : 'Las tallas ' + fuera.join(', ') + ' han pasado a fabricación y salen de tu pedido.');
+    ? 'La talla ' + fuera[0] + ' ya no tiene disponibilidad inmediata y sale de tu pedido.'
+    : 'Las tallas ' + fuera.join(', ') + ' ya no tienen disponibilidad inmediata y salen de tu pedido.');
 }
 
 /* ============ Rejilla de tallas ============ */
@@ -483,7 +494,7 @@ function pintarTallas(){
     var cel = document.createElement('div');
     cel.className = 'tcel ' + cl + (pedido[t] ? ' sel' : '');
     var html = '<div class="tnum">' + t + '</div>' +
-      '<div class="testado"><i class="pto ' + cl + '"></i>' + etiqueta(cl) + '</div>';
+      '<div class="testado"><i class="pto ' + cl + '"></i><span aria-hidden="true">' + etiquetaCorta(cl) + '</span><span class="sr">' + etiqueta(cl) + '</span></div>';
     if(esAdmin){
       html += '<div class="tstock"><input type="number" min="0" step="1" data-adm="' + t + '" value="' + unidades(t) + '" aria-label="Unidades talla ' + t + '"></div>';
     }
