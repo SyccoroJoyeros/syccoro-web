@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Catálogo de modelos · Syccoro</title>
-<meta name="description" content="Todos los modelos de alianzas Syccoro con buscador: media caña, plano y gota, en oro de 18K y 9K y plata de ley. Pasa el cursor para ver combinaciones.">
+<meta name="description" content="Todos los modelos de alianzas Syccoro con buscador: media caña, plano y gota, en oro de 18K y 9K y plata de ley. Elige un modelo y diséñalo en el configurador.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Syccoro Alianzas">
 <meta property="og:locale" content="es_ES">
@@ -14,7 +14,11 @@
 <meta property="og:url" content="https://syccorojoyeros.github.io/syccoro-web/catalogo.html">
 <meta name="twitter:card" content="summary_large_image">
 <!-- ============================================================
-   CATÁLOGO PÚBLICO · catalogo.html · v0.1.8
+   CATÁLOGO PÚBLICO · catalogo.html · v0.1.10
+   v0.1.10 (10/12): SIN DEPENDER DEL CURSOR (auditoría del 9/12). El texto ya no dice «pasad el
+   cursor»: se toca o se pulsa un modelo, y con ratón o teclado (al llegar con el tabulador)
+   va enseñando combinaciones, como al pasar el ratón. Con «reducir movimiento» enseña una sola
+   combinación, sin rotar. Las imágenes, iguales (la prueba con las del visor es la v0.1.9).
    v0.1.8 (09/12): LOS MODELOS DEL VISOR 3D SIN FOTOS DE FÁBRICA. 22
    modelos más, 69 en total (040, 068, 069, 074, 075, 077, 078, 079,
    090, 091, 092, 093, 096, 097, 098, 099, 170, 176, 191, 330, 373 y
@@ -182,7 +186,7 @@ footer{border-top:1px solid var(--linea);padding:22px;text-align:center;font-siz
   <div class="eyebrow">Catálogo completo</div>
   <h1>Todos nuestros modelos</h1>
   <p class="intro">Cada modelo se fabrica bajo pedido en toda la gama de anchuras, colores de oro y acabados.
-  Pasad el cursor por un modelo para ver combinaciones — y tocadlo para diseñarlo a vuestro gusto en el configurador.</p>
+  Tocad o pulsad un modelo para diseñarlo a vuestro gusto en el configurador. Con ratón o teclado, al pasar por él va enseñando combinaciones reales de color, ancho y acabado.</p>
 
   <div class="busca"><input type="search" id="q" placeholder="Buscar por número, familia o perfil… (ej.: 601, gota, escalón)" autocomplete="off"></div>
   <!-- v0.1.5 · solo aparece si se ha llegado con #modelo=NNN -->
@@ -581,6 +585,7 @@ var filtro='';
    a la vez. Sin esta comprobación, un toque en el móvil abriría una
    combinación que nadie ha llegado a ver. */
 var HAY_CURSOR = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
+var MENOS_MOV = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);   /* v0.1.10 */
 function cardModelo(m){
   var card=document.createElement('button');
   card.className='card'; card.type='button'; card.setAttribute('data-num', m.num);
@@ -601,9 +606,9 @@ function cardModelo(m){
     combiEl.textContent=''; comboActual=null;
   }
   porDefecto();
-  /* al pasar el cursor van rotando combinaciones */
+  /* al pasar el cursor van rotando combinaciones (v0.1.10 · y al llegar con el teclado) */
   var timer=null, ci=0, combos=combosModelo(m.num);
-  card.addEventListener('mouseenter', function(){
+  function arrancar(){
     if(!combos.length || timer) return;
     function paso(){
       var cb=combos[ci++ % combos.length];
@@ -612,12 +617,16 @@ function cardModelo(m){
       comboActual = HAY_CURSOR ? cb : null;
     }
     paso();
-    timer=setInterval(paso, 1100);
-  });
-  card.addEventListener('mouseleave', function(){
-    if(timer){ clearInterval(timer); timer=null; }
+    timer = MENOS_MOV ? -1 : setInterval(paso, 1100);   /* v0.1.10 · con «reducir movimiento», una sola */
+  }
+  function parar(){
+    if(timer){ if(timer !== -1) clearInterval(timer); timer=null; }
     porDefecto();
-  });
+  }
+  card.addEventListener('mouseenter', arrancar);
+  card.addEventListener('mouseleave', parar);
+  card.addEventListener('focus', arrancar);   /* v0.1.10 · teclado */
+  card.addEventListener('blur', parar);
   card.addEventListener('click', function(){ elegirModelo(m.num, comboActual); });
   return card;
 }
