@@ -6,7 +6,11 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Mis pedidos · Syccoro</title>
 <!-- ============================================================
-   MIS PEDIDOS · mis-pedidos.html · v0.3.7
+   MIS PEDIDOS · mis-pedidos.html · v0.3.8
+   v0.3.8 (10/12): FECHAS DE CADA PASO (auditoría del 9/12: «fechas confirmadas: recibido,
+   confirmado, en fabricación, enviado; distinguir anulado»). Bajo la cabecera de cada pedido,
+   «Recibido el …», y «Confirmado el …», «Enviado el …» o «Anulado el …» cuando constan
+   (creado, aceptadoEn, enviadoEn, anuladoEn: los mismos campos de siempre, nada nuevo).
    v0.3.7 (10/12): BUSCAR Y FILTRAR (auditoría del 9/12). Sobre las dos listas a la vez: buscar
    por nº de pedido, cliente (el nombre que la joyería puso), nota, modelo o referencia; estado;
    y fecha (último mes, 3 meses, año). Filtra lo ya descargado: ni una lectura más de Firestore.
@@ -167,6 +171,8 @@ a.serv:hover .abrir{background:var(--oro);border-color:var(--oro)}
 .ped-modo{background:#EEF1F8;color:#123781}
 .pm-pvp{background:#FDFBF6;color:#A06010;border:1px solid var(--oro-claro)}
 .ped-cli{font-size:.92rem;margin-top:6px}
+.ped-hitos{font-size:.8rem;color:var(--gris);margin-top:4px;line-height:1.5}   /* v0.3.8 */
+.ped-hitos .h-anu{color:var(--rojo,#B3261E)}
 .ped-tot{font-size:.92rem;margin-top:4px}
 .ped-tot .sec{color:var(--gris);font-size:.84rem;font-weight:400}
 .ped-lin{font-size:.92rem;margin-top:6px}
@@ -489,6 +495,17 @@ const REDES_SYCCORO = {
         ' · ' + d.toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' });
     }catch(e){ return ''; }
   }
+  /* v0.3.8 · las fechas que constan de cada paso, sin la hora (la de recepción ya va en la cabecera) */
+  function diaTxt(ts){
+    try{ const d = ts && ts.toDate ? ts.toDate() : null;
+      return d ? d.toLocaleDateString('es-ES', { day:'2-digit', month:'2-digit', year:'numeric' }) : ''; }catch(e){ return ''; }
+  }
+  function hitosDe(p){
+    const h = [['Recibido', p.creado, ''], ['Confirmado', p.aceptadoEn, ''], ['Enviado', p.enviadoEn, ''], ['Anulado', p.anuladoEn, 'h-anu']]
+      .map(function(x){ const t = diaTxt(x[1]); return t ? '<span class="' + x[2] + '">' + x[0] + ' el ' + esc(t) + '</span>' : ''; })
+      .filter(Boolean);
+    return h.length > 1 ? '<div class="ped-hitos">' + h.join(' · ') + '</div>' : '';
+  }
   function badgeEstado(e){
     const x = ESTADOS[e] || { txt: e || '—', cls: 'st-pend' };
     return '<span class="ped-est ' + x.cls + '">' + esc(x.txt) + '</span>';
@@ -599,7 +616,7 @@ const REDES_SYCCORO = {
       '<div class="ped-cab"><span class="ped-fecha"><b>' + esc(p.numero || '') + '</b> · ' +
         esc(fechaTxt(p.creado)) + '</span>' +
       '<span><span class="ped-modo' + (esPvp ? ' pm-pvp' : '') + '">' + (esPvp ? 'PVP' : 'PRO') +
-        '</span> ' + badgeEstado(p.estado) + '</span></div>' +
+        '</span> ' + badgeEstado(p.estado) + '</span></div>' + hitosDe(p) +
       (p.cliente ? '<div class="ped-cli">Cliente: ' + esc(p.cliente) + '</div>' : '') +
       '<div class="ped-tot">' + tot + '</div>' +
       (p.nota ? '<div class="ped-nota">📝 ' + esc(p.nota) + '</div>' : '') +
@@ -612,7 +629,7 @@ const REDES_SYCCORO = {
     const lin = (p.lineas || []).map(function(l){ return 'T' + l.talla + '×' + l.cant; }).join(' · ');
     return '<div class="ped-card">' +
       '<div class="ped-cab"><span class="ped-fecha"><b>' + esc(p.numero || '') + '</b> · ' +
-        esc(fechaTxt(p.creado)) + '</span>' + badgeEstado(p.estado) + '</div>' +
+        esc(fechaTxt(p.creado)) + '</span>' + badgeEstado(p.estado) + '</div>' + hitosDe(p) +
       '<div class="ped-lin">' + esc(lin) + ' — <b>' + (p.unidades || 0) +
         '</b> uds · media caña lisa · oro amarillo 18K</div>' +
       (p.nota ? '<div class="ped-nota">📝 ' + esc(p.nota) + '</div>' : '') +
