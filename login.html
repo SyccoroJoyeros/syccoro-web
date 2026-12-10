@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
 <!-- ============================================================
-   ACCESO · login.html · v0.3.6
+   ACCESO · login.html · v0.3.7
+   v0.3.7 (10/12 noche): «¿Has olvidado tu contraseña?» en un recuadro propio con su email; el mensaje no revela si
+   ese email tiene cuenta; correo no deseado, entrada con Google y «no recuerdo mi email»; un enlace por minuto.
    v0.3.6 (10/12 noche): AUDITORÍAS DEL 10/12 (noche, 2.ª tanda): iconos de la web; primera capa de protección de datos en «Ayudadnos a mejorar».
    Auditoría: (1) la solicitud pendiente que llega desde Express, el configurador PRO o Mis pedidos ya no vuelve a esa
    puerta (bucle): va a la portada; y un «profesional» sin estado aprobado se trata como pendiente, como las reglas.
@@ -146,6 +148,15 @@ input:focus{outline:none;border-color:var(--oro)}
 .legal{font-size:.76rem;color:var(--gris);margin-top:18px;line-height:1.5}
 .volver{display:block;text-align:center;margin-top:26px;font-size:.85rem;color:var(--gris)}
 .volver a{color:var(--az);font-weight:600}
+.lnk-olvido{background:none;border:none;padding:0;font:inherit;font-weight:600;color:var(--az);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.olvido{margin-top:14px;padding:16px;border:1px solid var(--linea);background:var(--marfil)}
+.olvido-txt{font-size:.88rem;color:var(--tinta);margin:0 0 4px;line-height:1.5}
+.olvido input{background:#fff}
+.btn-olvido{background:#fff;color:var(--az);border:1px solid var(--az);margin-top:14px}
+.btn-olvido:hover{background:var(--az);color:#fff}
+.btn-olvido:disabled{background:#fff;color:var(--gris);border-color:var(--linea);cursor:not-allowed}
+.olvido-nota{font-size:.8rem;color:var(--gris);margin:14px 0 0;line-height:1.5}
+.olvido-nota a{color:var(--az)}
 .check-row{display:flex;align-items:flex-start;gap:8px;margin-top:18px}
 .check-row input{width:auto;margin-top:3px}
 .check-row label{margin:0;text-transform:none;font-size:.82rem;letter-spacing:normal;color:var(--gris)}
@@ -195,7 +206,15 @@ input:focus{outline:none;border-color:var(--oro)}
     </form>
     <div class="msg" id="msgLogin" role="alert"></div>
     <p class="nota-alta">¿Has solicitado acceso profesional? Validamos cada alta personalmente y te avisamos por correo en cuanto esté activa.</p>
-    <p class="volver"><a href="#" onclick="recuperar();return false">¿Has olvidado tu contraseña?</a></p>
+    <p class="volver"><button type="button" class="lnk-olvido" id="btnOlvido" aria-expanded="false" aria-controls="cajaOlvido" onclick="abrirOlvido()">¿Has olvidado tu contraseña?</button></p>
+    <div class="olvido" id="cajaOlvido" hidden>
+      <p class="olvido-txt">Escribe el email con el que te diste de alta y te mandamos un enlace para poner una contraseña nueva.</p>
+      <label for="olvidoEmail">Email</label>
+      <input type="email" id="olvidoEmail" autocomplete="email" onkeydown="if(event.key==='Enter'){event.preventDefault();recuperar();}">
+      <button class="btn btn-olvido" type="button" id="btnOlvidoEnviar" onclick="recuperar()">Enviar el enlace</button>
+      <div class="msg" id="msgOlvido" role="status" aria-live="polite"></div>
+      <p class="olvido-nota">Si entraste con Google, no tienes contraseña de Syccoro: usa «Continuar con Google». ¿No recuerdas con qué email te diste de alta? Escríbenos a <a href="mailto:alianzas@syccoro.es">alianzas@syccoro.es</a> y lo comprobamos contigo.</p>
+    </div>
   </div>
 
   <div class="vista" id="vRegistro">
@@ -505,19 +524,47 @@ function loginGoogle(){
     });
 }
 
+/* v0.3.7 · contraseña olvidada, en su recuadro. Firebase manda el enlace al email de la cuenta (en español): solo
+   quien tiene ese correo puede poner la contraseña nueva. El mensaje es el mismo haya cuenta o no, para que nadie
+   pueda averiguar desde aquí quién está dado de alta. Un enlace por minuto desde este navegador (Firebase pone además
+   sus propios límites). */
+var OLVIDO_ESPERA = 60, olvidoHasta = 0, olvidoT = null;
+function abrirOlvido(){
+  var caja = document.getElementById('cajaOlvido'), b = document.getElementById('btnOlvido');
+  var abierta = !caja.hidden;
+  caja.hidden = abierta; b.setAttribute('aria-expanded', String(!abierta));
+  if(abierta) return;
+  var i = document.getElementById('olvidoEmail');
+  if(!i.value) i.value = document.getElementById('loginEmail').value.trim();
+  i.focus();
+}
+function olvidoBoton(){
+  var b = document.getElementById('btnOlvidoEnviar'), s = Math.ceil((olvidoHasta - Date.now()) / 1000);
+  if(s > 0){ b.disabled = true; b.textContent = 'Puedes pedir otro en ' + s + ' s'; olvidoT = setTimeout(olvidoBoton, 1000); }
+  else { b.disabled = false; b.textContent = 'Enviar el enlace'; }
+}
 function recuperar(){
-  const email = document.getElementById('loginEmail').value.trim();
-  if(!email){
-    mostrarMsg('msgLogin', 'Escribe primero tu email arriba y vuelve a pulsar el enlace.', 'error');
+  var caja = document.getElementById('cajaOlvido');
+  if(caja.hidden){ abrirOlvido(); return; }
+  var email = document.getElementById('olvidoEmail').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    mostrarMsg('msgOlvido', 'Escribe el email con el que te diste de alta.', 'error');
+    document.getElementById('olvidoEmail').focus();
     return;
   }
-  auth.sendPasswordResetEmail(email)
-    .then(function(){
-      mostrarMsg('msgLogin', 'Te hemos enviado un email para restablecer tu contraseña.', 'ok');
-    })
-    .catch(function(err){
-      mostrarMsg('msgLogin', traduceError(err), 'error');
-    });
+  if(Date.now() < olvidoHasta) return;
+  var b = document.getElementById('btnOlvidoEnviar');
+  b.disabled = true; b.textContent = 'Enviando…';
+  var listo = function(){
+    mostrarMsg('msgOlvido', 'Si hay una cuenta con ese email, en unos minutos te llegará un correo de Syccoro con un enlace para poner una contraseña nueva. Si no lo ves, mira en el correo no deseado.', 'ok');
+    olvidoHasta = Date.now() + OLVIDO_ESPERA * 1000; clearTimeout(olvidoT); olvidoBoton();
+  };
+  auth.sendPasswordResetEmail(email).then(listo).catch(function(err){
+    var c = err && err.code;
+    if(c === 'auth/user-not-found') return listo();   /* el mismo mensaje: no se dice si hay cuenta */
+    b.disabled = false; b.textContent = 'Enviar el enlace';
+    mostrarMsg('msgOlvido', c === 'auth/invalid-email' ? 'Ese email no parece válido.' : traduceError(err), 'error');
+  });
 }
 </script>
 <style id="opinionCSS">
@@ -560,7 +607,7 @@ function recuperar(){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Acceso v0.3.6"};
+  var OP = {"pagina": "Acceso v0.3.7"};
   var T = {"tit": "Ayúdanos a mejorar", "sub": "Cuéntanos qué no funciona o qué te gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejorarías, retocarías o añadirías?", "phErr": "Qué estabas haciendo y qué ha ocurrido", "phSug": "Tu idea, con el detalle que quieras", "correo": "Tu correo, para poder contestarte", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escríbenos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribe al menos unas palabras.", "correoMal": "Revisa el correo: lo necesitamos para contestarte.", "muchos": "Ya nos has escrito varias veces seguidas: espera unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
