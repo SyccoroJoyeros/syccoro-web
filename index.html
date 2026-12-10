@@ -42,7 +42,9 @@ if((location.hash || '').toLowerCase() === '#tallas'){ location.replace('bibliot
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO WEB · index.html · v0.5.6 (10/12) — «AYUDADNOS A MEJORAR» (Jorge, 10/12): enlace al pie para avisar de un error o proponer una mejora; llega
+   SYCCORO WEB · index.html · v0.5.7 (10/12) — USO DE LA WEB (Jorge, 10/12): estadísticas propias en usoVisitas (página, tipo de visitante, dispositivo,
+   procedencia, segundos a la vista y pasos), sin cookies ni datos personales; solo con su regla publicada.
+   v0.5.6 (10/12) — «AYUDADNOS A MEJORAR» (Jorge, 10/12): enlace al pie para avisar de un error o proponer una mejora; llega
    como correo a alianzas@syccoro.es (colección mail, mismas reglas que el formulario de contacto).
    Accesibilidad (axe): los antetítulos en dorado de texto #8A6522 (antes #C4A15A, 2,2–2,4:1) y el gris de texto
    #5F6673 (antes #6B7280, 4,4:1 sobre marfil); la fila deslizable de combinaciones se puede recorrer con el
@@ -1890,7 +1892,7 @@ function bocetoPerfil(perfil, confort, alto){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Portada v0.5.6"};
+  var OP = {"pagina": "Portada v0.5.7"};
   var T = {"tit": "Ayudadnos a mejorar", "sub": "Contadnos qué no funciona o qué os gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejoraríais, retocaríais o añadiríais?", "phErr": "Qué estabais haciendo y qué ha ocurrido", "phSug": "Vuestra idea, con el detalle que queráis", "correo": "Vuestro correo, para poder contestaros", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escribidnos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribid al menos unas palabras.", "correoMal": "Revisad el correo: lo necesitamos para contestaros.", "muchos": "Ya nos habéis escrito varias veces seguidas: esperad unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
@@ -2023,6 +2025,135 @@ function bocetoPerfil(perfil, confort, alto){
     abrir(el.getAttribute('data-opinion'));
   });
   window.SyccoroOpinion = { abrir:abrir };
+})();
+</script>
+<script id="usoJS">
+/* USO DE LA WEB (10/12): estadísticas propias para el panel de administración («Uso de la web»). Sin cookies ni datos
+   personales: cada visita guarda la página, el tipo de visitante, el dispositivo, de dónde llega, los segundos con la
+   página a la vista y los pasos dados. Solo con la regla de `usoVisitas` publicada; si no, no hace nada. */
+(function(){
+  "use strict";
+  var CONF = {"pagina": "portada", "cargar": false}, CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
+  try{ if(navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true) return; }catch(e){}
+  var ev = [], acum = 0, desde = document.hidden ? 0 : Date.now();
+  var tipo = 'desconocido', ref = '', disp = 'ordenador', dia = '', docRef = null, creado = null, parado = false, ultimo = 0;
+  function limpio(c){ return String(c == null ? '' : c).toLowerCase().replace(/[^a-z0-9:_.\-]/g, '').slice(0, 40); }
+  function anota(c){ c = limpio(c); if(c && ev.indexOf(c) === -1 && ev.length < 60){ ev.push(c); if(creado) programar(); } }
+  function segundos(){ return Math.min(86400, Math.round((acum + (desde ? Date.now() - desde : 0)) / 1000)); }
+  (function(){
+    var d = new Date(); dia = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    var ua = navigator.userAgent || '';
+    disp = (/iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua)) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? 'tableta'
+         : (/Mobi|iPhone|Android/i.test(ua) ? 'movil' : 'ordenador');
+    var r = document.referrer || '';
+    if(!r) ref = 'directo';
+    else try{
+      var u = new URL(r), h = u.hostname.replace(/^www\./, '');
+      if(u.host === location.host){
+        var pg = (u.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
+        ref = 'web:' + ({ index:'portada', 'configurador-particular':'configurador', login:'acceso', 'registro-profesional':'registro-pro' }[pg] || pg);
+      }
+      else if(/(^|\.)google\./.test(h)) ref = 'google';
+      else if(/(^|\.)bing\./.test(h)) ref = 'bing';
+      else if(/instagram\./.test(h)) ref = 'instagram';
+      else if(/(^|\.)(facebook|fb)\./.test(h)) ref = 'facebook';
+      else if(/whatsapp|wa\.me/.test(h)) ref = 'whatsapp';
+      else if(/syccoro\.es$/.test(h)) ref = 'syccoro.es';
+      else ref = 'otros';
+    }catch(e){ ref = 'otros'; }
+    ref = limpio(ref);
+    var hs = location.hash || '';
+    if(/^#d=/.test(hs)) anota('llega:enlace-diseno');
+    else { var m = hs.match(/modelo=([A-Za-z]?\d{3})/); if(m) anota('llega:modelo:' + m[1]); else if(/guiado/i.test(hs)) anota('llega:guiado'); else if(/carrito|cargar/i.test(hs)) anota('llega:' + (/cargar/i.test(hs) ? 'cargar' : 'carrito')); }
+  })();
+  function db(){
+    try{ return (window.firebase && firebase.apps && firebase.apps.length && typeof firebase.firestore === 'function') ? firebase.firestore() : null; }catch(e){ return null; }
+  }
+  function crear(){
+    if(creado || parado) return;
+    var d = db(); if(!d) return;
+    try{
+      docRef = d.collection('usoVisitas').doc();
+      creado = docRef.set({ d:dia, p:CONF.pagina, t:tipo, disp:disp, ref:ref, s:segundos(), ev:ev.slice(),
+        ts:firebase.firestore.FieldValue.serverTimestamp() }).then(function(){ ultimo = Date.now(); }, function(){ parado = true; });
+    }catch(e){ parado = true; }
+  }
+  var tProg = null;
+  function programar(){ clearTimeout(tProg); tProg = setTimeout(actualizar, 4000); }
+  function actualizar(forzar){
+    if(parado) return;
+    if(!creado){ crear(); return; }
+    if(!forzar && Date.now() - ultimo < 10000){ programar(); return; }
+    ultimo = Date.now();
+    var s = segundos(), e = ev.slice();
+    creado.then(function(){ if(!parado && docRef) return docRef.update({ s:s, ev:e }); }).catch(function(){});
+  }
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ if(desde){ acum += Date.now() - desde; desde = 0; } actualizar(true); }
+    else desde = Date.now();
+  });
+  window.addEventListener('pagehide', function(){ if(desde){ acum += Date.now() - desde; desde = 0; } actualizar(true); });
+  setInterval(function(){ if(!document.hidden) actualizar(); }, 90000);
+  /* tipo de visitante: sin cuenta, particular, profesional (aprobado o pendiente); el administrador no cuenta */
+  function empezar(){
+    var hecho = false;
+    function fin(t){ if(hecho) return; hecho = true; tipo = t; if(t === 'admin'){ parado = true; return; } crear(); }
+    setTimeout(function(){ fin(tipo); }, 6000);
+    try{
+      var parar = firebase.auth().onAuthStateChanged(function(u){
+        try{ if(parar) parar(); }catch(e){}
+        if(!u){ fin('anonimo'); return; }
+        firebase.firestore().collection('usuarios').doc(u.uid).get().then(function(s){
+          var x = (s && s.exists) ? (s.data() || {}) : {}, r = x.rol || 'particular';
+          fin(r === 'admin' ? 'admin' : r === 'pendiente' ? 'pendiente'
+            : r === 'profesional' ? ((x.estado === undefined || x.estado === 'aprobado') ? 'profesional' : 'pendiente') : 'particular');
+        }).catch(function(){ fin('particular'); });
+      });
+    }catch(e){ fin('desconocido'); }
+  }
+  function cargarFirebase(listo){
+    var urls = [];
+    if(!window.firebase) urls.push('https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js');
+    if(!window.firebase || typeof firebase.firestore !== 'function') urls.push('https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js');
+    (function sig(){
+      if(!urls.length){ try{ if(!firebase.apps.length) firebase.initializeApp(CFG); listo(); }catch(e){} return; }
+      var s = document.createElement('script'); s.src = urls.shift(); s.onload = sig; s.onerror = function(){ parado = true; };
+      document.head.appendChild(s);
+    })();
+  }
+  var intentos = 0;
+  (function arrancar(){
+    if(window.firebase && firebase.apps && firebase.apps.length && typeof firebase.firestore === 'function'){
+      if(typeof firebase.auth === 'function') empezar(); else { tipo = 'desconocido'; crear(); }
+      return;
+    }
+    if(CONF.cargar){   /* páginas sin Firebase (Biblioteca): solo si la visita dura un poco */
+      setTimeout(function(){ if(!parado) cargarFirebase(function(){ crear(); }); }, 8000);
+      return;
+    }
+    if(++intentos < 6) setTimeout(arrancar, 700);
+  })();
+  /* pasos: elementos con data-uso, el formulario de opinión y lo que pida cada página */
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target : null; if(!t) return;
+    var a = t.closest('[data-uso]'); if(a) anota(a.getAttribute('data-uso'));
+    if(t.closest('[data-opinion]')) anota('opinion');
+  }, true);
+  function envolver(nombre, codigo){
+    var f = window[nombre]; if(typeof f !== 'function' || f.__uso) return;
+    var g = function(){
+      var r = f.apply(this, arguments);
+      try{ var c = codigo.apply(this, [r].concat([].slice.call(arguments))); if(c) anota(c); }catch(e){}
+      return r;
+    };
+    g.__uso = true; window[nombre] = g;
+  }
+  function verAlAbrir(id, codigo){
+    var el = document.getElementById(id); if(!el || !window.MutationObserver) return;
+    new MutationObserver(function(){ if(!el.hidden && el.style.display !== 'none') anota(codigo); }).observe(el, { attributes:true, attributeFilter:['hidden', 'style'] });
+  }
+  window.SyccoroUso = { anota:anota, envolver:envolver, verAlAbrir:verAlAbrir };
+  
 })();
 </script>
 </body>

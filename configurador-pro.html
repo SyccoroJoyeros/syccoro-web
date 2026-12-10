@@ -6,7 +6,12 @@
 <meta name="robots" content="noindex, nofollow">   <!-- v0.6.9 · página con acceso: fuera de los buscadores -->
 <title>Configurador de Alianzas · Syccoro</title>
 <!-- ============================================================
-   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.20
+   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.21
+   v0.6.21 (10/12): USO DE LA WEB (Jorge, 10/12): estadísticas propias en usoVisitas (página, tipo de visitante, dispositivo,
+   procedencia, segundos a la vista y pasos), sin cookies ni datos personales; solo con su regla publicada.
+   LO GUARDADO, TAMBIÉN EN LA CUENTA (Jorge, 10/12: «avisando a las joyerías»): carritos/{uid}_pro, con borrados
+   para que lo quitado no vuelva desde otro dispositivo; solo con su regla publicada (si no, como antes).
+   En el carrito, la línea que lo dice a la joyería.
    v0.6.20 (10/12): ACCESIBILIDAD (axe, auditoría del 9/12): los rótulos pequeños pasan de --tinta-45 (2,4:1) a --tinta-72
    (y el gris --mute a #5F6673; botones blancos sobre --verde-boton #277A4C);
    (4,8–5:1); los modos «Configurar / Catálogo / Carrito» son botones con aria-pressed (no pestañas: el
@@ -1026,6 +1031,7 @@
     <div class="carrito-cab">
       <h2 class="carrito-titulo">Carrito · presupuestos guardados</h2>
       <p class="carrito-info" id="carritoInfo">Presupuestos PRO (precio de joyería).</p>
+      <p class="carrito-info">Se guardan también en tu cuenta: los tienes en cualquier dispositivo, y Syccoro puede consultarlos para ayudarte con ellos.</p>   <!-- v0.6.21 -->
       <button type="button" class="btn-cargar-cliente" id="btnCargarCliente">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
         Cargar diseño de cliente (.json)
@@ -1228,7 +1234,7 @@
   </section>
 
   <div class="nota-pie">
-    Configurador Profesional Syccoro · v0.6.20 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se te ocurre una mejora? Cuéntanoslo</button>
+    Configurador Profesional Syccoro · v0.6.21 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se te ocurre una mejora? Cuéntanoslo</button>
   </div>
 </main>
 
@@ -3147,6 +3153,84 @@ function abrirDisenoCompartidoPro(){
   });
   return true;
 }
+
+/* ====== PRESUPUESTOS Y DISEÑOS GUARDADOS EN LA CUENTA (10/12) ======
+   Jorge (10/12): guardar en la cuenta lo que hay en el carrito, «avisando a las joyerías». Con sesión (y regla de
+   `carritos` publicada), lo guardado se copia en carritos/{uid}_pro: se recupera en cualquier dispositivo y el
+   administrador lo ve en «Presupuestos guardados». Lo que se borra deja su id en `borrados` (las 1000 últimas) para que
+   no vuelva desde otro dispositivo. Sin regla o sin conexión, todo sigue como antes: solo en este navegador. */
+var NUBE = { tipo:'pro', uid:null, listo:false, cargando:false, t:null };
+function nubeRef(){
+  try{ return (NUBE.uid && window.firebase && firebase.apps && firebase.apps.length) ? firebase.firestore().collection('carritos').doc(NUBE.uid + '_' + NUBE.tipo) : null; }
+  catch(e){ return null; }
+}
+function nubeBorrKey(){ return 'syccoro_cfg_borrados_' + NUBE.tipo + '_' + NUBE.uid; }
+function nubeBorrados(){ try{ var a = JSON.parse(localStorage.getItem(nubeBorrKey()) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function nubeGuardarBorrados(a){ try{ localStorage.setItem(nubeBorrKey(), JSON.stringify(a.slice(-1000))); }catch(e){} }
+function nubeOrden(a, b){ return String(b && b.fecha || '').localeCompare(String(a && a.fecha || '')); }
+function nubeListaEnLista(x){
+  if(Array.isArray(x)) return x.some(function(y){ return Array.isArray(y) || nubeListaEnLista(y); });
+  if(x && typeof x === 'object') return Object.keys(x).some(function(k){ return nubeListaEnLista(x[k]); });
+  return false;
+}
+function nubeSubir(){
+  if(!NUBE.listo) return;
+  clearTimeout(NUBE.t);
+  NUBE.t = setTimeout(function(){
+    var ref = nubeRef(); if(!ref) return;
+    var arr = JSON.parse(JSON.stringify(cargarCarrito().slice().sort(nubeOrden).slice(0, 150)));
+    if(nubeListaEnLista(arr)) return;   /* Firestore no admite listas dentro de listas */
+    ref.set({ uid:NUBE.uid, tipo:NUBE.tipo, entradas:arr, borrados:nubeBorrados().slice(-1000),
+      actualizado:firebase.firestore.FieldValue.serverTimestamp() }).catch(function(){});
+  }, 1200);
+}
+function nubeSincronizar(){
+  var ref = nubeRef(); if(!ref) return;
+  var uid = NUBE.uid;
+  ref.get().then(function(s){
+    if(NUBE.uid !== uid) return;
+    var d = (s && s.exists) ? (s.data() || {}) : {};
+    var enNube = Array.isArray(d.entradas) ? d.entradas : [], bNube = Array.isArray(d.borrados) ? d.borrados : [];
+    var borr = {}, ids = {}, unidas = [];
+    bNube.concat(nubeBorrados()).forEach(function(id){ borr[id] = 1; });
+    cargarCarrito().concat(enNube).forEach(function(e){
+      if(!e || e.id == null || borr[e.id] || ids[e.id]) return;
+      ids[e.id] = 1; unidas.push(e);
+    });
+    unidas.sort(nubeOrden);
+    nubeGuardarBorrados(Object.keys(borr).map(function(k){ return isNaN(+k) ? k : +k; }));
+    NUBE.cargando = true;
+    try{ guardarCarrito(unidas); }finally{ NUBE.cargando = false; }
+    NUBE.listo = true;
+    if(typeof pintarBadgeCarrito === 'function') pintarBadgeCarrito();
+    var pc = document.getElementById('panelCarrito');
+    if(pc && !pc.hidden && typeof pintarCarrito === 'function') pintarCarrito();
+    nubeSubir();
+  }).catch(function(){ NUBE.listo = false; });
+}
+(function(){
+  var guardar = window.guardarCarrito, sesion = window.carritoSesion;
+  if(typeof guardar !== 'function' || typeof sesion !== 'function') return;
+  window.guardarCarrito = function(arr){
+    if(NUBE.uid && !NUBE.cargando){
+      try{   /* lo que desaparece del carrito queda como borrado, para que no vuelva desde otro dispositivo */
+        var ahora = {}, b = nubeBorrados();
+        (arr || []).forEach(function(e){ if(e) ahora[e.id] = 1; });
+        var fuera = cargarCarrito().map(function(e){ return e && e.id; }).filter(function(id){ return id != null && !ahora[id] && b.indexOf(id) === -1; });
+        if(fuera.length) nubeGuardarBorrados(b.concat(fuera));
+      }catch(e){}
+    }
+    var r = guardar.apply(this, arguments);
+    if(NUBE.uid && !NUBE.cargando) nubeSubir();
+    return r;
+  };
+  window.carritoSesion = function(uid){
+    var r = sesion.apply(this, arguments);
+    NUBE.uid = uid || null; NUBE.listo = false; clearTimeout(NUBE.t);
+    if(NUBE.uid) nubeSincronizar();
+    return r;
+  };
+})();
 
 /* ====== PRO v0.3: cargar diseño de cliente ======
    Lee el archivo .json que descarga el particular desde su
@@ -6307,7 +6391,7 @@ function cargarAvisosFabPro(){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Configurador PRO v0.6.20"};
+  var OP = {"pagina": "Configurador PRO v0.6.21"};
   var T = {"tit": "Ayúdanos a mejorar", "sub": "Cuéntanos qué no funciona o qué te gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejorarías, retocarías o añadirías?", "phErr": "Qué estabas haciendo y qué ha ocurrido", "phSug": "Tu idea, con el detalle que quieras", "correo": "Tu correo, para poder contestarte", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escríbenos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribe al menos unas palabras.", "correoMal": "Revisa el correo: lo necesitamos para contestarte.", "muchos": "Ya nos has escrito varias veces seguidas: espera unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
@@ -6440,6 +6524,145 @@ function cargarAvisosFabPro(){
     abrir(el.getAttribute('data-opinion'));
   });
   window.SyccoroOpinion = { abrir:abrir };
+})();
+</script>
+<script id="usoJS">
+/* USO DE LA WEB (10/12): estadísticas propias para el panel de administración («Uso de la web»). Sin cookies ni datos
+   personales: cada visita guarda la página, el tipo de visitante, el dispositivo, de dónde llega, los segundos con la
+   página a la vista y los pasos dados. Solo con la regla de `usoVisitas` publicada; si no, no hace nada. */
+(function(){
+  "use strict";
+  var CONF = {"pagina": "configurador-pro", "cargar": false}, CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
+  try{ if(navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true) return; }catch(e){}
+  var ev = [], acum = 0, desde = document.hidden ? 0 : Date.now();
+  var tipo = 'desconocido', ref = '', disp = 'ordenador', dia = '', docRef = null, creado = null, parado = false, ultimo = 0;
+  function limpio(c){ return String(c == null ? '' : c).toLowerCase().replace(/[^a-z0-9:_.\-]/g, '').slice(0, 40); }
+  function anota(c){ c = limpio(c); if(c && ev.indexOf(c) === -1 && ev.length < 60){ ev.push(c); if(creado) programar(); } }
+  function segundos(){ return Math.min(86400, Math.round((acum + (desde ? Date.now() - desde : 0)) / 1000)); }
+  (function(){
+    var d = new Date(); dia = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    var ua = navigator.userAgent || '';
+    disp = (/iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua)) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? 'tableta'
+         : (/Mobi|iPhone|Android/i.test(ua) ? 'movil' : 'ordenador');
+    var r = document.referrer || '';
+    if(!r) ref = 'directo';
+    else try{
+      var u = new URL(r), h = u.hostname.replace(/^www\./, '');
+      if(u.host === location.host){
+        var pg = (u.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
+        ref = 'web:' + ({ index:'portada', 'configurador-particular':'configurador', login:'acceso', 'registro-profesional':'registro-pro' }[pg] || pg);
+      }
+      else if(/(^|\.)google\./.test(h)) ref = 'google';
+      else if(/(^|\.)bing\./.test(h)) ref = 'bing';
+      else if(/instagram\./.test(h)) ref = 'instagram';
+      else if(/(^|\.)(facebook|fb)\./.test(h)) ref = 'facebook';
+      else if(/whatsapp|wa\.me/.test(h)) ref = 'whatsapp';
+      else if(/syccoro\.es$/.test(h)) ref = 'syccoro.es';
+      else ref = 'otros';
+    }catch(e){ ref = 'otros'; }
+    ref = limpio(ref);
+    var hs = location.hash || '';
+    if(/^#d=/.test(hs)) anota('llega:enlace-diseno');
+    else { var m = hs.match(/modelo=([A-Za-z]?\d{3})/); if(m) anota('llega:modelo:' + m[1]); else if(/guiado/i.test(hs)) anota('llega:guiado'); else if(/carrito|cargar/i.test(hs)) anota('llega:' + (/cargar/i.test(hs) ? 'cargar' : 'carrito')); }
+  })();
+  function db(){
+    try{ return (window.firebase && firebase.apps && firebase.apps.length && typeof firebase.firestore === 'function') ? firebase.firestore() : null; }catch(e){ return null; }
+  }
+  function crear(){
+    if(creado || parado) return;
+    var d = db(); if(!d) return;
+    try{
+      docRef = d.collection('usoVisitas').doc();
+      creado = docRef.set({ d:dia, p:CONF.pagina, t:tipo, disp:disp, ref:ref, s:segundos(), ev:ev.slice(),
+        ts:firebase.firestore.FieldValue.serverTimestamp() }).then(function(){ ultimo = Date.now(); }, function(){ parado = true; });
+    }catch(e){ parado = true; }
+  }
+  var tProg = null;
+  function programar(){ clearTimeout(tProg); tProg = setTimeout(actualizar, 4000); }
+  function actualizar(forzar){
+    if(parado) return;
+    if(!creado){ crear(); return; }
+    if(!forzar && Date.now() - ultimo < 10000){ programar(); return; }
+    ultimo = Date.now();
+    var s = segundos(), e = ev.slice();
+    creado.then(function(){ if(!parado && docRef) return docRef.update({ s:s, ev:e }); }).catch(function(){});
+  }
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ if(desde){ acum += Date.now() - desde; desde = 0; } actualizar(true); }
+    else desde = Date.now();
+  });
+  window.addEventListener('pagehide', function(){ if(desde){ acum += Date.now() - desde; desde = 0; } actualizar(true); });
+  setInterval(function(){ if(!document.hidden) actualizar(); }, 90000);
+  /* tipo de visitante: sin cuenta, particular, profesional (aprobado o pendiente); el administrador no cuenta */
+  function empezar(){
+    var hecho = false;
+    function fin(t){ if(hecho) return; hecho = true; tipo = t; if(t === 'admin'){ parado = true; return; } crear(); }
+    setTimeout(function(){ fin(tipo); }, 6000);
+    try{
+      var parar = firebase.auth().onAuthStateChanged(function(u){
+        try{ if(parar) parar(); }catch(e){}
+        if(!u){ fin('anonimo'); return; }
+        firebase.firestore().collection('usuarios').doc(u.uid).get().then(function(s){
+          var x = (s && s.exists) ? (s.data() || {}) : {}, r = x.rol || 'particular';
+          fin(r === 'admin' ? 'admin' : r === 'pendiente' ? 'pendiente'
+            : r === 'profesional' ? ((x.estado === undefined || x.estado === 'aprobado') ? 'profesional' : 'pendiente') : 'particular');
+        }).catch(function(){ fin('particular'); });
+      });
+    }catch(e){ fin('desconocido'); }
+  }
+  function cargarFirebase(listo){
+    var urls = [];
+    if(!window.firebase) urls.push('https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js');
+    if(!window.firebase || typeof firebase.firestore !== 'function') urls.push('https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js');
+    (function sig(){
+      if(!urls.length){ try{ if(!firebase.apps.length) firebase.initializeApp(CFG); listo(); }catch(e){} return; }
+      var s = document.createElement('script'); s.src = urls.shift(); s.onload = sig; s.onerror = function(){ parado = true; };
+      document.head.appendChild(s);
+    })();
+  }
+  var intentos = 0;
+  (function arrancar(){
+    if(window.firebase && firebase.apps && firebase.apps.length && typeof firebase.firestore === 'function'){
+      if(typeof firebase.auth === 'function') empezar(); else { tipo = 'desconocido'; crear(); }
+      return;
+    }
+    if(CONF.cargar){   /* páginas sin Firebase (Biblioteca): solo si la visita dura un poco */
+      setTimeout(function(){ if(!parado) cargarFirebase(function(){ crear(); }); }, 8000);
+      return;
+    }
+    if(++intentos < 6) setTimeout(arrancar, 700);
+  })();
+  /* pasos: elementos con data-uso, el formulario de opinión y lo que pida cada página */
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target : null; if(!t) return;
+    var a = t.closest('[data-uso]'); if(a) anota(a.getAttribute('data-uso'));
+    if(t.closest('[data-opinion]')) anota('opinion');
+  }, true);
+  function envolver(nombre, codigo){
+    var f = window[nombre]; if(typeof f !== 'function' || f.__uso) return;
+    var g = function(){
+      var r = f.apply(this, arguments);
+      try{ var c = codigo.apply(this, [r].concat([].slice.call(arguments))); if(c) anota(c); }catch(e){}
+      return r;
+    };
+    g.__uso = true; window[nombre] = g;
+  }
+  function verAlAbrir(id, codigo){
+    var el = document.getElementById(id); if(!el || !window.MutationObserver) return;
+    new MutationObserver(function(){ if(!el.hidden && el.style.display !== 'none') anota(codigo); }).observe(el, { attributes:true, attributeFilter:['hidden', 'style'] });
+  }
+  window.SyccoroUso = { anota:anota, envolver:envolver, verAlAbrir:verAlAbrir };
+  
+  envolver('setModelo', function(r, num){ return 'modelo:' + num; });
+  envolver('irModo', function(r, m){ return m && m !== 'cfg' ? 'modo:' + m : ''; });
+  envolver('setModo', function(r, m){ return m ? 'precio:' + m : ''; });
+  envolver('guardarEntradas', function(r){ return r ? 'guardado' : ''; });
+  envolver('cargarEntradaEnConfig', function(){ return 'abre-guardado'; });
+  envolver('generarPDF', function(){ return 'pdf'; });
+  envolver('cargarDisenoCliente', function(){ return 'cliente-json'; });
+  envolver('abrirTramitar', function(){ return 'tramitar'; });
+  envolver('confirmarTramitar', function(){ return 'pedido'; });
+  verAlAbrir('wizBg', 'guiado');
 })();
 </script>
 </body>
