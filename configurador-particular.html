@@ -17,7 +17,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO · configurador-particular.html · v0.5.10
+   SYCCORO · configurador-particular.html · v0.5.11
+   v0.5.11 (10/12): en el PDF, plazos a medida (Jorge, 10/12): 10-20 días, y 20-30 con engastes o en encargos y
+   grabados especiales; para una fecha concreta, decirlo al hacer el pedido para darle prioridad; si corre
+   mucha prisa, servicio urgente con suplemento de fabricación y envío por cada pieza.
    v0.5.10 (10/12): PASO DE PIEDRAS EN EL MODO GUIADO (auditoría del 9/12). Entre la talla y el
    grabado: sin piedras, diamantes o circonitas; cómo van (las siete disposiciones); el tamaño,
    solo los que caben en ese ancho y ese alto; la separación (juntas a 3 mm); la boca; y en
@@ -1184,7 +1187,7 @@
   </button>
 
   <div class="nota-pie">
-    Configurador Particular Syccoro · v0.5.10 (base v0.23.1).
+    Configurador Particular Syccoro · v0.5.11 (base v0.23.1).
   </div>
 </main>
 
@@ -2703,11 +2706,11 @@ doc.setTextColor.apply(doc,GR); doc.text('+34 91 604 85 81',FC-11,FY+9.5);
 
   /* Condiciones (según el modo) */
   /* v0.4.19 · con tildes: la helvetica del PDF es Latin-1 y las pinta (el nombre de la pareja ya salía con ellas) */
-  var URGENTE = 'Servicio de fabricación urgente disponible (desde 5 días laborables), sujeto a disponibilidad y costes adicionales.';
+  var URGENTE = 'Si las necesitáis para una fecha concreta, decídselo a vuestra joyería al hacer el pedido y se le dará prioridad. Si corre mucha prisa: servicio urgente (desde 5 días laborables), sujeto a disponibilidad, con suplemento de fabricación y envío por cada pieza.';
   var bullets = [
     'Diseño orientativo: vuestra joyería confirmará medidas y detalles antes de fabricar.',
     'Solicitad presupuesto de este diseño en vuestra joyería de confianza, de las que trabajan con Syccoro.',
-    'Plazo orientativo de entrega: 10-20 días (20-30 días para modelos con grabados o engastes especiales).',
+    'Plazo orientativo de entrega: 10-20 días (20-30 días con engastes o en encargos y grabados especiales).',
     URGENTE];
   var INNERW = W-MARG*2-9;
   doc.setFont('helvetica','normal'); doc.setFontSize(6.5);

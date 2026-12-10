@@ -6,7 +6,10 @@
 <meta name="robots" content="noindex, nofollow">   <!-- v0.6.9 · página con acceso: fuera de los buscadores -->
 <title>Configurador de Alianzas · Syccoro</title>
 <!-- ============================================================
-   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.12
+   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.13
+   v0.6.13 (10/12): en el PDF, plazos a medida (Jorge, 10/12): 10-20 días, y 20-30 con engastes o en encargos y
+   grabados especiales; para una fecha concreta, decirlo al hacer el pedido para darle prioridad; si corre
+   mucha prisa, servicio urgente con suplemento de fabricación y envío por cada pieza.
    v0.6.12 (10/12): PASO DE PIEDRAS EN EL MODO GUIADO (auditoría del 9/12). Entre la talla y el
    grabado: sin piedras, diamantes o circonitas; cómo van (las siete disposiciones); el tamaño,
    solo los que caben en ese ancho y ese alto; la separación (juntas a 3 mm); la boca; y en
@@ -1191,7 +1194,7 @@
   </section>
 
   <div class="nota-pie">
-    Configurador Profesional Syccoro · v0.6.12 (base v0.23.1).
+    Configurador Profesional Syccoro · v0.6.13 (base v0.23.1).
   </div>
 </main>
 
@@ -3515,16 +3518,16 @@ doc.setTextColor.apply(doc,GR); doc.text(esPVP ? '+34 91 604 85 81' : '+34 630 9
 
   /* Condiciones (según el modo) */
   /* v0.5.17 · con tildes: la helvetica del PDF es Latin-1 y las pinta (el nombre del cliente ya salía con ellas) */
-  var URGENTE = 'Servicio de fabricación urgente disponible (desde 5 días laborables), sujeto a disponibilidad y costes adicionales.';
+  var URGENTE = 'Para una fecha concreta, indíquese al hacer el pedido y se le dará prioridad. Si corre mucha prisa: servicio urgente (desde 5 días laborables), sujeto a disponibilidad, con suplemento de fabricación y envío por cada pieza.';
   var bullets = esPVP
     ? ['Fabricación personalizada según la configuración seleccionada.',
        'Presupuesto válido durante la semana de la fecha de cálculo.',
-       'Plazo orientativo de entrega: 10-20 días (20-30 días para modelos con grabados o engastes especiales).',
+       'Plazo orientativo de entrega: 10-20 días (20-30 días con engastes o en encargos y grabados especiales).',
        URGENTE]
     : ['Presupuesto válido durante la semana de la fecha de cálculo.',
        'El peso indicado es una aproximación; el peso definitivo se confirma una vez fabricada la alianza.',
        'El precio definitivo será calculado con la media de la cotización semanal del oro.',
-       'Plazo orientativo de entrega: 10-20 días (20-30 días para modelos con grabados o engastes especiales).',
+       'Plazo orientativo de entrega: 10-20 días (20-30 días con engastes o en encargos y grabados especiales).',
        URGENTE];
   /* v0.6.1 · con alguna alianza de oro de ancho especial, su precio (y su peso) son una estimación: se dice también aquí */
   if(entry.lineas.some(function(le){ return !esPlata(le.cfg) && esAnchoEspecial(le.cfg); }))
