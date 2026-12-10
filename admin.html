@@ -13,7 +13,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   PANEL DE ADMINISTRACIÓN · admin.html · v0.6.12
+   PANEL DE ADMINISTRACIÓN · admin.html · v0.6.13
+   v0.6.13 (10/12 noche) · AUDITORÍA DE SEGUIMIENTO: en «Presupuestos guardados», al abrir una cuenta, cuántos tiene
+   de verdad (el resumen puede ir por detrás) y «Borrar todo lo guardado en esta cuenta» para cuando un usuario pida
+   que se borren sus datos: por tandas, comprobando al final que no queda nada, y anotado en el historial. Los
+   pedidos no se tocan.
    v0.6.12 (10/12 noche) · AUDITORÍAS DEL 10/12, 2.ª tanda:
    · Sin importes en esta página (es pública aunque el panel pida cuenta): fuera los valores de los grabados y del
      rodio que rellenaban los huecos, y las cifras de estos comentarios. Si a Firestore le falta alguno, el hueco va
@@ -367,6 +371,9 @@ main.on{display:block}
 .car-f summary{cursor:pointer;padding:11px 14px;font-size:.9rem}
 .car-f summary span{color:#5F6673}
 .car-e{border-top:1px solid var(--linea);padding:9px 14px;font-size:.85rem}
+.car-nota{border-top:1px solid var(--linea);padding:9px 14px 0;margin:0;font-size:.85rem;color:#5F6673}
+.car-acc{padding:6px 14px 12px;margin:0}
+.car-borrar{font-size:.8rem;padding:7px 12px;background:#fff;color:var(--rojo);border:1px solid #E4C9C7;border-radius:3px;cursor:pointer;font-family:inherit;font-weight:600}
 .car-e span{color:#5F6673}
 .t-falta{border-color:var(--rojo)!important;background:#FFF5F5!important}
 
@@ -1673,7 +1680,7 @@ function listaCambiosTxt(cambios, max){
   return cambios.slice(0, max).map(function(c){ return '· ' + c.e + ': ' + numTxt(c.a) + ' → ' + numTxt(c.d); }).join('\n') +
     (cambios.length > max ? '\n… y ' + (cambios.length - max) + ' más' : '');
 }
-var TIPO_TXT = { tarifas: 'Tarifas', cotizacion: 'Cotización del oro', rol: 'Acceso de una cuenta', comunicado: 'Avisos de fábrica' };
+var TIPO_TXT = { tarifas: 'Tarifas', cotizacion: 'Cotización del oro', rol: 'Acceso de una cuenta', comunicado: 'Avisos de fábrica', datos: 'Datos de una cuenta' };
 function histInit(){
   var cont = document.getElementById('histLista');
   cont.innerHTML = '<div class="cargando">Cargando historial…</div>';
@@ -1934,7 +1941,7 @@ function carInit(){
 function carFicha(x){
   var c = CUENTAS.find(function(u){ return u._id === x.uid; }) || {};
   var quien = c.comercial || ((c.nombre || '') + ' ' + (c.apellidos || '')).trim() || c.email || x.uid;
-  return '<details class="car-f" data-cid="' + esc(x._id) + '"><summary><b>' + esc(quien) + '</b> <span>· ' + (x.tipo === 'pro' ? 'joyería' : 'particular') + ' · '
+  return '<details class="car-f" data-cid="' + esc(x._id) + '" data-n="' + esc(x.n) + '" data-quien="' + esc(quien) + '"><summary><b>' + esc(quien) + '</b> <span>· ' + (x.tipo === 'pro' ? 'joyería' : 'particular') + ' · '
     + x.n + (x.tipo === 'pro' ? ' presupuesto' : ' diseño') + (x.n === 1 ? '' : 's') + ' · actualizado ' + carFechaTxt(carMs(x.actualizado))
     + (c.email ? ' · ' + esc(c.email) : '') + '</span></summary><div class="car-cuerpo"><div class="cargando">Cargando…</div></div></details>';
 }
@@ -1944,8 +1951,39 @@ function carLeer(dt){
     var E = [];
     qs.forEach(function(d){ var x = d.data() || {}, e = null; try{ e = JSON.parse(x.json); }catch(er){} if(e && typeof e === 'object') E.push(e); });
     E.sort(function(a, b){ return String(b.fecha || '').localeCompare(String(a.fecha || '')); });
-    caja.innerHTML = E.length ? E.map(carEntrada).join('') : '<p class="vacio">No le queda ninguno guardado.</p>';
+    /* v0.6.13 · auditoría de seguimiento S06: el número del resumen se escribe aparte y puede ir por detrás: aquí, el de verdad */
+    var nRes = parseInt(dt.getAttribute('data-n'), 10);
+    caja.innerHTML = (E.length ? E.map(carEntrada).join('') : '<p class="vacio">No le queda ninguno guardado.</p>')
+      + '<p class="car-nota">Guardados ahora: <b>' + E.length + '</b>' + (!isNaN(nRes) && nRes !== E.length ? ' (el resumen de la cuenta decía ' + nRes + ': se pone al día la próxima vez que la cuenta guarde algo)' : '') + '.</p>'
+      + '<p class="car-acc"><button type="button" class="car-borrar">Borrar todo lo guardado en esta cuenta</button></p>';
+    caja.querySelector('.car-borrar').addEventListener('click', function(){ carBorrarTodo(dt); });
   }).catch(function(err){ caja.innerHTML = '<p class="vacio">No se han podido leer (' + esc(err && (err.code || err.message) || 'error') + ').</p>'; });
+}
+/* v0.6.13 · auditoría de seguimiento S07: borrar TODO lo guardado en una cuenta (presupuestos o diseños, también los que
+   el usuario ya había borrado) cuando lo pida o se dé de baja. Por tandas de 400, el resumen al final y una comprobación
+   de que no queda nada. Los pedidos no se tocan (se conservan). En sus dispositivos desaparecen la próxima vez que
+   entre con la nube encendida. */
+function carBorrarTodo(dt){
+  var caja = dt.querySelector('.car-cuerpo'), cid = dt.getAttribute('data-cid'), quien = dt.getAttribute('data-quien') || cid;
+  if(!confirm('¿Borrar TODO lo guardado en la cuenta de ' + quien + '?\n\nSe borran sus presupuestos o diseños guardados, también '
+    + 'de sus dispositivos la próxima vez que entre. Los pedidos no se tocan. No se puede deshacer.')) return;
+  var ref = db.collection('carritos').doc(cid), col = ref.collection('entradas'), n = 0;
+  caja.innerHTML = '<div class="cargando">Borrando…</div>';
+  function tanda(){
+    return col.limit(400).get().then(function(qs){
+      if(qs.empty) return;
+      var b = db.batch(); qs.forEach(function(d){ b.delete(d.ref); n++; });
+      return b.commit().then(tanda);
+    });
+  }
+  tanda().then(function(){ return ref.delete(); }).then(function(){ return col.limit(1).get(); }).then(function(qs){
+    if(!qs.empty) throw { message:'aún quedan entradas' };
+    registrarCambio('datos', 'Borrado todo lo guardado en la cuenta de ' + quien + ' (' + n + ' documento' + (n === 1 ? '' : 's') + ')');
+    caja.innerHTML = '<p class="vacio">Borrado: no queda nada guardado en esta cuenta (' + n + ' documento' + (n === 1 ? '' : 's') + ').</p>';
+    var s = dt.querySelector('summary span'); if(s) s.textContent = ' · borrado';
+  }).catch(function(err){
+    caja.innerHTML = '<p class="vacio">No se ha podido borrar todo (' + esc(err && (err.code || err.message) || 'error') + '). Vuelve a abrir la cuenta y repítelo.</p>';
+  });
 }
 function carEntrada(e){
   e = e || {};

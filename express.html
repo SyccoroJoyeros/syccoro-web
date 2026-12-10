@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
 <!-- ============================================================
-   ALIANZAS EXPRESS · express.html · v0.5.17
+   ALIANZAS EXPRESS · express.html · v0.5.18
+   v0.5.18 (10/12 noche): AUDITORÍA DE SEGUIMIENTO (10/12 noche).
+   Los correos de un pedido, con nombre fijo: si un reintento encuentra el pedido ya recibido, no se repiten.
    v0.5.17 (10/12 noche): AUDITORÍAS DEL 10/12 (noche, 2.ª tanda): iconos de la web; primera capa de protección de datos en «Ayudadnos a mejorar».
    Auditoría: el administrador escucha también el semáforo, así que al probar un pedido ve los precios orientativos.
    v0.5.16 (10/12 noche): AUDITORÍA DEL 10/12 (noche): estadísticas v2 (hora del servidor, pasos de una lista cerrada, el pedido cuenta
@@ -647,17 +649,24 @@ function textoPedido(numero, lineas, total, nota){
     (nota ? 'Nota del profesional: ' + nota + '\n' : '') +
     '\nEstado: EN TRAMITACIÓN. Te avisaremos en cuanto quede confirmado y salga hacia tu joyería.';
 }
-function avisarPorEmail(numero, lineas, total, nota){
+/* v0.5.18 · auditoría de seguimiento S10: cada aviso con nombre fijo (cuenta + número + a quién va). Si el pedido ya
+   estaba recibido (reintento), un aviso que ya salió no puede crearse otra vez —las reglas solo dejan crear— y no se
+   repite: solo sale lo que faltaba. */
+function avisarPorEmail(numero, lineas, total, nota, reintento){
   var texto = textoPedido(numero, lineas, total, nota);
-  var envios = [];
-  EMAILS_SYCCORO.forEach(function(correo){
-    envios.push(db.collection('mail').add({
+  var envios = [], idAviso = usuario.uid + '_' + numero;
+  function avisoFijo(id, doc){
+    return db.collection('mail').doc(id).set(doc).then(function(){ return true; },
+      function(err){ return !!(reintento && err && err.code === 'permission-denied'); });
+  }
+  EMAILS_SYCCORO.forEach(function(correo, i){
+    envios.push(avisoFijo(idAviso + '_s' + i, {
       to: [correo],
       message: { subject: 'Pedido Express ' + numero + ' · ' + (usuario.email || ''), text: texto }
     }));
   });
   if(usuario.email){
-    envios.push(db.collection('mail').add({
+    envios.push(avisoFijo(idAviso + '_p', {
       to: [usuario.email],
       message: { subject: 'Syccoro · tu pedido Express ' + numero + ' está en tramitación',
         text: 'Hemos recibido tu pedido y ya está en tramitación. En cuanto quede confirmado y salga hacia tu joyería te llegará otro aviso.\n\nPlazo orientativo de entrega: 24/48 h en días laborables, sujeto a disponibilidad, horario de recepción del pedido y servicio de transporte.\n\n' + texto }
@@ -746,7 +755,7 @@ function tramitarPedido(ts, lineas, total){
     pintarTallas(); pintarResumen(); cargarMisPedidos();
     toast(yaEstaba ? ('El pedido ' + numero + ' ya estaba recibido: no se ha duplicado. Te llegará una copia por email.')
                    : ('Pedido ' + numero + ' tramitado. Te llegará una copia por email.'));
-    avisarPorEmail(numero, lineas, total, nota);
+    avisarPorEmail(numero, lineas, total, nota, yaEstaba);   /* v0.5.18 · si ya estaba, solo sale lo que faltaba */
   }
   function fallo(){
     el('btnGuardarPedido').disabled = false;
@@ -1033,7 +1042,7 @@ el('btnSalir').addEventListener('click', function(e){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Alianzas Express v0.5.17"};
+  var OP = {"pagina": "Alianzas Express v0.5.18"};
   var T = {"tit": "Ayúdanos a mejorar", "sub": "Cuéntanos qué no funciona o qué te gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejorarías, retocarías o añadirías?", "phErr": "Qué estabas haciendo y qué ha ocurrido", "phSug": "Tu idea, con el detalle que quieras", "correo": "Tu correo, para poder contestarte", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escríbenos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribe al menos unas palabras.", "correoMal": "Revisa el correo: lo necesitamos para contestarte.", "muchos": "Ya nos has escrito varias veces seguidas: espera unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';

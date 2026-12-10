@@ -22,7 +22,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO · configurador-particular.html · v0.5.19
+   SYCCORO · configurador-particular.html · v0.5.20
+   v0.5.20 (10/12 noche): AUDITORÍA DE SEGUIMIENTO (10/12 noche).
+   Guardar, de verdad o se dice. Lo de la clave antigua se pregunta. Nube (apagada): conflictos sin pérdidas y
+   lecturas del servidor.
    v0.5.19 (10/12 noche): AUDITORÍAS DEL 10/12 (noche, 2.ª tanda): iconos de la web; primera capa de protección de datos en «Ayudadnos a mejorar».
    v0.5.18 (10/12 noche) · AUDITORÍA INTEGRAL DEL 10/12:
    · Diseños en la cuenta v2 (S10–S14), como en el PRO; APAGADO hasta el asesor. Al entrar, los diseños guardados sin
@@ -2903,7 +2906,7 @@ return qrcode;
   </button>
 
   <div class="nota-pie">
-    Configurador Particular Syccoro · v0.5.19 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se os ocurre una mejora? Contádnoslo</button>
+    Configurador Particular Syccoro · v0.5.20 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se os ocurre una mejora? Contádnoslo</button>
   </div>
 </main>
 
@@ -4026,9 +4029,9 @@ function clon(o){ return JSON.parse(JSON.stringify(o)); }
 function cargarCarrito(){ try{ var a = JSON.parse(localStorage.getItem(cartKey())||'[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
 function esDeEsteCarrito(e){ return !!e && !e.modo; }
 function sumarAlCarrito(lista){
-  if(!lista || !lista.length) return;
+  if(!lista || !lista.length) return true;
   var act = cargarCarrito(), ids = {}; act.forEach(function(e){ ids[e.id] = 1; });
-  guardarCarrito(act.concat(lista.filter(function(e){ return e && !ids[e.id]; })));
+  return guardarCarrito(act.concat(lista.filter(function(e){ return e && !ids[e.id]; })));
 }
 function leerLista(k){ try{ var a = JSON.parse(localStorage.getItem(k)||'[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
 /* al conocer (o perder) la sesión: su clave, y lo de antes repartido */
@@ -4037,8 +4040,12 @@ function carritoSesion(uid){
   if(CART_UID){
     try{
       if(localStorage.getItem(CART_KEY_VIEJA) !== null){
-        var viejo = leerLista(CART_KEY_VIEJA);
-        sumarAlCarrito(viejo.filter(esDeEsteCarrito));
+        /* v0.5.20 · auditoría de seguimiento S04: lo guardado con la clave antigua (de antes de separar las cuentas)
+           tampoco pasa solo a la cuenta que entra: va con lo guardado sin sesión y se pregunta (pasoAnon). */
+        var viejo = leerLista(CART_KEY_VIEJA), anonK = CART_PREF + 'anon', anon = leerLista(anonK), ya = {};
+        anon.forEach(function(e){ if(e) ya[e.id] = 1; });
+        var aPreguntar = viejo.filter(function(e){ return esDeEsteCarrito(e) && !ya[e.id]; });
+        if(aPreguntar.length) localStorage.setItem(anonK, JSON.stringify(anon.concat(aPreguntar)));
         var resto = viejo.filter(function(e){ return !esDeEsteCarrito(e); });
         if(resto.length) localStorage.setItem(CART_KEY_VIEJA, JSON.stringify(resto)); else localStorage.removeItem(CART_KEY_VIEJA);
       }
@@ -4053,7 +4060,15 @@ function carritoSesion(uid){
    clientes y referencias a cualquiera. Las escrituras (guardar, borrar)
    siguen sobre el almacén completo, para no tocar lo del profesional. */
 function misDisenos(){ return cargarCarrito().filter(function(e){ return !e.modo; }); }
-function guardarCarrito(arr){ try{ localStorage.setItem(cartKey(), JSON.stringify(arr)); }catch(e){} }
+/* v0.5.20 · auditoría de seguimiento S05: si el navegador no deja guardar (memoria llena, modo privado, almacenamiento
+   bloqueado) se dice y no se da por guardado. Devuelve true solo si lo escrito se lee tal cual. */
+var TXT_NO_GUARDA = 'No se ha podido guardar en este dispositivo: el navegador no lo permite (memoria llena o modo privado). Descargad el PDF o compartid el diseño para no perderlo.';
+function guardarCarrito(arr){
+  var k = cartKey(), s = JSON.stringify(arr);
+  try{ localStorage.setItem(k, s); if(localStorage.getItem(k) === s) return true; }catch(e){}
+  if(typeof toastCarrito === 'function') toastCarrito(TXT_NO_GUARDA, 9000);
+  return false;
+}
 
 /* Líneas (alianzas + cantidad) del estado actual, según el tipo. */
 function lineasActuales(){
@@ -4076,8 +4091,7 @@ function guardarEntradas(cliente, reemplazarId){
     tipo: estado.tipo,
     lineas: lineas.map(function(l){ return {cfg:l.cfg, cant:l.cant}; })
   });
-  guardarCarrito(arr);
-  return true;
+  return guardarCarrito(arr);   /* v0.5.20 · S05: si no se ha podido guardar, no se da por guardado */
 }
 
 /* ---- Diálogo de guardado ---- */
@@ -4121,11 +4135,11 @@ function confirmarGuardar(){
     toastCarrito((reemplazarId!=null?'Actualizado: «':'Guardado para «')+cliente+'»');
   }
 }
-function toastCarrito(msg){
+function toastCarrito(msg, ms){   /* v0.5.20 · ms opcional, como en el profesional: los avisos que importan duran más */
   var t=document.getElementById('toastCarrito');
   if(!t){ t=document.createElement('div'); t.id='toastCarrito'; t.className='toast-carrito'; document.body.appendChild(t); }
   t.textContent=msg; t.classList.add('on');
-  clearTimeout(t._to); t._to=setTimeout(function(){ t.classList.remove('on'); }, 2600);
+  clearTimeout(t._to); t._to=setTimeout(function(){ t.classList.remove('on'); }, ms||2600);
 }
 
 /* ---- Comparador (panel carrito), filtrado por el modo activo ---- */
@@ -4630,7 +4644,7 @@ function cerrarCuenta(){ document.getElementById('cuentaModal').hidden = true; }
 var NUBE_ACTIVA = false;
 var NUBE = { tipo:'part', uid:null, gen:0, estado:'off', listo:false, t:null, enCurso:false, otraVez:false, repetido:false,
   reintento:null, espera:15000, cargando:false, oculto:0 };
-var NUBE_TXT = {"local": "", "sinc": "Guardando en vuestra cuenta…", "ok": "Guardados en vuestra cuenta: los tenéis en cualquier dispositivo. Nuestro equipo puede consultarlos para ayudaros.", "pend": "Guardados en este dispositivo; falta copiarlos en vuestra cuenta (sin conexión). Se reintenta solo.", "priv": "Privacidad", "reint": "Reintentar", "anonTit": "Diseños de este dispositivo", "anonTxt": "Hay {n} diseños guardados en este dispositivo sin cuenta. ¿Los pasamos a vuestra cuenta? Si no son vuestros (por ejemplo, en una tableta compartida), dejadlos aquí.", "anonUno": "Hay 1 diseño guardado en este dispositivo sin cuenta. ¿Lo pasamos a vuestra cuenta? Si no es vuestro (por ejemplo, en una tableta compartida), dejadlo aquí.", "anonSi": "Pasarlos a mi cuenta", "anonNo": "Dejarlos aquí", "anonOk": "Añadidos a vuestros diseños"};
+var NUBE_TXT = {"local": "", "sinc": "Guardando en vuestra cuenta…", "ok": "Guardados en vuestra cuenta: los tenéis en cualquier dispositivo. Nuestro equipo puede consultarlos para ayudaros.", "pend": "Guardados en este dispositivo; falta copiarlos en vuestra cuenta (sin conexión). Se reintenta solo.", "priv": "Privacidad", "reint": "Reintentar", "anonTit": "Diseños de este dispositivo", "anonTxt": "Hay {n} diseños guardados en este dispositivo que no están en ninguna cuenta. ¿Los pasamos a la vuestra? Si no son vuestros (por ejemplo, en una tableta compartida), dejadlos aquí.", "anonUno": "Hay 1 diseño guardado en este dispositivo que no está en ninguna cuenta. ¿Lo pasamos a la vuestra? Si no es vuestro (por ejemplo, en una tableta compartida), dejadlo aquí.", "anonSi": "Pasarlos a mi cuenta", "anonNo": "Dejarlos aquí", "anonOk": "Añadidos a vuestros diseños", "conflicto": "Se cambió el mismo diseño aquí y en otro dispositivo a la vez: se han guardado las dos versiones ({n} como «copia de este dispositivo»). Borrad la que sobre."};
 function nubeDb(){ try{ return (window.firebase && firebase.apps && firebase.apps.length && typeof firebase.firestore === 'function') ? firebase.firestore() : null; }catch(e){ return null; } }
 function nubeCol(uid){ var d = nubeDb(); return (d && uid) ? d.collection('carritos').doc(uid + '_' + NUBE.tipo).collection('entradas') : null; }
 function nubeMetaKey(uid){ return 'syccoro_nube_' + NUBE.tipo + '_' + uid; }
@@ -4646,6 +4660,23 @@ function nubeMs(t){ try{ return t && t.toMillis ? t.toMillis() : (t && t.seconds
 function nubeOrden(a, b){ return String(b && b.fecha || '').localeCompare(String(a && a.fecha || '')) || ((+(b && b.id) || 0) - (+(a && a.id) || 0)); }
 function nubeEsMio(e){ return !!e && e.id != null && (typeof esDeEsteCarrito !== 'function' || esDeEsteCarrito(e)); }
 /* si cambió en los dos sitios: manda la nube, pero el «tramitado» (y el número de un envío a medias) no se pierde */
+/* v0.5.20 · auditoría de seguimiento S03: ¿difieren en algo más que la marca de tramitado? (orden de claves aparte) */
+function nubeEstable(x){
+  if(Array.isArray(x)) return '[' + x.map(nubeEstable).join(',') + ']';
+  if(x && typeof x === 'object') return '{' + Object.keys(x).sort().map(function(k){ return JSON.stringify(k) + ':' + nubeEstable(x[k]); }).join(',') + '}';
+  return JSON.stringify(x === undefined ? null : x);
+}
+function nubeSinMarcas(e){ var c = JSON.parse(JSON.stringify(e || {})); delete c.tramitado; delete c.numeroPendiente; return nubeEstable(c); }
+function nubeDistintos(a, b){ return nubeSinMarcas(a) !== nubeSinMarcas(b); }
+/* la versión de este dispositivo, como presupuesto aparte: número nuevo, sin marcas de tramitación ni enlace de gemelos */
+function nubeCopiaConflicto(l){
+  var c = JSON.parse(JSON.stringify(l)), cuando = '';
+  try{ cuando = new Date().toLocaleString('es-ES', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }); }catch(e){}
+  c.id = Date.now() + Math.floor(Math.random() * 100000);
+  delete c.tramitado; delete c.numeroPendiente; delete c.lote;
+  c.cliente = String(c.cliente || '').slice(0, 80) + ' (copia de este dispositivo' + (cuando ? ', ' + cuando : '') + ')';
+  return c;
+}
 function nubeJuntarUno(local, remoto){
   var f = JSON.parse(JSON.stringify(remoto));
   if(local.tramitado && !f.tramitado) f.tramitado = local.tramitado;
@@ -4677,15 +4708,24 @@ function nubeRepintar(){
 function nubeJuntar(uid, qs, completa){
   var meta = nubeMeta(uid), remotos = {}, maxT = meta.t || 0;
   qs.forEach(function(d){ var x = d.data() || {}; remotos[d.id] = x; var ms = nubeMs(x.actualizado); if(ms > maxT) maxT = ms; });
-  var todo = cargarCarrito(), otros = [], porId = {}, cambia = false;
+  var todo = cargarCarrito(), otros = [], porId = {}, cambia = false, copias = [];
   todo.forEach(function(e){ if(nubeEsMio(e)){ if(!porId[String(e.id)]) porId[String(e.id)] = e; } else otros.push(e); });
   Object.keys(remotos).forEach(function(eid){
     var r = remotos[eid], m = meta.e[eid], rev = parseInt(r.rev, 10) || 0, l = porId[eid];
     if(m && m.r >= rev) return;   /* ya conocido (o es lo que subió este dispositivo) */
-    if(r.borrado){ if(l){ delete porId[eid]; cambia = true; } meta.e[eid] = { r:rev, b:1 }; return; }
+    if(r.borrado){
+      if(l){
+        if(m && !m.b && nubeHuella(JSON.stringify(l)) !== m.h) copias.push(nubeCopiaConflicto(l));   /* S03: borrado allí y cambiado aquí: lo de aquí se guarda */
+        delete porId[eid]; cambia = true;
+      }
+      meta.e[eid] = { r:rev, b:1 }; return;
+    }
     var re = null; try{ re = JSON.parse(r.json); }catch(e){}
     if(!re || typeof re !== 'object' || String(re.id) !== eid || !nubeEsMio(re)) return;
     var cambiadoAqui = l && m && !m.b && nubeHuella(JSON.stringify(l)) !== m.h;
+    /* S03: cambiado aquí y en otro dispositivo a la vez: la de la nube se queda con su número y la de aquí pasa a ser
+       un presupuesto aparte, para que no se pierda ninguna; se avisa para borrar la que sobre */
+    if(cambiadoAqui && nubeDistintos(l, re)) copias.push(nubeCopiaConflicto(l));
     porId[eid] = cambiadoAqui ? nubeJuntarUno(l, re) : re;
     meta.e[eid] = { r:rev, h:nubeHuella(JSON.stringify(re)) };
     cambia = true;
@@ -4698,14 +4738,19 @@ function nubeJuntar(uid, qs, completa){
     });
     meta.f = Date.now();
   }
+  copias.forEach(function(c){ porId[String(c.id)] = c; cambia = true; });
   meta.t = maxT;
-  nubeGuardarMeta(uid, meta);
   if(cambia){
-    var lista = Object.keys(porId).map(function(k){ return porId[k]; }).sort(nubeOrden);
+    var lista = Object.keys(porId).map(function(k){ return porId[k]; }).sort(nubeOrden), ok = false;
     NUBE.cargando = true;
-    try{ guardarCarrito(lista.concat(otros)); }finally{ NUBE.cargando = false; }
+    try{ ok = guardarCarrito(lista.concat(otros)); }finally{ NUBE.cargando = false; }
+    /* S05: si este dispositivo no ha podido guardarlo, no se apunta como conocido (lo que no se guardó parecería
+       borrado aquí y se borraría también en la nube); se reintenta más tarde */
+    if(!ok) throw { code:'nube/local' };
     nubeRepintar();
+    if(copias.length && typeof toastCarrito === 'function') toastCarrito(NUBE_TXT.conflicto.replace('{n}', copias.length), 12000);
   }
+  nubeGuardarMeta(uid, meta);
 }
 /* sube lo nuevo, lo cambiado y lo borrado aquí; luego, el resumen de la cuenta */
 function nubeSubirPendientes(uid){
@@ -4769,7 +4814,7 @@ function nubeSincronizar(completa){
   NUBE.enCurso = true;
   if(NUBE.estado !== 'ok') nubeEstado('sinc');
   var q = completa ? col : col.where('actualizado', '>', new Date(Math.max(0, (meta.t || 0) - 120000)));
-  q.get().then(function(qs){
+  q.get({ source:'server' }).then(function(qs){   /* v0.5.20 · S05: de la nube, nunca de la caché: una lista a medias no puede tomarse por borrados */
     if(NUBE.gen !== g) throw { code:'nube/sesion' };
     nubeJuntar(uid, qs, completa);
     NUBE.listo = true;
@@ -4818,7 +4863,14 @@ function nubeDialogo(tit, txt, si, no, cb){
     try{ if(antes && antes.focus) antes.focus(); }catch(e){}
     cb(r);
   }
-  function tecla(ev){ if(ev.key === 'Escape'){ ev.preventDefault(); fin(null); } }
+  function tecla(ev){
+    if(ev.key === 'Escape'){ ev.preventDefault(); fin(null); return; }
+    if(ev.key !== 'Tab') return;   /* v0.5.20 · el foco no sale del diálogo */
+    var bs = ov.querySelectorAll('button'), pri = bs[0], ult = bs[bs.length - 1], a = document.activeElement;
+    if(!ov.contains(a)){ ev.preventDefault(); pri.focus(); }
+    else if(ev.shiftKey && a === pri){ ev.preventDefault(); ult.focus(); }
+    else if(!ev.shiftKey && a === ult){ ev.preventDefault(); pri.focus(); }
+  }
   ov.addEventListener('click', function(ev){ var b = ev.target.closest ? ev.target.closest('[data-r]') : null; if(b) fin(b.getAttribute('data-r') === 'si'); });
   document.addEventListener('keydown', tecla, true);
   document.body.appendChild(ov);
@@ -4837,7 +4889,7 @@ function pasoAnon(){
     NUBE_TXT.anonSi, NUBE_TXT.anonNo, function(si){
       if(CART_UID !== uid || si === null) return;
       if(si){
-        sumarAlCarrito(lista);
+        if(!sumarAlCarrito(lista)) return;   /* v0.5.20 · S05: no se pudo guardar: se queda donde estaba (y ya se ha dicho) */
         try{ localStorage.removeItem(clave); }catch(e){}
         nubeRepintar();
         if(typeof toastCarrito === 'function') toastCarrito(NUBE_TXT.anonOk);
@@ -7698,7 +7750,7 @@ window.SyccoroGuiado = (function(){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Configurador particular v0.5.19"};
+  var OP = {"pagina": "Configurador particular v0.5.20"};
   var T = {"tit": "Ayudadnos a mejorar", "sub": "Contadnos qué no funciona o qué os gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejoraríais, retocaríais o añadiríais?", "phErr": "Qué estabais haciendo y qué ha ocurrido", "phSug": "Vuestra idea, con el detalle que queráis", "correo": "Vuestro correo, para poder contestaros", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escribidnos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribid al menos unas palabras.", "correoMal": "Revisad el correo: lo necesitamos para contestaros.", "muchos": "Ya nos habéis escrito varias veces seguidas: esperad unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
