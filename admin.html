@@ -13,7 +13,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   PANEL DE ADMINISTRACIÓN · admin.html · v0.6.13
+   PANEL DE ADMINISTRACIÓN · admin.html · v0.6.14
+   v0.6.14 (11/12 tarde) · AUDITORÍA DEL 11/12 (caso B): en «Presupuestos guardados», el botón de borrar dice lo que borra
+   de verdad —los presupuestos profesionales o los diseños de particular de esa cuenta, que se guardan aparte— y, si la
+   cuenta también tiene lo otro, lo recuerda. Ya no se promete que desaparezca de sus dispositivos al instante.
    v0.6.13 (10/12 noche) · AUDITORÍA DE SEGUIMIENTO: en «Presupuestos guardados», al abrir una cuenta, cuántos tiene
    de verdad (el resumen puede ir por detrás) y «Borrar todo lo guardado en esta cuenta» para cuando un usuario pida
    que se borren sus datos: por tandas, comprobando al final que no queda nada, y anotado en el historial. Los
@@ -1955,7 +1958,7 @@ function carLeer(dt){
     var nRes = parseInt(dt.getAttribute('data-n'), 10);
     caja.innerHTML = (E.length ? E.map(carEntrada).join('') : '<p class="vacio">No le queda ninguno guardado.</p>')
       + '<p class="car-nota">Guardados ahora: <b>' + E.length + '</b>' + (!isNaN(nRes) && nRes !== E.length ? ' (el resumen de la cuenta decía ' + nRes + ': se pone al día la próxima vez que la cuenta guarde algo)' : '') + '.</p>'
-      + '<p class="car-acc"><button type="button" class="car-borrar">Borrar todo lo guardado en esta cuenta</button></p>';
+      + '<p class="car-acc"><button type="button" class="car-borrar">' + (/_part$/.test(cid) ? 'Borrar los diseños de particular de esta cuenta' : 'Borrar los presupuestos profesionales de esta cuenta') + '</button></p>';   /* v0.6.14 */
     caja.querySelector('.car-borrar').addEventListener('click', function(){ carBorrarTodo(dt); });
   }).catch(function(err){ caja.innerHTML = '<p class="vacio">No se han podido leer (' + esc(err && (err.code || err.message) || 'error') + ').</p>'; });
 }
@@ -1965,8 +1968,14 @@ function carLeer(dt){
    entre con la nube encendida. */
 function carBorrarTodo(dt){
   var caja = dt.querySelector('.car-cuerpo'), cid = dt.getAttribute('data-cid'), quien = dt.getAttribute('data-quien') || cid;
-  if(!confirm('¿Borrar TODO lo guardado en la cuenta de ' + quien + '?\n\nSe borran sus presupuestos o diseños guardados, también '
-    + 'de sus dispositivos la próxima vez que entre. Los pedidos no se tocan. No se puede deshacer.')) return;
+  /* v0.6.14 · auditoría 11/12 (caso B): esto borra UN apartado de la cuenta (los presupuestos profesionales, _pro, o los diseños
+     de particular, _part); si la cuenta tiene el otro, se recuerda que va aparte. En los dispositivos con la cuenta abierta,
+     lo que tengan guardado en el navegador no se borra desde aquí: no se promete. */
+  var esPart = /_part$/.test(cid), que = esPart ? 'los diseños de particular' : 'los presupuestos profesionales';
+  var otroCid = cid.replace(/_(pro|part)$/, esPart ? '_pro' : '_part'), hayOtro = otroCid !== cid && !!document.querySelector('details.car-f[data-cid="' + otroCid + '"]');
+  if(!confirm('¿Borrar ' + que + ' guardados en la cuenta de ' + quien + '?\n\nSe borran todos, también los que ya había borrado. '
+    + 'Los pedidos no se tocan.' + (hayOtro ? ' Esta cuenta tiene también ' + (esPart ? 'presupuestos profesionales' : 'diseños de particular') + ': van aparte, en su propio apartado de esta lista.' : '')
+    + '\n\nLo que tenga guardado solo en el navegador de sus dispositivos no se borra desde aquí. No se puede deshacer.')) return;
   var ref = db.collection('carritos').doc(cid), col = ref.collection('entradas'), n = 0;
   caja.innerHTML = '<div class="cargando">Borrando…</div>';
   function tanda(){
@@ -1978,8 +1987,9 @@ function carBorrarTodo(dt){
   }
   tanda().then(function(){ return ref.delete(); }).then(function(){ return col.limit(1).get(); }).then(function(qs){
     if(!qs.empty) throw { message:'aún quedan entradas' };
-    registrarCambio('datos', 'Borrado todo lo guardado en la cuenta de ' + quien + ' (' + n + ' documento' + (n === 1 ? '' : 's') + ')');
-    caja.innerHTML = '<p class="vacio">Borrado: no queda nada guardado en esta cuenta (' + n + ' documento' + (n === 1 ? '' : 's') + ').</p>';
+    registrarCambio('datos', 'Borrados ' + que + ' guardados en la cuenta de ' + quien + ' (' + n + ' documento' + (n === 1 ? '' : 's') + ')');
+    caja.innerHTML = '<p class="vacio">Borrado: no queda ninguno de ' + que + ' en la nube de esta cuenta (' + n + ' documento' + (n === 1 ? '' : 's') + ').'
+      + (hayOtro ? ' ' + (esPart ? 'Sus presupuestos profesionales' : 'Sus diseños de particular') + ' siguen en su apartado.' : '') + '</p>';
     var s = dt.querySelector('summary span'); if(s) s.textContent = ' · borrado';
   }).catch(function(err){
     caja.innerHTML = '<p class="vacio">No se ha podido borrar todo (' + esc(err && (err.code || err.message) || 'error') + '). Vuelve a abrir la cuenta y repítelo.</p>';

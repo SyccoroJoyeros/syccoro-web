@@ -9,7 +9,13 @@
 <meta name="robots" content="noindex, nofollow">   <!-- v0.6.9 · página con acceso: fuera de los buscadores -->
 <title>Configurador de Alianzas · Syccoro</title>
 <!-- ============================================================
-   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.25
+   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.26
+   v0.6.26 (11/12 tarde): AUDITORÍA DEL 11/12. «Pasar a la pareja»: el grabado llega tal cual («Ana & Luis»), se compara
+   con lo que llega y solo va si se marca; con más de 30 líneas o con caracteres que no caben en el enlace, no se genera
+   y se dice por qué; marcar y desmarcar deprisa ya no puede dejar un código viejo. El boceto del alto distingue 2,00 de
+   1,80 mm (la escala de la guía 04). Tramitar: si este dispositivo no puede apuntar el número, no se envía; en un
+   reintento, el correo que no consta como enviado se dice «sin confirmar». Nube (apagada): el resumen que falla se
+   reintenta; la copia por conflicto se marca y pide confirmación antes de tramitarla.
    v0.6.25 (10/12 noche): «Pasar a la pareja» en cada presupuesto guardado: enlace y QR al configurador de particulares
    con solo el diseño (sin precios, pesos, referencias ni cliente; el grabado, si se deja marcado). Se comprueba que el
    particular lo verá igual.
@@ -886,6 +892,9 @@
   .cc-tram-nota{display:block;margin-top:6px;font-size:12px;line-height:1.4;color:var(--mute);text-align:center}
 
   /* ---------- Modal guardar ---------- */
+  /* v0.6.26 · auditoría 11/12: el motivo por el que no hay código, y la copia por conflicto en el carrito */
+  .qr-bloqueo{color:#8a2a1c;background:#fdf1ee;border:1px solid #f1c9c0;border-radius:8px;padding:10px 12px;text-align:left;line-height:1.45}
+  .cc-copia{margin:6px 14px 0;font-size:12.5px;line-height:1.45;color:#7a4b00;background:#fff6e3;border:1px solid #f0d59a;border-radius:8px;padding:7px 10px}
   /* v0.6.25 · «Pasar a la pareja» (los mismos estilos que el enlace y QR del particular) */
   .qr-card{max-width:380px}
   .qr-txt{font-size:13.5px;line-height:1.5;color:var(--tinta-72);margin:0 0 12px}
@@ -2922,7 +2931,7 @@ return qrcode;
   </section>
 
   <div class="nota-pie">
-    Configurador Profesional Syccoro · v0.6.25 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se te ocurre una mejora? Cuéntanoslo</button>
+    Configurador Profesional Syccoro · v0.6.26 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se te ocurre una mejora? Cuéntanoslo</button>
   </div>
 </main>
 
@@ -3218,9 +3227,9 @@ try{ window.Syccoro3D.libre(); }catch(e){}
     <p class="qr-txt">Mándale este enlace o enséñale el código: verá el diseño en el configurador de Syccoro para parejas, sin ningún precio. Si vuelve con su propio código, lo abres aquí con tus precios.</p>
     <div class="qr-caja" id="parCaja"></div>
     <input id="parEnlace" class="modal-input" type="text" readonly aria-label="Enlace del diseño para la pareja">
-    <label class="qr-textos" id="parTextosBox" hidden><input type="checkbox" id="parTextos" checked> Incluir el texto del grabado</label>
+    <label class="qr-textos" id="parTextosBox" hidden><input type="checkbox" id="parTextos"> Incluir el texto del grabado (nombres, fechas)</label>
     <p class="qr-nota qr-aviso" id="parAviso" role="status" hidden></p>
-    <p class="qr-nota">En el enlace va solo el diseño: modelo, medidas, acabados, piedras y, si lo dejas marcado, el texto del grabado. Ni precios (ni coste ni PVP), ni pesos, ni referencias, ni el nombre del cliente. Quien tenga el enlace puede ver el diseño.</p>
+    <p class="qr-nota">En el enlace va solo el diseño: modelo, medidas, acabados, piedras y, solo si lo marcas, el texto del grabado. Ni precios (ni coste ni PVP), ni pesos, ni referencias, ni el nombre del cliente. Quien tenga el enlace puede ver el diseño.</p>
     <div class="modal-acc">
       <button type="button" class="modal-btn modal-sec" id="parCerrar">Cerrar</button>
       <button type="button" class="modal-btn modal-sec" id="parCopiar">Copiar enlace</button>
@@ -4703,6 +4712,7 @@ function cardCarrito(e){
     +   '<span class="cc-badge '+(e.modo==='pvp'?'cc-pvp':'cc-coste')+'">'+(e.modo==='pvp'?'PVP':'PRO')+'</span>'
     +   '<span class="cc-chev" aria-hidden="true">▸</span>'
     + '</button>'
+    + ((e.copiaConflicto && !e.tramitado) ? '<p class="cc-copia">Copia de este dispositivo: la otra versión, cambiada a la vez en otro dispositivo, también está guardada. Revisa cuál vale antes de tramitar.</p>' : '')   /* auditoría 11/12 */
     + '<div class="cc-detalle">'+lineasHTML+'</div>'
     + '<div class="cc-foot">'
     +   '<div class="cc-total"><span>Total con IVA</span><span>'+eur(e.totalConIva)+'</span></div>'
@@ -4790,6 +4800,35 @@ var DISENO_BASE_V1 = { modelo:"601", color:"A", acabado:"B", ancho:"40", metal:"
   engExtra:[], grabado:false, grabadoTipo:"", grabadoVar:"", grabadoTxt:"", plataTipo:"base", plataRodio:false, descBicolor:"" };
 var DISENO_TEXTO_LIBRE = { engasteTxt:200, grabadoTxt:200, descBicolor:200 };
 var DISENO_MAX_LINEAS = 30;
+/* Auditoría del 11/12 (p. 2): el texto escrito a mano (grabado, nota de engastes, bicolor) viaja tal cual —«Ana & Luis»,
+   tildes, ñ, «comillas», ♥, saltos de línea—: en pantalla se pone siempre como texto (esc) y en el PDF como texto.
+   Solo se quedan fuera < > " y los caracteres de control; si un texto los lleva, no se genera el código: se dice antes. */
+var DISENO_TEXTO_FUERA = /[<>"\u0000-\u0009\u000B\u000C\u000E-\u001F\u007F]/g;
+var DISENO_TEXTO_NOMBRE = { grabadoTxt:'el texto del grabado', engasteTxt:'la nota de los engastes', descBicolor:'la descripción del bicolor' };
+/* ¿qué textos de un diseño no llegarían tal cual? [{i (desde 1), campo, quita:[caracteres]}] */
+function textosQueNoViajan(entry){
+  var out = [];
+  (entry && entry.lineas || []).forEach(function(le, i){
+    var c = (le && le.cfg) || {};
+    Object.keys(DISENO_TEXTO_LIBRE).forEach(function(k){
+      var v = c[k]; if(v == null || v === '') return;
+      v = String(v);
+      if(limpiaValorDiseno(k, v) === v) return;
+      var quita = [];
+      (v.match(DISENO_TEXTO_FUERA) || []).forEach(function(ch){
+        var t = ch === '"' ? 'comillas rectas "' : (ch === '<' || ch === '>' ? ch : 'caracteres invisibles');
+        if(quita.indexOf(t) === -1) quita.push(t);
+      });
+      if(v.replace(DISENO_TEXTO_FUERA, '').length > DISENO_TEXTO_LIBRE[k]) quita.push('más de ' + DISENO_TEXTO_LIBRE[k] + ' letras');
+      out.push({ i:i + 1, campo:k, quita:quita });
+    });
+  });
+  return out;
+}
+function textosQueNoViajanTxt(lista){
+  return lista.map(function(x){ return (DISENO_TEXTO_NOMBRE[x.campo] || 'un texto') + ' de la alianza ' + x.i + ' (' + x.quita.join(', ') + ')'; }).join('; ');
+}
+function unidadesDiseno(entry){ return (entry && entry.lineas || []).reduce(function(s, le){ return s + ((le && le.cant) || 1); }, 0); }
 /* Auditoría del 10/12 (F01): campos que no están en DISENO_BASE_V1 porque llegaron después, pero viajan igual. Si una
    alianza no lo lleva y la anterior sí, va null («ninguno»). Un enlace antiguo, sin ellos, se lee igual que antes.
    engSep: separación entre piedras, en mm. (F03) Un diseño ya descomprimido no puede pasar de 256 KB. */
@@ -4833,7 +4872,7 @@ function limpiaValorDiseno(k, v){
   if(typeof base === 'number'){ var n = parseFloat(v); return (isFinite(n) && n >= 0 && n <= 1000) ? n : base; }
   if(v == null) return '';
   var s = String(v);
-  if(DISENO_TEXTO_LIBRE[k]) return s.replace(/[<>&"`\u0000-\u0009\u000B\u000C\u000E-\u001F]/g, '').slice(0, DISENO_TEXTO_LIBRE[k]);
+  if(DISENO_TEXTO_LIBRE[k]) return s.replace(DISENO_TEXTO_FUERA, '').slice(0, DISENO_TEXTO_LIBRE[k]);   /* auditoría 11/12: el «&» ya no se pierde */
   return /^[A-Za-z0-9.,_\- ]{0,16}$/.test(s) ? s : base;
 }
 function limpiaCfgDiseno(o, prev){
@@ -4907,7 +4946,9 @@ function cambiosCfgDiseno(c, base){
 /* presupuesto guardado ({tipo, lineas:[{cfg, cant, …importes…}]}) → código: solo cfg y cantidad de cada línea */
 async function codificarDiseno(entry){
   var prev = DISENO_BASE_V1;
-  var l = (entry.lineas || []).slice(0, DISENO_MAX_LINEAS).map(function(le){
+  /* auditoría 11/12: con más de DISENO_MAX_LINEAS líneas no se corta a escondidas: no hay código (quien llama lo dice) */
+  if((entry.lineas || []).length > DISENO_MAX_LINEAS) throw new Error('muchas');
+  var l = (entry.lineas || []).map(function(le){
     var o = [cambiosCfgDiseno(le.cfg, prev), le.cant || 1];
     prev = le.cfg; return o;
   });
@@ -4939,7 +4980,8 @@ function qrSVG(q){
     + '<rect width="' + t + '" height="' + t + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
 }
 var PAR_ETIQ = { modelo:'modelo', color:'color', acabado:'acabado', ancho:'ancho', metal:'metal', grosor:'alto', grosorOtro:'alto',
-  confort:'interior confort', talla:'talla', engExtra:'piedras', engSep:'separación de las piedras', plataTipo:'plata', plataRodio:'rodio' };
+  confort:'interior confort', talla:'talla', engExtra:'piedras', engSep:'separación de las piedras', plataTipo:'plata', plataRodio:'rodio',
+  grabadoTxt:'texto del grabado', engasteTxt:'nota de los engastes', descBicolor:'descripción del bicolor' };   /* auditoría 11/12 */
 /* ¿Lo verá igual la pareja? Se lee el código como lo leerá el particular y se ajusta con sus mismas reglas */
 async function parDiferencias(entry, cod){
   var d = await decodificarDiseno(cod), cambios = [];
@@ -4949,8 +4991,14 @@ async function parDiferencias(entry, cod){
     normalizar(c);
     if(altoFueraDeRegla(c)){ c.grosor = 1.00; c.grosorOtro = false; c.confort = false; }
     Object.keys(DISENO_BASE_V1).concat(Object.keys(DISENO_EXTRA_V1)).forEach(function(k){
-      if(k === 'grabadoTxt') return;   /* el texto del grabado va o no según la casilla */
-      var a = o[k] == null ? null : o[k], b = c[k] == null ? null : c[k];
+      /* auditoría 11/12 (p. 2): los textos escritos a mano se comparan con lo que se escribió, sin depurar (antes se
+         comparaban ya depurados y no se veía lo que se perdía), y el del grabado también: si no va en el código, los dos
+         están vacíos. Los espacios de los extremos no cuentan. */
+      var a, b;
+      if(DISENO_TEXTO_LIBRE[k]){
+        var orig = (entry.lineas[i] || {}).cfg || {};
+        a = String(orig[k] == null ? '' : orig[k]).trim(); b = String(c[k] == null ? '' : c[k]).trim();
+      } else { a = o[k] == null ? null : o[k]; b = c[k] == null ? null : c[k]; }
       if(JSON.stringify(a) !== JSON.stringify(b)){
         var et = PAR_ETIQ[k] || (/^(diam|circ|eng)/.test(k) ? 'piedras' : (/^grab/.test(k) ? 'grabado' : k));
         var t = 'alianza ' + (i + 1) + ': ' + et; if(cambios.indexOf(t) === -1) cambios.push(t);
@@ -4965,7 +5013,7 @@ function abrirParQR(e){
   var conTexto = (e.lineas || []).some(function(le){ return le && le.cfg && String(le.cfg.grabadoTxt || '').trim(); });
   var box = document.getElementById('parTextosBox'), chk = document.getElementById('parTextos');
   if(box) box.hidden = !conTexto;
-  if(chk) chk.checked = true;
+  if(chk) chk.checked = false;   /* auditoría 11/12: el texto del grabado (nombres, fechas) va solo si se marca */
   var bc = document.getElementById('parCompartir'); if(bc) bc.hidden = !navigator.share;
   modal.hidden = false;
   pintarParQR();
@@ -4976,24 +5024,42 @@ function pintarParQR(){
   var modal = document.getElementById('parModal'), caja = document.getElementById('parCaja'), inp = document.getElementById('parEnlace');
   var av = document.getElementById('parAviso'), e = modal._entry; if(!e) return;
   var box = document.getElementById('parTextosBox'), chk = document.getElementById('parTextos'), ent = e;
+  /* auditoría 11/12 (p. 2): cada vez que se pinta, un número nuevo. Al marcar y desmarcar deprisa la casilla, la
+     respuesta de una vez anterior (con o sin el grabado) ya no puede pisar a la última. */
+  var seq = modal._seq = (modal._seq || 0) + 1;
   if(box && !box.hidden && chk && !chk.checked){
     ent = JSON.parse(JSON.stringify(e));
     (ent.lineas || []).forEach(function(le){ if(le && le.cfg) le.cfg.grabadoTxt = ''; });
   }
-  var muchas = (e.lineas || []).length > DISENO_MAX_LINEAS;
-  caja.innerHTML = '<p class="qr-cargando">Preparando el código…</p>'; inp.value = ''; modal.dataset.url = ''; av.hidden = true; av.textContent = '';
+  inp.value = ''; modal.dataset.url = ''; av.hidden = true; av.textContent = '';
+  function bloquear(txt){ caja.innerHTML = '<p class="qr-nota qr-bloqueo" role="alert">' + esc(txt) + '</p>'; }
+  /* auditoría 11/12: un enlace incompleto o con el grabado cambiado no se presenta como listo: se dice por qué no lo hay */
+  var nl = (e.lineas || []).length;
+  if(nl > DISENO_MAX_LINEAS){
+    bloquear('Este presupuesto tiene ' + nl + ' líneas (' + unidadesDiseno(e) + ' alianzas) y el enlace admite hasta ' + DISENO_MAX_LINEAS
+      + ' líneas: no se genera, para que no le llegue incompleto. Pásaselo en presupuestos de ' + DISENO_MAX_LINEAS + ' líneas como máximo o mándale el PDF.');
+    return;
+  }
+  var noViajan = textosQueNoViajan(ent);
+  if(noViajan.length){
+    bloquear('El enlace no puede llevar algunos caracteres y el diseño no le llegaría igual: ' + textosQueNoViajanTxt(noViajan)
+      + '. Cámbialos en el presupuesto (por ejemplo, comillas « » en vez de ") y vuelve a abrir esto'
+      + ((box && !box.hidden && chk && chk.checked) ? ', o desmarca «Incluir el texto del grabado»' : '') + '.');
+    return;
+  }
+  caja.innerHTML = '<p class="qr-cargando">Preparando el código…</p>';
   codificarDiseno(ent).then(function(cod){
-    if(modal._entry !== e) return;
+    if(modal._entry !== e || modal._seq !== seq) return;
     var url = enlaceParaPareja(cod), q = qrMatriz(url);
     inp.value = url; modal.dataset.url = url;
-    caja.innerHTML = (q ? qrSVG(q) : '<p class="qr-nota">Este diseño es demasiado grande para un código QR: manda el enlace.</p>')
-      + (muchas ? '<p class="qr-nota">El código lleva las ' + DISENO_MAX_LINEAS + ' primeras alianzas.</p>' : '');
+    caja.innerHTML = (q ? qrSVG(q) : '<p class="qr-nota">Este diseño es demasiado grande para un código QR: manda el enlace.</p>');
     return parDiferencias(ent, cod).then(function(cambios){
-      if(modal._entry !== e || !cambios.length) return;
+      if(modal._entry !== e || modal._seq !== seq || !cambios.length) return;
       av.textContent = 'Ojo: en el configurador de particulares se verá con algún cambio (' + cambios.join('; ') + '). Revísalo antes de mandarlo.';
       av.hidden = false;
     });
   }).catch(function(){
+    if(modal._entry !== e || modal._seq !== seq) return;
     caja.innerHTML = '<p class="qr-nota">Este navegador no pudo preparar el código. Prueba con otro navegador actualizado.</p>';
   });
 }
@@ -5091,6 +5157,7 @@ function nubeCopiaConflicto(l){
   c.id = Date.now() + Math.floor(Math.random() * 100000);
   delete c.tramitado; delete c.numeroPendiente; delete c.lote;
   c.cliente = String(c.cliente || '').slice(0, 80) + ' (copia de este dispositivo' + (cuando ? ', ' + cuando : '') + ')';
+  c.copiaConflicto = new Date().toISOString();   /* auditoría 11/12 (caso A): se marca, se ve en el carrito y se confirma antes de tramitarla */
   return c;
 }
 function nubeJuntarUno(local, remoto){
@@ -5199,7 +5266,12 @@ function nubeSubirPendientes(uid){
     return nubeDb().collection('carritos').doc(uid + '_' + NUBE.tipo)
       .set({ uid:uid, tipo:NUBE.tipo, n:n, actualizado:firebase.firestore.FieldValue.serverTimestamp() })
       .then(function(){ var m2 = nubeMeta(uid); m2.n = n; nubeGuardarMeta(uid, m2); return { fallos:0, conflicto:false }; },
-            function(err){ return { fallos:(err && err.code === 'permission-denied') ? 0 : 1, conflicto:false }; });
+            function(err){
+              /* auditoría 11/12 (caso D): las entradas SÍ están guardadas; lo que no se ha podido escribir es el resumen.
+                 No se da por bueno en silencio: se apunta y se vuelve a intentar más tarde (como un fallo pendiente). */
+              try{ console.warn('Nube: no se ha podido escribir el resumen de la cuenta', err && (err.code || err.message)); }catch(e){}
+              return { fallos:0, conflicto:false, resumen:false };
+            });
   });
 }
 /* g: la «generación» de la sesión; si cambió de cuenta entretanto, la respuesta ya no vale para nada */
@@ -5211,7 +5283,9 @@ function nubeTrasSubir(g, r){
     NUBE.repetido = false; nubeEstado('local'); return;   /* sigue rechazado: esta cuenta no guarda en la nube */
   }
   NUBE.repetido = false;
-  if(r.fallos){ nubeEstado('pend'); nubeProgramar(); } else { NUBE.espera = 15000; nubeEstado('ok'); }
+  if(r.fallos){ nubeEstado('pend'); nubeProgramar(); }
+  else if(r.resumen === false){ nubeEstado('ok'); nubeProgramar(); }   /* auditoría 11/12 (caso D): lo guardado está; el resumen, otra vez más tarde (con espera creciente) */
+  else { NUBE.espera = 15000; nubeEstado('ok'); }
   if(NUBE.otraVez){ NUBE.otraVez = false; nubeSubir(0); }
 }
 function nubeProgramar(){
@@ -5453,6 +5527,7 @@ function abrirTramitar(id){
   var e=cargarCarrito().find(function(x){ return x.id===id; }); if(!e) return;
   if(_tramitarEnviando){ toastCarrito('Espera un momento: hay un pedido enviándose ahora mismo.'); return; }
   if(e.tramitado){ toastCarrito('Este presupuesto ya se tramitó como '+e.tramitado.numero+'.'); return; }
+  if(e.copiaConflicto && !confirm('Este presupuesto es una copia de este dispositivo: se cambió a la vez en otro y las dos versiones están guardadas.\n\n¿Es esta la versión que quieres tramitar?')) return;   /* auditoría 11/12 */
   /* v0.5.16 · un presupuesto guardado antes de la regla de altos no se tramita tal cual: la
      calculadora del taller rechazaría esa alianza al importar el pedido */
   var fueraRegla=(e.lineas||[]).filter(function(le){ return le && altoFueraDeRegla(le.cfg); });
@@ -5520,7 +5595,13 @@ function confirmarTramitar(){
   if(!yaIntentado){
     var arr0=cargarCarrito();
     arr0.forEach(function(x){ if(esMismoPresupuesto(x, e, pend.id) && !x.tramitado) x.numeroPendiente=numero; });
-    guardarCarrito(arr0);
+    /* auditoría 11/12 (p. 7): el número tiene que quedar apuntado ANTES de enviar. Si este dispositivo no puede guardarlo
+       (memoria llena), no se envía: si la respuesta se perdiera, el siguiente intento sacaría otro número. */
+    if(!guardarCarrito(arr0)){
+      _tramitarEnviando=false; if(btn) btn.disabled=false;
+      toastCarrito('No se ha enviado: este dispositivo no ha podido apuntar el número del pedido (memoria llena). Libera espacio (por ejemplo, borra presupuestos viejos) y vuelve a pulsar «Tramitar»: así el pedido no podrá duplicarse.', 12000);
+      return;
+    }
     e.numeroPendiente=numero;
   }
   var pedidoDoc={
@@ -5552,8 +5633,11 @@ function confirmarTramitar(){
     toastCarrito('No se pudo confirmar el envío. Revisa la conexión y pulsa «Reintentar»: el pedido no se duplicará.', 6000);
   }
   /* Si el aviso por correo a Syccoro no ha salido, se dice: el pedido está, pero nadie ha sido avisado. */
-  function trasAvisos(r){
-    if(r && r.syccoro===0)
+  function trasAvisos(r, yaEstaba){
+    if(r && r.syccoro===0 && r.dudosos>0)   /* auditoría 11/12: sin constancia de que salió, no se da por enviado */
+      toastCarrito((yaEstaba ? 'El pedido '+numero+' ya estaba recibido en Syccoro: no se ha duplicado.' : 'Pedido '+numero+' recibido.')
+        +' No hemos podido confirmar el envío del correo a Syccoro: si corre prisa, avísanos por teléfono.', 9000);
+    else if(r && r.syccoro===0)
       toastCarrito('El pedido '+numero+' está recibido, pero el aviso por correo a Syccoro no ha podido salir. Si corre prisa, avísanos por teléfono.', 9000);
   }
   /* v0.6.22 · auditoría S03: el pedido se escribe con un nombre fijo (cuenta + número), no con uno al azar. Si el mismo
@@ -5582,7 +5666,7 @@ function confirmarTramitar(){
         /* los avisos de aquel envío pudieron no salir (su respuesta se perdió): salen ahora, con lo que se guardó */
         avisarTramitarPorEmail(numero, guardado, e,
           {lineas:(guardado.lineas&&guardado.lineas.length===build.lineas.length)?guardado.lineas:build.lineas,
-           totales:guardado.totales||build.totales}, true).then(trasAvisos);   /* v0.6.24 · reintento: no se repite lo que ya salió */
+           totales:guardado.totales||build.totales}, true).then(function(r){ trasAvisos(r, true); });   /* v0.6.24 · reintento: no se repite lo que ya salió */
       } else siNo();
     }).catch(function(){ siNo(); });
   }
@@ -5614,8 +5698,10 @@ function avisarTramitarPorEmail(numero, pedidoDoc, entry, build, reintento){
      y se da por enviado: solo sale lo que faltaba, sin correos repetidos. */
   var idAviso=(pedidoDoc.uid||'')+'_'+numero;
   function avisoFijo(id, doc){
+    /* auditoría 11/12 (p. 7): en un reintento, «permission-denied» suele querer decir que el aviso ya existe (salió en el
+       envío anterior), pero también puede deberse a las reglas o a los permisos: queda «sin confirmar», no «enviado» */
     return db.collection('mail').doc(id).set(doc).then(function(){ return true; },
-      function(err){ return !!(reintento && err && err.code==='permission-denied'); });
+      function(err){ return (reintento && err && err.code==='permission-denied') ? 'dudoso' : false; });
   }
   EMAILS_SYCCORO_PRO.forEach(function(correo, iCorreo){
     var pr=avisoFijo(idAviso+'_s'+iCorreo, {
@@ -5653,7 +5739,8 @@ function avisarTramitarPorEmail(numero, pedidoDoc, entry, build, reintento){
   }
   /* v0.5.17 · ninguna de estas promesas rechaza; se devuelve cuántos avisos a Syccoro salieron */
   return Promise.all(envios).then(function(){
-    return Promise.all(avisosSyc).then(function(rs){ return {syccoro: rs.filter(function(ok){ return ok===true; }).length}; });
+    return Promise.all(avisosSyc).then(function(rs){ return {syccoro: rs.filter(function(ok){ return ok===true; }).length,
+      dudosos: rs.filter(function(ok){ return ok==='dudoso'; }).length}; });
   }).catch(function(){ return {syccoro:-1}; });
 }
 
@@ -6180,7 +6267,9 @@ function pintarChips(contId, items, campo, getLabel){
 function bocetoPerfil(perfil, confort, alto){
   var W=96, H=68, x1=16, x2=80, B=46, m=(x1+x2)/2;
   var a=Number(alto)||1.0;
-  var h=12 + (Math.max(0.70, Math.min(1.80, a)) - 0.70) * (38-12) / (1.80-0.70);
+  /* auditoría 11/12 (p. 3): la escala sigue hasta 2,00 mm (antes se paraba en 1,80 y el 2,00 salía igual que el 1,80);
+     es la misma de la guía 04 de la Biblioteca. A 2,00 mm el corte llega a 3,3 px del borde: no se recorta nada. */
+  var h=12 + (Math.max(0.70, Math.min(2.00, a)) - 0.70) * (38-12) / (1.80-0.70);
   var t=+(B-h).toFixed(1), d;
   if(perfil==='Media caña'){
     /* v3 (25/07, Jorge): la media caña MECANIZADA no muere en curva hasta el
@@ -8541,7 +8630,7 @@ function cargarAvisosFabPro(){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Configurador PRO v0.6.25"};
+  var OP = {"pagina": "Configurador PRO v0.6.26"};
   var T = {"tit": "Ayúdanos a mejorar", "sub": "Cuéntanos qué no funciona o qué te gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejorarías, retocarías o añadirías?", "phErr": "Qué estabas haciendo y qué ha ocurrido", "phSug": "Tu idea, con el detalle que quieras", "correo": "Tu correo, para poder contestarte", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escríbenos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribe al menos unas palabras.", "correoMal": "Revisa el correo: lo necesitamos para contestarte.", "muchos": "Ya nos has escrito varias veces seguidas: espera unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';

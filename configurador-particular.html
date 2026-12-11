@@ -22,7 +22,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO · configurador-particular.html · v0.5.20
+   SYCCORO · configurador-particular.html · v0.5.21
+   v0.5.21 (11/12 tarde): AUDITORÍA DEL 11/12. «Enlace y QR»: el grabado llega tal cual («Ana & Luis»); con más de 30
+   líneas o con caracteres que no caben en el enlace, no se genera y se dice por qué; marcar y desmarcar deprisa ya no
+   puede dejar un código viejo. El boceto del alto distingue 2,00 de 1,80 mm (la escala de la guía 04). Nube (apagada):
+   el resumen que falla se reintenta. Al cerrar «Enlace y QR» (botón, Escape o fuera), el foco vuelve a donde estaba.
    v0.5.20 (10/12 noche): AUDITORÍA DE SEGUIMIENTO (10/12 noche).
    Guardar, de verdad o se dice. Lo de la clave antigua se pregunta. Nube (apagada): conflictos sin pérdidas y
    lecturas del servidor.
@@ -931,6 +935,7 @@
     background:#fff;border:1px solid var(--borde-fuerte);border-radius:10px;padding:6px;box-sizing:border-box}
   .qr-caja svg{width:100%;height:100%;display:block}
   .qr-nota{font-size:12px;line-height:1.45;color:var(--tinta-72);margin:10px 0 0}
+  .qr-bloqueo{color:#8a2a1c;background:#fdf1ee;border:1px solid #f1c9c0;border-radius:8px;padding:10px 12px;text-align:left}   /* v0.5.21 · auditoría 11/12 */
   .qr-cargando{font-size:13px;color:var(--tinta-72);margin:0}
   .cuenta-entrar{display:block;text-align:center;margin-top:14px;font-size:13px;color:var(--tinta);font-weight:600}
   .aviso-cuenta{background:#EEF3FB;border-bottom-color:#C9D6EE;color:var(--tinta-72)}
@@ -2906,7 +2911,7 @@ return qrcode;
   </button>
 
   <div class="nota-pie">
-    Configurador Particular Syccoro · v0.5.20 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se os ocurre una mejora? Contádnoslo</button>
+    Configurador Particular Syccoro · v0.5.21 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se os ocurre una mejora? Contádnoslo</button>
   </div>
 </main>
 
@@ -3197,6 +3202,7 @@ try{ window.Syccoro3D.libre(); }catch(e){}
     <div class="qr-caja" id="qrCaja"></div>
     <input id="qrEnlace" class="modal-input" type="text" readonly aria-label="Enlace del diseño">
     <label class="qr-textos" id="qrTextosBox" hidden><input type="checkbox" id="qrTextos" checked> Incluir el texto del grabado</label>   <!-- v0.5.18 · F02 -->
+    <p class="qr-nota qr-aviso" id="qrAviso" role="status" hidden></p>   <!-- v0.5.21 -->
     <p class="qr-nota">En el código va solo el diseño (modelo, medidas, acabados, piedras y, si lo dejáis marcado, el texto del grabado): ni vuestro nombre ni vuestros datos. Ojo: quien tenga el enlace o el QR puede ver el diseño.</p>
     <div class="modal-acc">
       <button type="button" class="modal-btn modal-sec" id="qrCerrar">Cerrar</button>
@@ -4299,6 +4305,35 @@ var DISENO_BASE_V1 = { modelo:"601", color:"A", acabado:"B", ancho:"40", metal:"
   engExtra:[], grabado:false, grabadoTipo:"", grabadoVar:"", grabadoTxt:"", plataTipo:"base", plataRodio:false, descBicolor:"" };
 var DISENO_TEXTO_LIBRE = { engasteTxt:200, grabadoTxt:200, descBicolor:200 };
 var DISENO_MAX_LINEAS = 30;
+/* Auditoría del 11/12 (p. 2): el texto escrito a mano (grabado, nota de engastes, bicolor) viaja tal cual —«Ana & Luis»,
+   tildes, ñ, «comillas», ♥, saltos de línea—: en pantalla se pone siempre como texto (esc) y en el PDF como texto.
+   Solo se quedan fuera < > " y los caracteres de control; si un texto los lleva, no se genera el código: se dice antes. */
+var DISENO_TEXTO_FUERA = /[<>"\u0000-\u0009\u000B\u000C\u000E-\u001F\u007F]/g;
+var DISENO_TEXTO_NOMBRE = { grabadoTxt:'el texto del grabado', engasteTxt:'la nota de los engastes', descBicolor:'la descripción del bicolor' };
+/* ¿qué textos de un diseño no llegarían tal cual? [{i (desde 1), campo, quita:[caracteres]}] */
+function textosQueNoViajan(entry){
+  var out = [];
+  (entry && entry.lineas || []).forEach(function(le, i){
+    var c = (le && le.cfg) || {};
+    Object.keys(DISENO_TEXTO_LIBRE).forEach(function(k){
+      var v = c[k]; if(v == null || v === '') return;
+      v = String(v);
+      if(limpiaValorDiseno(k, v) === v) return;
+      var quita = [];
+      (v.match(DISENO_TEXTO_FUERA) || []).forEach(function(ch){
+        var t = ch === '"' ? 'comillas rectas "' : (ch === '<' || ch === '>' ? ch : 'caracteres invisibles');
+        if(quita.indexOf(t) === -1) quita.push(t);
+      });
+      if(v.replace(DISENO_TEXTO_FUERA, '').length > DISENO_TEXTO_LIBRE[k]) quita.push('más de ' + DISENO_TEXTO_LIBRE[k] + ' letras');
+      out.push({ i:i + 1, campo:k, quita:quita });
+    });
+  });
+  return out;
+}
+function textosQueNoViajanTxt(lista){
+  return lista.map(function(x){ return (DISENO_TEXTO_NOMBRE[x.campo] || 'un texto') + ' de la alianza ' + x.i + ' (' + x.quita.join(', ') + ')'; }).join('; ');
+}
+function unidadesDiseno(entry){ return (entry && entry.lineas || []).reduce(function(s, le){ return s + ((le && le.cant) || 1); }, 0); }
 /* Auditoría del 10/12 (F01): campos que no están en DISENO_BASE_V1 porque llegaron después, pero viajan igual. Si una
    alianza no lo lleva y la anterior sí, va null («ninguno»). Un enlace antiguo, sin ellos, se lee igual que antes.
    engSep: separación entre piedras, en mm. (F03) Un diseño ya descomprimido no puede pasar de 256 KB. */
@@ -4342,7 +4377,7 @@ function limpiaValorDiseno(k, v){
   if(typeof base === 'number'){ var n = parseFloat(v); return (isFinite(n) && n >= 0 && n <= 1000) ? n : base; }
   if(v == null) return '';
   var s = String(v);
-  if(DISENO_TEXTO_LIBRE[k]) return s.replace(/[<>&"`\u0000-\u0009\u000B\u000C\u000E-\u001F]/g, '').slice(0, DISENO_TEXTO_LIBRE[k]);
+  if(DISENO_TEXTO_LIBRE[k]) return s.replace(DISENO_TEXTO_FUERA, '').slice(0, DISENO_TEXTO_LIBRE[k]);   /* auditoría 11/12: el «&» ya no se pierde */
   return /^[A-Za-z0-9.,_\- ]{0,16}$/.test(s) ? s : base;
 }
 function limpiaCfgDiseno(o, prev){
@@ -4408,7 +4443,9 @@ function cambiosCfgDiseno(c, base){
 /* diseño guardado ({tipo, lineas:[{cfg, cant}]}) → código del enlace. Sin el nombre del cliente. */
 async function codificarDiseno(entry){
   var prev = DISENO_BASE_V1;
-  var l = (entry.lineas || []).slice(0, DISENO_MAX_LINEAS).map(function(le){
+  /* auditoría 11/12: con más de DISENO_MAX_LINEAS líneas no se corta a escondidas: no hay código (quien llama lo dice) */
+  if((entry.lineas || []).length > DISENO_MAX_LINEAS) throw new Error('muchas');
+  var l = (entry.lineas || []).map(function(le){
     var o = [cambiosCfgDiseno(le.cfg, prev), le.cant || 1];
     prev = le.cfg; return o;
   });
@@ -4468,31 +4505,56 @@ function abrirQR(e){
   if(box) box.hidden = !conTexto;
   if(chk) chk.checked = true;
   var bc = document.getElementById('qrCompartir'); if(bc) bc.hidden = !navigator.share;
+  modal._antes = document.activeElement;   /* v0.5.21 · auditoría 11/12: al cerrar, el foco vuelve a donde estaba */
   modal.hidden = false;
   pintarQR();
+  setTimeout(function(){ try{ document.getElementById('qrCerrar').focus(); }catch(er){} }, 30);
 }
 function pintarQR(){
   var modal = document.getElementById('qrModal'), caja = document.getElementById('qrCaja'), inp = document.getElementById('qrEnlace');
-  var e = modal._entry; if(!e) return;
+  var av = document.getElementById('qrAviso'), e = modal._entry; if(!e) return;
   var box = document.getElementById('qrTextosBox'), chk = document.getElementById('qrTextos');
   var ent = e;
+  /* auditoría 11/12 (p. 2): cada vez que se pinta, un número nuevo; al marcar y desmarcar deprisa la casilla, la respuesta
+     de una vez anterior ya no puede pisar a la última */
+  var seq = modal._seq = (modal._seq || 0) + 1;
   if(box && !box.hidden && chk && !chk.checked){
     ent = JSON.parse(JSON.stringify(e));
     (ent.lineas || []).forEach(function(le){ if(le && le.cfg) le.cfg.grabadoTxt = ''; });
   }
-  var muchas = (e.lineas || []).length > DISENO_MAX_LINEAS;
-  caja.innerHTML = '<p class="qr-cargando">Preparando el código…</p>'; inp.value = ''; modal.dataset.url = '';
+  inp.value = ''; modal.dataset.url = ''; if(av){ av.hidden = true; av.textContent = ''; }
+  function bloquear(txt){ caja.innerHTML = '<p class="qr-nota qr-bloqueo" role="alert">' + esc(txt) + '</p>'; }
+  /* auditoría 11/12: con más de 30 líneas o con caracteres que no caben en el enlace, no hay código (antes se cortaba) */
+  var nl = (e.lineas || []).length;
+  if(nl > DISENO_MAX_LINEAS){
+    bloquear('Este diseño tiene ' + nl + ' líneas (' + unidadesDiseno(e) + ' alianzas) y el enlace admite hasta ' + DISENO_MAX_LINEAS
+      + ': no se genera, para que no llegue incompleto. Llevad a la joyería el PDF o el archivo .json.');
+    return;
+  }
+  var noViajan = textosQueNoViajan(ent);
+  if(noViajan.length){
+    bloquear('El enlace no puede llevar algunos caracteres y el diseño no llegaría igual: ' + textosQueNoViajanTxt(noViajan)
+      + '. Cambiadlos en el diseño (por ejemplo, comillas « » en vez de ") y volved a abrir esto'
+      + ((box && !box.hidden && chk && chk.checked) ? ', o desmarcad «Incluir el texto del grabado»' : '') + '.');
+    return;
+  }
+  caja.innerHTML = '<p class="qr-cargando">Preparando el código…</p>';
   codificarDiseno(ent).then(function(cod){
-    if(modal._entry !== e) return;
+    if(modal._entry !== e || modal._seq !== seq) return;
     var url = enlaceDiseno(cod), q = qrMatriz(url);
     inp.value = url; modal.dataset.url = url;
-    caja.innerHTML = (q ? qrSVG(q) : '<p class="qr-nota">Este diseño es demasiado grande para un código QR: usad el enlace, el PDF o el archivo .json.</p>')
-      + (muchas ? '<p class="qr-nota">El código lleva las ' + DISENO_MAX_LINEAS + ' primeras alianzas; para el resto, usad el PDF o el archivo .json.</p>' : '');
+    caja.innerHTML = (q ? qrSVG(q) : '<p class="qr-nota">Este diseño es demasiado grande para un código QR: usad el enlace, el PDF o el archivo .json.</p>');
   }).catch(function(){
+    if(modal._entry !== e || modal._seq !== seq) return;
     caja.innerHTML = '<p class="qr-nota">Este navegador no pudo preparar el código. Usad el PDF o el archivo .json.</p>';
   });
 }
-function cerrarQR(){ document.getElementById('qrModal').hidden = true; }
+function cerrarQR(){
+  var m = document.getElementById('qrModal'); if(!m) return;
+  m.hidden = true;
+  var a = m._antes; m._antes = null;   /* v0.5.21 · auditoría 11/12 */
+  try{ if(a && a.focus && document.contains(a)) a.focus(); }catch(e){}
+}
 function copiarEnlaceQR(){
   var inp = document.getElementById('qrEnlace'), url = inp.value; if(!url) return;
   function aMano(){ try{ inp.focus(); inp.select(); document.execCommand('copy'); toastCarrito('Enlace copiado'); }catch(e){ toastCarrito('Seleccionad el enlace y copiadlo'); } }
@@ -4625,11 +4687,11 @@ function cerrarCuenta(){ document.getElementById('cuentaModal').hidden = true; }
   if(g('cuentaCerrar')) g('cuentaCerrar').addEventListener('click', cerrarCuenta);
   ['qrModal', 'cuentaModal'].forEach(function(id){
     var m = g(id); if(!m) return;
-    m.addEventListener('click', function(ev){ if(ev.target === m) m.hidden = true; });
+    m.addEventListener('click', function(ev){ if(ev.target === m){ if(id === 'qrModal') cerrarQR(); else m.hidden = true; } });
   });
   document.addEventListener('keydown', function(ev){
     if(ev.key !== 'Escape') return;
-    ['qrModal', 'cuentaModal'].forEach(function(id){ var m = g(id); if(m) m.hidden = true; });
+    ['qrModal', 'cuentaModal'].forEach(function(id){ var m = g(id); if(!m || m.hidden) return; if(id === 'qrModal') cerrarQR(); else m.hidden = true; });
   });
 })();
 
@@ -4783,7 +4845,12 @@ function nubeSubirPendientes(uid){
     return nubeDb().collection('carritos').doc(uid + '_' + NUBE.tipo)
       .set({ uid:uid, tipo:NUBE.tipo, n:n, actualizado:firebase.firestore.FieldValue.serverTimestamp() })
       .then(function(){ var m2 = nubeMeta(uid); m2.n = n; nubeGuardarMeta(uid, m2); return { fallos:0, conflicto:false }; },
-            function(err){ return { fallos:(err && err.code === 'permission-denied') ? 0 : 1, conflicto:false }; });
+            function(err){
+              /* auditoría 11/12 (caso D): las entradas SÍ están guardadas; lo que no se ha podido escribir es el resumen.
+                 No se da por bueno en silencio: se apunta y se vuelve a intentar más tarde (como un fallo pendiente). */
+              try{ console.warn('Nube: no se ha podido escribir el resumen de la cuenta', err && (err.code || err.message)); }catch(e){}
+              return { fallos:0, conflicto:false, resumen:false };
+            });
   });
 }
 /* g: la «generación» de la sesión; si cambió de cuenta entretanto, la respuesta ya no vale para nada */
@@ -4795,7 +4862,9 @@ function nubeTrasSubir(g, r){
     NUBE.repetido = false; nubeEstado('local'); return;   /* sigue rechazado: esta cuenta no guarda en la nube */
   }
   NUBE.repetido = false;
-  if(r.fallos){ nubeEstado('pend'); nubeProgramar(); } else { NUBE.espera = 15000; nubeEstado('ok'); }
+  if(r.fallos){ nubeEstado('pend'); nubeProgramar(); }
+  else if(r.resumen === false){ nubeEstado('ok'); nubeProgramar(); }   /* auditoría 11/12 (caso D): lo guardado está; el resumen, otra vez más tarde (con espera creciente) */
+  else { NUBE.espera = 15000; nubeEstado('ok'); }
   if(NUBE.otraVez){ NUBE.otraVez = false; nubeSubir(0); }
 }
 function nubeProgramar(){
@@ -5416,7 +5485,9 @@ function pintarChips(contId, items, campo, getLabel){
 function bocetoPerfil(perfil, confort, alto){
   var W=96, H=68, x1=16, x2=80, B=46, m=(x1+x2)/2;
   var a=Number(alto)||1.0;
-  var h=12 + (Math.max(0.70, Math.min(1.80, a)) - 0.70) * (38-12) / (1.80-0.70);
+  /* auditoría 11/12 (p. 3): la escala sigue hasta 2,00 mm (antes se paraba en 1,80 y el 2,00 salía igual que el 1,80);
+     es la misma de la guía 04 de la Biblioteca. A 2,00 mm el corte llega a 3,3 px del borde: no se recorta nada. */
+  var h=12 + (Math.max(0.70, Math.min(2.00, a)) - 0.70) * (38-12) / (1.80-0.70);
   var t=+(B-h).toFixed(1), d;
   if(perfil==='Media caña'){
     /* v3 (25/07, Jorge): la media caña MECANIZADA no muere en curva hasta el
@@ -7750,7 +7821,7 @@ window.SyccoroGuiado = (function(){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Configurador particular v0.5.20"};
+  var OP = {"pagina": "Configurador particular v0.5.21"};
   var T = {"tit": "Ayudadnos a mejorar", "sub": "Contadnos qué no funciona o qué os gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejoraríais, retocaríais o añadiríais?", "phErr": "Qué estabais haciendo y qué ha ocurrido", "phSug": "Vuestra idea, con el detalle que queráis", "correo": "Vuestro correo, para poder contestaros", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escribidnos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribid al menos unas palabras.", "correoMal": "Revisad el correo: lo necesitamos para contestaros.", "muchos": "Ya nos habéis escrito varias veces seguidas: esperad unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
