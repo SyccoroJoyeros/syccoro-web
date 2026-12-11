@@ -9,7 +9,12 @@
 <meta name="robots" content="noindex, nofollow">   <!-- v0.6.9 · página con acceso: fuera de los buscadores -->
 <title>Configurador de Alianzas · Syccoro</title>
 <!-- ============================================================
-   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.26
+   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.27
+   v0.6.27 (11/12 noche): SÍMBOLOS DEL GRABADO. Fábrica graba como tradicional cualquier símbolo de un procesador de
+   textos; emojis, dibujos y letra a mano van como grabado digital (Jorge, 11/12). El PDF ya no quita los símbolos del
+   grabado («Ana ♥ Luis» salía «Ana Luis»): van con la fuente «Syccoro Simbolos» (fuentes/syccoro-simbolos.ttf, solo si
+   hace falta) o, si no se puede descargar, con su nombre entre paréntesis. Si un grabado de texto lleva emojis, se avisa
+   y se propone «Digital».
    v0.6.26 (11/12 tarde): AUDITORÍA DEL 11/12. «Pasar a la pareja»: el grabado llega tal cual («Ana & Luis»), se compara
    con lo que llega y solo va si se marca; con más de 30 líneas o con caracteres que no caben en el enlace, no se genera
    y se dice por qué; marcar y desmarcar deprisa ya no puede dejar un código viejo. El boceto del alto distingue 2,00 de
@@ -903,6 +908,7 @@
   .qr-caja svg{width:100%;height:100%;display:block}
   .qr-nota{font-size:12px;line-height:1.45;color:var(--tinta-72);margin:10px 0 0}
   .qr-aviso{color:#8A5A08;font-weight:600}
+.grab-nota{font-size:12px;line-height:1.45;color:#8A5A08;margin:8px 0 0}   /* símbolos del grabado: emojis → grabado digital */
   .qr-cargando{font-size:13px;color:var(--tinta-72);margin:0}
   .qr-textos{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.35;margin:10px 0 0;color:var(--tinta-72);cursor:pointer}
   .qr-textos input{width:auto;margin:0;accent-color:var(--azul,#123781)}
@@ -2925,13 +2931,14 @@ return qrcode;
           <!-- v0.5.15 · variante del grabado: interior/exterior o diseño (cfg.grabadoVar). La pinta pintarGrabVar() -->
           <div class="grab-var" id="grabVarBox" hidden></div>
           <textarea class="txt" id="grabTxt" maxlength="200" placeholder="Escribe aquí el grabado (nombres, fecha, frase, símbolo…)" hidden></textarea>
+          <p class="grab-nota" id="grabNotaEmoji" role="status" hidden></p>
         </div>
       </div>
     </div>
   </section>
 
   <div class="nota-pie">
-    Configurador Profesional Syccoro · v0.6.26 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se te ocurre una mejora? Cuéntanoslo</button>
+    Configurador Profesional Syccoro · v0.6.27 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se te ocurre una mejora? Cuéntanoslo</button>
   </div>
 </main>
 
@@ -5782,6 +5789,109 @@ function pdfTxt(s){
   s=s.replace(/[\u{1F000}-\u{1FFFF}]/gu,'').replace(/[\u{2600}-\u{27BF}]/gu,'');
   return s.replace(/[^\x09\x0A\x0D\x20-\xFF]/g,'');
 }
+/* ====== v0.6.27 · SÍMBOLOS DEL GRABADO (11/12, noche) ======
+   Fábrica graba como grabado tradicional (interior o exterior) cualquier símbolo de un procesador de textos
+   (♥ ∞ ☾ ★ ✝…); lo que no está ahí —emojis, dibujos, letra a mano— va como grabado DIGITAL, con otra tarifa
+   (Jorge, 11/12/2026).
+   · En pantalla: si un grabado de texto lleva emojis, se avisa y se propone «Digital». No se bloquea nada.
+   · En el PDF: la helvética solo tiene Latin-1 y pdfTxt() quitaba ♥ ∞ ☾… sin decir nada («Ana ♥ Luis» salía
+     «Ana Luis»). El texto del grabado se escribe ahora con «Syccoro Simbolos», un recorte de DejaVu Sans (letras
+     latinas, griego y símbolos; licencia libre de DejaVu, con su copyright y su licencia dentro de la propia
+     fuente) que está en fuentes/syccoro-simbolos.ttf y SOLO se descarga si algún grabado del PDF la necesita;
+     jsPDF mete en el PDF solo los signos que se usan. Si no se puede descargar, cada símbolo sale con su nombre
+     entre paréntesis («Ana (corazón) Luis»): un símbolo nunca desaparece sin decirlo. Lo que tampoco está en la
+     fuente sale como «(emoji)» o «(símbolo)». */
+var SIM_FUENTE = { url:'fuentes/syccoro-simbolos.ttf', vfs:'syccoro-simbolos.ttf', nombre:'SyccoroSimbolos', b64:null, pidiendo:null };
+/* Caracteres que tiene la fuente: pares [desde, hasta] sacados de su tabla cmap al recortarla */
+var SIM_RANGOS = [[32,126],[160,383],[880,887],[890,895],[900,906],[908,908],[910,929],[931,1023],[8208,8231],[8240,8286],[8352,8373],[8376,8378],[8381,8381],[8467,8467],[8470,8471],[8480,8480],[8482,8482],[8486,8486],[8494,8494],[8531,8542],[8544,8581],[8592,8704],[8706,8707],[8709,8713],[8715,8716],[8719,8719],[8721,8722],[8727,8727],[8730,8730],[8733,8734],[8736,8736],[8741,8741],[8743,8747],[8756,8757],[8764,8765],[8776,8776],[8800,8801],[8804,8805],[8834,8835],[8869,8869],[8901,8901],[9632,9884],[9886,9912],[9920,9923],[9954,9954],[9985,9988],[9990,9993],[9996,10023],[10025,10059],[10061,10061],[10063,10066],[10070,10070],[10072,10078],[10081,10132],[10136,10159],[10161,10174]];
+function simTiene(cp){
+  for(var i=0;i<SIM_RANGOS.length;i++){ if(cp<SIM_RANGOS[i][0]) return false; if(cp<=SIM_RANGOS[i][1]) return true; }
+  return false;
+}
+/* Lo que la helvética ya resolvía sola: comillas y rayas tipográficas, puntos suspensivos */
+var SIM_LATIN = {0x2018:"'", 0x2019:"'", 0x201C:'"', 0x201D:'"', 0x2013:'-', 0x2014:'-', 0x2026:'...'};
+/* Nombre de los símbolos más grabados, para cuando no hay fuente */
+var SIM_NOMBRES = (function(){
+  var t = {'corazón':'♥♡❤❥❣', 'infinito':'∞', 'luna':'☾☽', 'sol':'☀☼', 'estrella':'★☆✦✧✩✪✫✬✭✮✯✰⁂',
+           'cruz':'✝✞✟✠†‡☦☩✙✚✛✜', 'nota musical':'♩♪♫♬', 'flor':'✿❀❁✾❃❋', 'anillos':'⚭⚮', 'trébol':'☘♣♧',
+           'rombo':'♦♢◆◇', 'pica':'♠♤', 'paz':'☮', 'yin yang':'☯', 'visto':'✓✔', 'ancla':'⚓', 'avión':'✈',
+           'cara sonriente':'☺☻', 'euro':'€', 'alfa':'αΑ', 'omega':'ωΩ', 'pi':'π', 'flecha':'←→↔⇐⇒⇔↑↓',
+           'femenino':'♀', 'masculino':'♂', 'copo de nieve':'❄❅❆'};
+  var m = {};
+  Object.keys(t).forEach(function(k){ Array.from(t[k]).forEach(function(ch){ m[ch.codePointAt(0)] = k; }); });
+  return m;
+})();
+var SIM_RE_PICTO = (function(){ try{ return new RegExp('\\p{Extended_Pictographic}', 'u'); }catch(e){ return null; } })();
+/* NFC; fuera selectores de variante (❤️ → ❤), uniones de emoji, tonos de piel y caracteres de control */
+function simLimpia(s){
+  s = String(s == null ? '' : s);
+  try{ s = s.normalize('NFC'); }catch(e){}
+  return s.replace(/[︎️‍]/g, '').replace(/[\u{1F3FB}-\u{1F3FF}]/gu, '')
+          .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+}
+/* Emoji = un dibujo de los del móvil: los del plano U+1F000…, o un pictograma que no tiene la fuente (⭐ ✨).
+   Los símbolos de texto (♥ ∞ ☾ ★ ✝ ⚓ ♌…) no lo son. */
+function simEsEmoji(cp, ch){
+  if(cp >= 0x1F000) return true;
+  if(cp <= 0xFF || simTiene(cp)) return false;
+  return !!(SIM_RE_PICTO && SIM_RE_PICTO.test(ch));
+}
+function grabEmojis(txt){
+  var vistos = [];
+  Array.from(simLimpia(txt)).forEach(function(ch){
+    if(simEsEmoji(ch.codePointAt(0), ch) && vistos.indexOf(ch) < 0) vistos.push(ch);
+  });
+  return vistos;
+}
+/* ¿Hace falta la fuente para este texto? (lo que la helvética no tiene ni resolvía sola) */
+function simNecesitaFuente(s){
+  return Array.from(simLimpia(s)).some(function(ch){ var cp = ch.codePointAt(0); return cp > 0xFF && !SIM_LATIN[cp]; });
+}
+/* Texto del grabado para el PDF: con la fuente, tal cual; sin ella, cada símbolo con su nombre entre paréntesis */
+function simTextoPDF(s, conFuente){
+  var out = '';
+  Array.from(simLimpia(s)).forEach(function(ch){
+    var cp = ch.codePointAt(0);
+    if((cp >= 0x20 && cp <= 0x7E) || (cp >= 0xA0 && cp <= 0xFF) || cp === 9 || cp === 10 || cp === 13){ out += ch; return; }
+    if(conFuente && simTiene(cp)){ out += ch; return; }
+    if(!conFuente && SIM_LATIN[cp]){ out += SIM_LATIN[cp]; return; }
+    out += '\u0001' + (SIM_NOMBRES[cp] || (simEsEmoji(cp, ch) ? 'emoji' : 'símbolo')) + '\u0002';
+  });
+  return out.replace(/([^\s"'(\u0001])\u0001/g, '$1 \u0001').replace(/\u0002([^\s"').,;:!?\u0002])/g, '\u0002 $1')
+            .replace(/\u0001/g, '(').replace(/\u0002/g, ')');
+}
+/* La fuente, una sola vez por visita y solo cuando hace falta (8 s como mucho: sin ella el PDF sale igual, con nombres) */
+function simCargarFuente(){
+  if(SIM_FUENTE.b64) return Promise.resolve(true);
+  if(SIM_FUENTE.pidiendo) return SIM_FUENTE.pidiendo;
+  var p = new Promise(function(res){
+    var hecho = false, fin = function(ok){ if(!hecho){ hecho = true; res(ok); } };
+    setTimeout(function(){ fin(false); }, 8000);
+    try{
+      fetch(SIM_FUENTE.url).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+        .then(function(buf){
+          var u = new Uint8Array(buf), s = '';
+          for(var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+          SIM_FUENTE.b64 = btoa(s); fin(true);
+        }).catch(function(e){ console.warn('[símbolos] sin fuente para el PDF:', e && e.message); fin(false); });
+    }catch(e){ fin(false); }
+  });
+  SIM_FUENTE.pidiendo = p.then(function(ok){ if(!ok) SIM_FUENTE.pidiendo = null; return ok; });
+  return SIM_FUENTE.pidiendo;
+}
+function simPonerFuente(doc){
+  try{ doc.addFileToVFS(SIM_FUENTE.vfs, SIM_FUENTE.b64); doc.addFont(SIM_FUENTE.vfs, SIM_FUENTE.nombre, 'normal'); return true; }
+  catch(e){ console.warn('[símbolos] jsPDF no ha aceptado la fuente:', e && e.message); return false; }
+}
+/* En un grabado de texto, los emojis no se pueden hacer: van como grabado digital (otra tarifa). Solo se avisa. */
+var GRAB_DE_TEXTO = {tradicional:'un grabado tradicional', simbolo:'un grabado con símbolo', canto:'un grabado al canto', relieve:'un altorrelieve'};
+function grabNotaEmoji(tipo, txt, vosotros){
+  if(!GRAB_DE_TEXTO[tipo]) return '';
+  var em = grabEmojis(txt); if(!em.length) return '';
+  return 'Los emojis (' + em.slice(0, 4).join(' ') + (em.length > 4 ? ' …' : '') + ') no se pueden hacer en ' + GRAB_DE_TEXTO[tipo]
+       + ': van como grabado digital, que tiene otra tarifa. '
+       + (vosotros ? 'Elegid «Digital» o cambiadlos por un símbolo como ♥ o ∞.' : 'Elige «Digital» o cámbialos por un símbolo como ♥ o ∞.');
+}
 /* v0.5.17 · importes del PDF con coma decimal, como las medidas y como la pantalla (antes «342.92 EUR») */
 function pdfImp(n){ return (Math.round(Number(n)*100)/100).toFixed(2).replace('.',','); }
 function pesoTxtPDF(le){ return (le.peso!=null) ? (Math.round(le.peso*1000)/1000).toFixed(3).replace('.',',')+' g' : '—'; }
@@ -5813,6 +5923,13 @@ async function generarPDF(entry, salida){
 
   var jsPDF=window.jspdf.jsPDF;
   var doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  /* símbolos del grabado: la fuente solo se pide si algún grabado de este PDF lleva algo que la helvética no tiene */
+  var simOK = false;
+  try{
+    if(entry.lineas.some(function(le){ return le && le.cfg && simNecesitaFuente(descPDFLinea(le.cfg).grabado); })){
+      simOK = await simCargarFuente(); if(simOK) simOK = simPonerFuente(doc);
+    }
+  }catch(e){ simOK = false; }
   var W=210,H=297,MARG=16;
   var AZ=[18,55,129],VE=[46,139,87],RO=[214,40,40],NG=[30,30,30],GR=[95,99,104],GRL=[160,164,168],GRC=[247,247,245],GRB=[217,217,217],WHT=[255,255,255];
   var esPVP=(entry.modo==='pvp');
@@ -5909,9 +6026,10 @@ doc.setTextColor.apply(doc,GR); doc.text(esPVP ? '+34 91 604 85 81' : '+34 630 9
     if(d.grabado){
       doc.setFont('helvetica','normal'); doc.setFontSize(8);
       var gl='Grabado: ', glw=doc.getTextWidth(gl);
-      doc.setFont('helvetica','italic');
-      var gls=doc.splitTextToSize(pdfTxt(d.grabado),tw-glw);
-      lin.push({ico:icoPen, grab:true, lbl:gl, lw:glw, ls:gls, h:5+(gls.length-1)*3.4});
+      var gSim = simOK && simNecesitaFuente(d.grabado);   /* con símbolos: «Syccoro Simbolos»; si no, la itálica de siempre */
+      if(gSim) doc.setFont(SIM_FUENTE.nombre,'normal'); else doc.setFont('helvetica','italic');
+      var gls=doc.splitTextToSize(simTextoPDF(d.grabado, gSim),tw-glw);
+      lin.push({ico:icoPen, grab:true, sim:gSim, lbl:gl, lw:glw, ls:gls, h:5+(gls.length-1)*3.4});
     }
     var iy0=(esPVP?8.5:6.5), finY=iy0;
     lin.forEach(function(l){ finY+=l.h; });
@@ -5938,7 +6056,8 @@ doc.setTextColor.apply(doc,GR); doc.text(esPVP ? '+34 91 604 85 81' : '+34 630 9
       l.ico(icoX,iy);
       if(l.grab){
         doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor.apply(doc,VE); doc.text(l.lbl,tx,iy);
-        doc.setFont('helvetica','italic'); doc.setTextColor.apply(doc,NG); doc.text(l.ls,tx+l.lw,iy);
+        if(l.sim) doc.setFont(SIM_FUENTE.nombre,'normal'); else doc.setFont('helvetica','italic');
+        doc.setTextColor.apply(doc,NG); doc.text(l.ls,tx+l.lw,iy);
       } else {
         doc.setFont('helvetica',l.tit?'bold':'normal'); doc.setFontSize(l.tit?9:8);
         doc.setTextColor.apply(doc,l.tit?NG:DK); doc.text(l.ls,tx,iy);
@@ -6692,7 +6811,15 @@ function pintarGrabado(){
   var tx=document.getElementById("grabTxt");
   tx.hidden = !tipo;
   if(tx.value!==c.grabadoTxt) tx.value=c.grabadoTxt;
+  pintarGrabNotaEmoji(tipo, c.grabadoTxt);
   pintarGrabVar(c);
+}
+/* símbolos del grabado: aviso si un grabado de texto lleva emojis */
+function pintarGrabNotaEmoji(tipo, txt){
+  var p = document.getElementById('grabNotaEmoji'); if(!p) return;
+  var t = grabNotaEmoji(tipo, txt, false);
+  if(p.textContent !== t) p.textContent = t;
+  p.hidden = !t;
 }
 function pintarSelect(id, items, campo){
   var s=document.getElementById(id);
@@ -7167,7 +7294,7 @@ document.getElementById("engTxt").addEventListener("input", function(e){ setEngT
 document.getElementById("grosorOtroInput").addEventListener("change", onGrosorOtro);
 
 document.getElementById("selGrabado").addEventListener("change", function(e){ setGrabadoTipo(e.target.value); });
-document.getElementById("grabTxt").addEventListener("input", function(e){ setGrabadoTxt(e.target.value); });
+document.getElementById("grabTxt").addEventListener("input", function(e){ setGrabadoTxt(e.target.value); pintarGrabNotaEmoji(document.getElementById("selGrabado").value, e.target.value); });
 
 /* Copiar referencia (delegado en el contenedor de resumen) */
 document.getElementById("resumen").addEventListener("click", function(e){
@@ -7686,6 +7813,13 @@ window.SyccoroGuiado = (function(){
         }).join('')
       + '</div>';
   }
+  /* v0.6.27 · símbolos del grabado: aviso si el texto lleva emojis */
+  function wizGrabEmojiPinta(){
+    var p=$('wizGrabEmoji'); if(!p) return;
+    var t=grabNotaEmoji(wiz.grabadoTipo, wiz.grabadoTxt||'', true);
+    if(p.textContent!==t) p.textContent=t;
+    p.hidden=!t;
+  }
   function wizPintaGrabVar(){
     var caja=$('wizGrabVar');
     if(!caja) return;
@@ -8028,6 +8162,7 @@ window.SyccoroGuiado = (function(){
         + '<div id="wizGrabVar"></div>'
         + '<textarea class="wgrab-txt" id="wizGrabTxt" maxlength="200" placeholder="Ej.: María · 12.9.2026"'+(wiz.grabadoTipo?'':' hidden')+'>'
         + escWiz(wiz.grabadoTxt||'') + '</textarea>'
+        + '<p class="grab-nota" id="wizGrabEmoji" role="status" hidden></p>'
         + ((wiz.modo==='diferentes' && wiz.fase===2)
             ? '<p class="wiz-nota">Un clásico del taller: cada alianza lleva grabado el nombre del otro.</p>'
             : '<p class="wiz-nota">Si aún no lo tenéis claro, seguid sin grabado: se puede añadir al diseño en cualquier momento.</p>');
@@ -8133,11 +8268,11 @@ window.SyccoroGuiado = (function(){
       pintaPrev();
     }
     else if(base==='grabado'){
-      wizPintaGrabVar();
+      wizPintaGrabVar(); wizGrabEmojiPinta();
       cuerpo.querySelectorAll('.wgrab-chips button').forEach(function(b){
         b.addEventListener('click', function(){
           wiz.grabadoTipo=b.getAttribute('data-v');
-          grabVarNormalizar(wiz); wizPintaGrabVar();
+          grabVarNormalizar(wiz); wizPintaGrabVar(); wizGrabEmojiPinta();
           cuerpo.querySelectorAll('.wgrab-chips button').forEach(function(x){ x.classList.toggle('sel', x===b); });
           var ta=$('wizGrabTxt');
           ta.hidden=!wiz.grabadoTipo;
@@ -8146,7 +8281,7 @@ window.SyccoroGuiado = (function(){
         });
       });
       var ta=$('wizGrabTxt');
-      if(ta) ta.addEventListener('input', function(){ wiz.grabadoTxt=ta.value; });
+      if(ta) ta.addEventListener('input', function(){ wiz.grabadoTxt=ta.value; wizGrabEmojiPinta(); });
     }
     else if(base==='interior'){
       cuerpo.querySelectorAll('[data-wint]').forEach(function(b){
@@ -8630,7 +8765,7 @@ function cargarAvisosFabPro(){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Configurador PRO v0.6.26"};
+  var OP = {"pagina": "Configurador PRO v0.6.27"};
   var T = {"tit": "Ayúdanos a mejorar", "sub": "Cuéntanos qué no funciona o qué te gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejorarías, retocarías o añadirías?", "phErr": "Qué estabas haciendo y qué ha ocurrido", "phSug": "Tu idea, con el detalle que quieras", "correo": "Tu correo, para poder contestarte", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escríbenos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribe al menos unas palabras.", "correoMal": "Revisa el correo: lo necesitamos para contestarte.", "muchos": "Ya nos has escrito varias veces seguidas: espera unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
