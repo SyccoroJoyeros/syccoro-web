@@ -9,7 +9,10 @@
 <meta name="robots" content="noindex, nofollow">   <!-- v0.6.9 · página con acceso: fuera de los buscadores -->
 <title>Configurador de Alianzas · Syccoro</title>
 <!-- ============================================================
-   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.27
+   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.28
+   v0.6.28 (12/12): GRABADO «CON SÍMBOLO». Letras, números y signos normales = tradicional; con ♥, ∞ y cosas así =
+   «tradicional con símbolo», y en el presupuesto va con su suplemento (Jorge, 12/12). Un grabado tradicional que lleva
+   un símbolo pasa solo a «Con símbolo» (y vuelve si se quita), con una nota que lo explica; también en el guiado.
    v0.6.27 (11/12 noche): SÍMBOLOS DEL GRABADO. Fábrica graba como tradicional cualquier símbolo de un procesador de
    textos; emojis, dibujos y letra a mano van como grabado digital (Jorge, 11/12). El PDF ya no quita los símbolos del
    grabado («Ana ♥ Luis» salía «Ana Luis»): van con la fuente «Syccoro Simbolos» (fuentes/syccoro-simbolos.ttf, solo si
@@ -2938,7 +2941,7 @@ return qrcode;
   </section>
 
   <div class="nota-pie">
-    Configurador Profesional Syccoro · v0.6.27 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se te ocurre una mejora? Cuéntanoslo</button>
+    Configurador Profesional Syccoro · v0.6.28 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se te ocurre una mejora? Cuéntanoslo</button>
   </div>
 </main>
 
@@ -4151,7 +4154,9 @@ function grabVarNormalizar(c){
   if(!d){ c.grabadoVar=''; return; }
   if(!grabVarValida(t, c.grabadoVar)) c.grabadoVar=d.def;
 }
-function setGrabadoTipo(t){ objetivos().forEach(function(c){ c.grabadoTipo=t; c.grabado=!!t; grabVarNormalizar(c); }); refrescar(); }
+function setGrabadoTipo(t){ objetivos().forEach(function(c){ c.grabadoTipo=t; c.grabado=!!t; grabVarNormalizar(c);
+  if(GRAB_SIM_AUTO) GRAB_SIM_AUTO.delete(c); grabSimboloAuto(c);   /* elegido a mano; tradicional con símbolo → «Con símbolo» */
+}); refrescar(); }
 function setGrabadoVar(v){
   var quitar=(grabVar(activa())===v);
   objetivos().forEach(function(c){
@@ -5885,6 +5890,48 @@ function simPonerFuente(doc){
 }
 /* En un grabado de texto, los emojis no se pueden hacer: van como grabado digital (otra tarifa). Solo se avisa. */
 var GRAB_DE_TEXTO = {tradicional:'un grabado tradicional', simbolo:'un grabado con símbolo', canto:'un grabado al canto', relieve:'un altorrelieve'};
+/* ====== GRABADO «CON SÍMBOLO» (PRO 0.6.28 · particular 0.5.23 · Jorge, 12/12) ======
+   Números, letras y signos normales (guiones, puntos, barras…) = grabado tradicional. Con un corazón, un infinito
+   y cosas así = «tradicional con símbolo». Fábrica a veces lo cobra como normal, según el trabajo, pero en el
+   presupuesto va con su suplemento, por si acaso. Así que un grabado TRADICIONAL que lleva un símbolo pasa solo a
+   «Con símbolo», y vuelve a tradicional si se quita el símbolo y el cambio lo hizo la web (si se elige «Con símbolo»
+   a mano, se queda). Los emojis no cuentan: esos van como grabado digital (ver el aviso de los emojis).
+   Solo al tocar el grabado (pantalla y guiado): lo guardado antes no cambia de precio al abrirlo. */
+function grabEsSimbolo(cp, ch){
+  if(cp <= 0x24F) return false;                                   // letras latinas (con tildes, ñ, ç, ł…), cifras y signos del teclado
+  if((cp >= 0x2010 && cp <= 0x201F) || cp === 0x2022 || cp === 0x2026 || cp === 0x2030 ||
+     cp === 0x2032 || cp === 0x2033 || cp === 0x2039 || cp === 0x203A) return false;   // rayas, comillas, viñeta, puntos suspensivos…
+  if(cp >= 0x20A0 && cp <= 0x20BF) return false;                  // €
+  if(/\s/.test(ch)) return false;
+  return !simEsEmoji(cp, ch);                                     // ♥ ∞ ☾ ★ ✝ † α ω ♪ ✿ …
+}
+function grabSimbolos(txt){
+  var vistos = [];
+  Array.from(simLimpia(txt)).forEach(function(ch){ if(grabEsSimbolo(ch.codePointAt(0), ch) && vistos.indexOf(ch) < 0) vistos.push(ch); });
+  return vistos;
+}
+/* El tipo que de verdad lleva un texto: tradicional + símbolo = «Con símbolo» (con emojis no se toca) */
+function grabTipoEfectivo(tipo, txt){
+  return (tipo === 'tradicional' && grabSimbolos(txt).length && !grabEmojis(txt).length) ? 'simbolo' : tipo;
+}
+var GRAB_SIM_AUTO = (typeof WeakSet === 'function') ? new WeakSet() : null;   // alianzas que la web pasó sola a «Con símbolo»
+function grabSimboloAuto(c){
+  if(!c) return false;
+  var t = grabTipo(c), ef = grabTipoEfectivo(t, c.grabadoTxt);
+  if(ef !== t){ c.grabadoTipo = ef; c.grabado = true; if(GRAB_SIM_AUTO) GRAB_SIM_AUTO.add(c); grabVarNormalizar(c); return true; }
+  if(t === 'simbolo' && GRAB_SIM_AUTO && GRAB_SIM_AUTO.has(c) && grabTipoEfectivo('tradicional', c.grabadoTxt) !== 'simbolo'){
+    c.grabadoTipo = 'tradicional'; GRAB_SIM_AUTO.delete(c); grabVarNormalizar(c); return true;
+  }
+  return false;
+}
+function grabNotaSimboloTxt(txt){
+  var s = grabSimbolos(txt); if(!s.length) return '';
+  return 'Lleva ' + s.slice(0, 4).join(' ') + (s.length > 4 ? ' …' : '') + ': va como grabado «Con símbolo», con su suplemento.';
+}
+function grabNotaSimbolo(c){
+  if(!c || grabTipo(c) !== 'simbolo' || !GRAB_SIM_AUTO || !GRAB_SIM_AUTO.has(c)) return '';
+  return grabNotaSimboloTxt(c.grabadoTxt);
+}
 function grabNotaEmoji(tipo, txt, vosotros){
   if(!GRAB_DE_TEXTO[tipo]) return '';
   var em = grabEmojis(txt); if(!em.length) return '';
@@ -6817,7 +6864,7 @@ function pintarGrabado(){
 /* símbolos del grabado: aviso si un grabado de texto lleva emojis */
 function pintarGrabNotaEmoji(tipo, txt){
   var p = document.getElementById('grabNotaEmoji'); if(!p) return;
-  var t = grabNotaEmoji(tipo, txt, false);
+  var t = grabNotaEmoji(tipo, txt, false) || grabNotaSimbolo(activa());   /* v0.6.28 · o por qué va «Con símbolo» */
   if(p.textContent !== t) p.textContent = t;
   p.hidden = !t;
 }
@@ -6880,7 +6927,11 @@ function setBoca(tipo, val){
   refrescar();
 }
 function setEngTxt(val){ objetivos().forEach(function(c){ c.engasteTxt=val; }); pintarResumen(); }
-function setGrabadoTxt(val){ objetivos().forEach(function(c){ c.grabadoTxt=val; }); pintarResumen(); }
+function setGrabadoTxt(val){
+  var cambia = false;
+  objetivos().forEach(function(c){ c.grabadoTxt=val; if(grabSimboloAuto(c)) cambia = true; });   /* ♥ ∞… → «Con símbolo» */
+  if(cambia) refrescar(); else pintarResumen();
+}
 
 /* ====== Resumen "Tu alianza" ====== */
 function resumenCard(c, etiqueta, extraDerecha){
@@ -7816,7 +7867,8 @@ window.SyccoroGuiado = (function(){
   /* v0.6.27 · símbolos del grabado: aviso si el texto lleva emojis */
   function wizGrabEmojiPinta(){
     var p=$('wizGrabEmoji'); if(!p) return;
-    var t=grabNotaEmoji(wiz.grabadoTipo, wiz.grabadoTxt||'', true);
+    var t=grabNotaEmoji(wiz.grabadoTipo, wiz.grabadoTxt||'', true)
+       || (grabTipoEfectivo(wiz.grabadoTipo, wiz.grabadoTxt||'')==='simbolo' ? grabNotaSimboloTxt(wiz.grabadoTxt||'') : '');   /* v0.6.28 */
     if(p.textContent!==t) p.textContent=t;
     p.hidden=!t;
   }
@@ -8211,7 +8263,7 @@ window.SyccoroGuiado = (function(){
           + '<dt>Alto · interior</dt><dd>'+fmtMm(c.grosor)+' mm · '+(wiz.interior==='confort'?'interior confort':'interior plano')+'</dd>'
           + '<dt>'+(dosF?'Tallas':'Talla')+'</dt><dd>'+(dosF ? num2(wiz.talla)+' y '+num2(wiz.talla2) : num2(wiz.talla))+'</dd>'
           + '<dt>Piedras</dt><dd>'+(function(t){ return t ? t.charAt(0).toUpperCase()+t.slice(1) : 'Sin piedras (se pueden añadir)'; })(piedrasTxt(wiz).replace(/^ · /, ''))+'</dd>'   /* v0.6.12 */
-          + '<dt>Grabado</dt><dd>'+(wiz.grabadoTipo ? (escWiz(grabNombre(wiz)||nomGrabado(wiz.grabadoTipo))+(wiz.grabadoTxt?' · «'+escWiz(wiz.grabadoTxt)+'»':'')) : 'Sin grabado (se puede añadir)')+'</dd>'
+          + '<dt>Grabado</dt><dd>'+(wiz.grabadoTipo ? (escWiz(grabNombre({grabadoTipo:grabTipoEfectivo(wiz.grabadoTipo, wiz.grabadoTxt||''), grabadoVar:wiz.grabadoVar})||nomGrabado(wiz.grabadoTipo))+(wiz.grabadoTxt?' · «'+escWiz(wiz.grabadoTxt)+'»':'')) : 'Sin grabado (se puede añadir)')+'</dd>'
           + '</dl></div></div>';
       }
     }
@@ -8351,6 +8403,7 @@ window.SyccoroGuiado = (function(){
     c.grabadoTxt = (d.grabadoTxt||'').trim();
     if(talla) c.talla = num2(talla);
     normalizar(c);
+    grabSimboloAuto(c);   /* v0.6.28 · con ♥ ∞…, «Con símbolo» (también en el precio del guiado) */
     return c;
   }
   function wizPintaPrecio(){
@@ -8484,6 +8537,7 @@ window.SyccoroGuiado = (function(){
     c.talla = num2(talla || '16');
     ponerPiedrasWiz(c, d);   /* v0.6.12 */
     normalizar(c);
+    grabSimboloAuto(c);   /* cada alianza con su texto: con ♥ ∞…, «Con símbolo» */
     return c;
   }
   function aplicar(){
@@ -8765,7 +8819,7 @@ function cargarAvisosFabPro(){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Configurador PRO v0.6.27"};
+  var OP = {"pagina": "Configurador PRO v0.6.28"};
   var T = {"tit": "Ayúdanos a mejorar", "sub": "Cuéntanos qué no funciona o qué te gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejorarías, retocarías o añadirías?", "phErr": "Qué estabas haciendo y qué ha ocurrido", "phSug": "Tu idea, con el detalle que quieras", "correo": "Tu correo, para poder contestarte", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escríbenos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribe al menos unas palabras.", "correoMal": "Revisa el correo: lo necesitamos para contestarte.", "muchos": "Ya nos has escrito varias veces seguidas: espera unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
