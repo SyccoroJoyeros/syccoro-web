@@ -9,7 +9,11 @@
 <meta name="robots" content="noindex, nofollow">   <!-- v0.6.9 · página con acceso: fuera de los buscadores -->
 <title>Configurador de Alianzas · Syccoro</title>
 <!-- ============================================================
-   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.29
+   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.30
+   v0.6.30 (12/12 noche): GRABADO TAL CUAL. Fábrica graba lo que se escribe, en mayúsculas o en minúsculas (Jorge,
+   12/12): bajo el texto del grabado (panel y asistente) se avisa de que se graba tal cual, con sus mayúsculas,
+   minúsculas, tildes y signos. Y el correo al profesional vuelve a decir que le avisaremos al confirmar el pedido y al
+   enviarlo: la 0.6.29 lo quitó por un error de revisión, pero esos dos correos SÍ salen, desde la calculadora del taller.
    v0.6.29 (12/12): AUDITORÍA DEL 12/12. Grabado: un diseño reabierto (enlace, QR, archivo o borrador) vuelve a
    tradicional al quitar el último símbolo, como el original, y lo dice. Archivo de la pareja: nada se cambia sin
    decirlo (cantidades, nombre del cliente, pareja incompleta, textos recortados): se enseña antes de cargarlo y se
@@ -918,6 +922,7 @@
   .qr-nota{font-size:12px;line-height:1.45;color:var(--tinta-72);margin:10px 0 0}
   .qr-aviso{color:#8A5A08;font-weight:600}
 .grab-nota{font-size:12px;line-height:1.45;color:#8A5A08;margin:8px 0 0}   /* símbolos del grabado: emojis → grabado digital */
+.grab-tal{font-size:12px;line-height:1.45;color:var(--tinta-72);margin:6px 0 0}   /* grabado tal cual (12/12) */
   .qr-cargando{font-size:13px;color:var(--tinta-72);margin:0}
   .qr-textos{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.35;margin:10px 0 0;color:var(--tinta-72);cursor:pointer}
   .qr-textos input{width:auto;margin:0;accent-color:var(--azul,#123781)}
@@ -2940,6 +2945,7 @@ return qrcode;
           <!-- v0.5.15 · variante del grabado: interior/exterior o diseño (cfg.grabadoVar). La pinta pintarGrabVar() -->
           <div class="grab-var" id="grabVarBox" hidden></div>
           <textarea class="txt" id="grabTxt" maxlength="200" placeholder="Escribe aquí el grabado (nombres, fecha, frase, símbolo…)" hidden></textarea>
+          <p class="grab-tal" id="grabTalAviso" hidden>Se graba en la alianza tal cual se escribe, con sus mayúsculas, minúsculas, tildes y signos.</p>
           <p class="grab-nota" id="grabNotaEmoji" role="status" hidden></p>
         </div>
       </div>
@@ -2947,7 +2953,7 @@ return qrcode;
   </section>
 
   <div class="nota-pie">
-    Configurador Profesional Syccoro · v0.6.29 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se te ocurre una mejora? Cuéntanoslo</button>
+    Configurador Profesional Syccoro · v0.6.30 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se te ocurre una mejora? Cuéntanoslo</button>
   </div>
 </main>
 
@@ -5766,7 +5772,7 @@ function avisarTramitarPorEmail(numero, pedidoDoc, entry, build, reintento){
       totalSinIva:esPvp?build.totales.pvpSinIva:build.totales.costeSinIva,
       totalConIva:esPvp?build.totales.pvpConIva:build.totales.costeConIva};
     envios.push(generarPDF(entryFresca,'base64').then(function(pdf){
-      var textoPro = 'Hemos recibido tu pedido '+numero+'. Queda pendiente de confirmación; puedes seguir su estado en «Mis pedidos» de tu área profesional.\n\n'   /* v0.6.29 · auditoría 12/12 */
+      var textoPro = 'Hemos recibido tu pedido '+numero+'. Queda pendiente de confirmación: te avisaremos por correo cuando lo confirmemos y cuando salga hacia tu joyería. Mientras tanto, puedes seguir su estado en «Mis pedidos» de tu área profesional.\n\n'   /* v0.6.30 · esos dos correos los manda la calculadora al importar el pedido y al marcarlo enviado */
         + 'Total: '+eur(entryFresca.totalConIva)+' ('+(esPvp?'PVP':'PRO')+', con IVA)\n'
         + 'Calculado con la cotización vigente al tramitar el pedido.\n';
       var m={to:[pedidoDoc.email], message:{subject:'Syccoro · pedido '+numero+' recibido · pendiente de confirmación', text:textoPro}};
@@ -6930,6 +6936,8 @@ function pintarGrabado(){
   if(sel.value!==tipo) sel.value=tipo;
   var tx=document.getElementById("grabTxt");
   tx.hidden = !tipo;
+  var tal=document.getElementById("grabTalAviso");   /* v0.6.30 · se graba tal cual se escribe */
+  if(tal) tal.hidden = !tipo || tipo==='huella' || tipo==='corazon';
   if(tx.value!==c.grabadoTxt) tx.value=c.grabadoTxt;
   pintarGrabNotaEmoji(tipo, c.grabadoTxt);
   pintarGrabVar(c);
@@ -7939,6 +7947,7 @@ window.SyccoroGuiado = (function(){
   }
   /* v0.6.27 · símbolos del grabado: aviso si el texto lleva emojis */
   function wizGrabEmojiPinta(){
+    var tal=$('wizGrabTal'); if(tal) tal.hidden = !wiz.grabadoTipo || wiz.grabadoTipo==='huella' || wiz.grabadoTipo==='corazon';   /* v0.6.30 */
     var p=$('wizGrabEmoji'); if(!p) return;
     var t=grabNotaEmoji(wiz.grabadoTipo, wiz.grabadoTxt||'', true)
        || (grabTipoEfectivo(wiz.grabadoTipo, wiz.grabadoTxt||'')==='simbolo' ? grabNotaSimboloTxt(wiz.grabadoTxt||'') : '');   /* v0.6.28 */
@@ -8287,6 +8296,7 @@ window.SyccoroGuiado = (function(){
         + '<div id="wizGrabVar"></div>'
         + '<textarea class="wgrab-txt" id="wizGrabTxt" maxlength="200" placeholder="Ej.: María · 12.9.2026"'+(wiz.grabadoTipo?'':' hidden')+'>'
         + escWiz(wiz.grabadoTxt||'') + '</textarea>'
+        + '<p class="grab-tal" id="wizGrabTal" hidden>Se graba en la alianza tal cual se escribe, con sus mayúsculas, minúsculas, tildes y signos.</p>'   /* v0.6.30 · la enseña wizGrabEmojiPinta() */
         + '<p class="grab-nota" id="wizGrabEmoji" role="status" hidden></p>'
         + ((wiz.modo==='diferentes' && wiz.fase===2)
             ? '<p class="wiz-nota">Un clásico del taller: cada alianza lleva grabado el nombre del otro.</p>'
@@ -8892,7 +8902,7 @@ function cargarAvisosFabPro(){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Configurador PRO v0.6.29"};
+  var OP = {"pagina": "Configurador PRO v0.6.30"};
   var T = {"tit": "Ayúdanos a mejorar", "sub": "Cuéntanos qué no funciona o qué te gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejorarías, retocarías o añadirías?", "phErr": "Qué estabas haciendo y qué ha ocurrido", "phSug": "Tu idea, con el detalle que quieras", "correo": "Tu correo, para poder contestarte", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escríbenos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribe al menos unas palabras.", "correoMal": "Revisa el correo: lo necesitamos para contestarte.", "muchos": "Ya nos has escrito varias veces seguidas: espera unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';

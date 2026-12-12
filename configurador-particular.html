@@ -22,7 +22,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO · configurador-particular.html · v0.5.24
+   SYCCORO · configurador-particular.html · v0.5.25
+   v0.5.25 (12/12 noche): GRABADO TAL CUAL. Fábrica graba lo que se escribe, en mayúsculas o en minúsculas (Jorge,
+   12/12): bajo el texto del grabado (panel y asistente) se pide a la pareja que lo escriba tal cual lo quiere en la
+   alianza, revisando mayúsculas, minúsculas, tildes y signos. Nada cambia en el diseño ni en el precio.
    v0.5.24 (12/12): AUDITORÍA DEL 12/12. Grabado: un diseño reabierto (enlace, QR o borrador) vuelve a tradicional al
    quitar el último símbolo, como el original, y lo dice. Con más de 30 líneas no se ofrece el archivo .json (la
    joyería no lo puede cargar): se pide el PDF. Al compartir, se dice que el enlace lleva los grabados y se pueden
@@ -950,6 +953,7 @@
   .qr-nota{font-size:12px;line-height:1.45;color:var(--tinta-72);margin:10px 0 0}
   .qr-bloqueo{color:#8a2a1c;background:#fdf1ee;border:1px solid #f1c9c0;border-radius:8px;padding:10px 12px;text-align:left}   /* v0.5.21 · auditoría 11/12 */
   .grab-nota{font-size:12px;line-height:1.45;color:#8A5A08;margin:8px 0 0}   /* símbolos del grabado: emojis → grabado digital */
+  .grab-tal{font-size:12px;line-height:1.45;color:var(--tinta-72);margin:6px 0 0}   /* grabado tal cual (12/12) */
   .qr-cargando{font-size:13px;color:var(--tinta-72);margin:0}
   .cuenta-entrar{display:block;text-align:center;margin-top:14px;font-size:13px;color:var(--tinta);font-weight:600}
   .aviso-cuenta{background:#EEF3FB;border-bottom-color:#C9D6EE;color:var(--tinta-72)}
@@ -2914,6 +2918,7 @@ return qrcode;
           <!-- v0.4.17 · variante del grabado: interior/exterior o diseño (cfg.grabadoVar). La pinta pintarGrabVar() -->
           <div class="grab-var" id="grabVarBox" hidden></div>
           <textarea class="txt" id="grabTxt" maxlength="200" placeholder="Escribe aquí el grabado (nombres, fecha, frase, símbolo…)" hidden></textarea>
+          <p class="grab-tal" id="grabTalAviso" hidden>Se graba en la alianza tal cual lo escribáis: revisad mayúsculas, minúsculas, tildes y signos.</p>
           <p class="grab-nota" id="grabNotaEmoji" role="status" hidden></p>
         </div>
       </div>
@@ -2926,7 +2931,7 @@ return qrcode;
   </button>
 
   <div class="nota-pie">
-    Configurador Particular Syccoro · v0.5.24 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se os ocurre una mejora? Contádnoslo</button>
+    Configurador Particular Syccoro · v0.5.25 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se os ocurre una mejora? Contádnoslo</button>
   </div>
 </main>
 
@@ -6151,6 +6156,8 @@ function pintarGrabado(){
   if(sel.value!==tipo) sel.value=tipo;
   var tx=document.getElementById("grabTxt");
   tx.hidden = !tipo;
+  var tal=document.getElementById("grabTalAviso");   /* v0.5.25 · se graba tal cual lo escriban */
+  if(tal) tal.hidden = !tipo || tipo==='huella' || tipo==='corazon';
   if(tx.value!==c.grabadoTxt) tx.value=c.grabadoTxt;
   pintarGrabNotaEmoji(tipo, c.grabadoTxt);
   pintarGrabVar(c);
@@ -7230,6 +7237,7 @@ window.SyccoroGuiado = (function(){
   }
   /* v0.5.22 · símbolos del grabado: aviso si algún texto lleva emojis (con grabados distintos, los dos) */
   function wizGrabEmojiPinta(){
+    var tal=$('wizGrabTal'); if(tal) tal.hidden = !grabPideTexto(wiz.grabadoTipo);   /* v0.5.25 */
     var p=$('wizGrabEmoji'); if(!p) return;
     var dos = (wiz.tipo==='pareja' && wiz.modo==='iguales' && !wiz.grabadoMismo);
     var todo=(wiz.grabadoTxt||'') + (dos ? ' ' + (wiz.grabadoTxt2||'') : '');
@@ -7579,6 +7587,7 @@ window.SyccoroGuiado = (function(){
         + '</div>'
         + '<div id="wizGrabVar"></div>'
         + wizGrabAreas()
+        + '<p class="grab-tal" id="wizGrabTal" hidden>Se graba en la alianza tal cual lo escribáis: revisad mayúsculas, minúsculas, tildes y signos.</p>'   /* v0.5.25 · la enseña wizGrabEmojiPinta() */
         + '<p class="grab-nota" id="wizGrabEmoji" role="status" hidden></p>'
         + ((wiz.modo==='diferentes' && wiz.fase===2)
             ? '<p class="wiz-nota">Un clásico del taller: cada alianza lleva grabado el nombre del otro.</p>'
@@ -8072,7 +8081,7 @@ window.SyccoroGuiado = (function(){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Configurador particular v0.5.24"};
+  var OP = {"pagina": "Configurador particular v0.5.25"};
   var T = {"tit": "Ayudadnos a mejorar", "sub": "Contadnos qué no funciona o qué os gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejoraríais, retocaríais o añadiríais?", "phErr": "Qué estabais haciendo y qué ha ocurrido", "phSug": "Vuestra idea, con el detalle que queráis", "correo": "Vuestro correo, para poder contestaros", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escribidnos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribid al menos unas palabras.", "correoMal": "Revisad el correo: lo necesitamos para contestaros.", "muchos": "Ya nos habéis escrito varias veces seguidas: esperad unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
