@@ -9,7 +9,9 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Mis pedidos · Syccoro</title>
 <!-- ============================================================
-   MIS PEDIDOS · mis-pedidos.html · v0.3.13
+   MIS PEDIDOS · mis-pedidos.html · v0.3.14
+   v0.3.14 (12/12): AUDITORÍA DEL 12/12 (p. 6): un pedido Express aceptado es «Confirmado · en preparación» (es de
+   stock); «Confirmado · en fabricación» queda para los encargos. El filtro dice «Confirmado» para los dos.
    v0.3.13 (10/12 noche): AUDITORÍAS DEL 10/12 (noche, 2.ª tanda): iconos de la web; primera capa de protección de datos en «Ayudadnos a mejorar».
    El logotipo, del almacén de imágenes (51 KB menos).
    v0.3.12 (10/12 noche): AUDITORÍA DEL 10/12 (noche): estadísticas v2 (hora del servidor, pasos de una lista cerrada, el pedido cuenta
@@ -326,7 +328,7 @@ footer #redesEnlaces a:hover{color:var(--oro)}
       <!-- v0.3.7 · buscar y filtrar: sale cuando hay pedidos -->
       <div class="filtros" id="filtros" role="search" hidden>
         <label class="f-buscar">Buscar<input type="search" id="fBuscar" placeholder="Nº de pedido, cliente, modelo…" autocomplete="off"></label>
-        <label>Estado<select id="fEstado"><option value="">Todos</option><option value="pendiente">Recibido · por confirmar</option><option value="aceptado">Confirmado · en fabricación</option><option value="enviado">Enviado</option><option value="anulado">Anulado</option></select></label>
+        <label>Estado<select id="fEstado"><option value="">Todos</option><option value="pendiente">Recibido · por confirmar</option><option value="aceptado">Confirmado</option><option value="enviado">Enviado</option><option value="anulado">Anulado</option></select></label>
         <label>Fecha<select id="fFecha"><option value="">Todas</option><option value="31">Último mes</option><option value="92">Últimos 3 meses</option><option value="366">Último año</option></select></label>
         <p class="f-cuenta" id="fCuenta" aria-live="polite"></p>
       </div>
@@ -525,8 +527,9 @@ const REDES_SYCCORO = {
       .filter(Boolean);
     return h.length > 1 ? '<div class="ped-hitos">' + h.join(' · ') + '</div>' : '';
   }
-  function badgeEstado(e){
-    const x = ESTADOS[e] || { txt: e || '—', cls: 'st-pend' };
+  function badgeEstado(e, express){
+    /* v0.3.14 · el Express es de stock: aceptado = en preparación */
+    const x = (express && e === 'aceptado') ? { txt:'Confirmado · en preparación', cls:'st-fab' } : (ESTADOS[e] || { txt: e || '—', cls: 'st-pend' });
     return '<span class="ped-est ' + x.cls + '">' + esc(x.txt) + '</span>';
   }
   function colorNombre(cod){
@@ -660,7 +663,7 @@ const REDES_SYCCORO = {
     const lin = (p.lineas || []).map(function(l){ return 'T' + l.talla + '×' + l.cant; }).join(' · ');
     return '<div class="ped-card">' +
       '<div class="ped-cab"><span class="ped-fecha"><b>' + esc(p.numero || '') + '</b> · ' +
-        esc(fechaTxt(p.creado)) + '</span>' + badgeEstado(p.estado) + '</div>' + hitosDe(p) +
+        esc(fechaTxt(p.creado)) + '</span>' + badgeEstado(p.estado, true) + '</div>' + hitosDe(p) +
       '<div class="ped-lin">' + esc(lin) + ' — <b>' + (p.unidades || 0) +
         '</b> uds · media caña lisa · oro amarillo 18K</div>' +
       (p.nota ? '<div class="ped-nota">📝 ' + esc(p.nota) + '</div>' : '') +
@@ -806,7 +809,7 @@ const REDES_SYCCORO = {
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Mis pedidos v0.3.13"};
+  var OP = {"pagina": "Mis pedidos v0.3.14"};
   var T = {"tit": "Ayúdanos a mejorar", "sub": "Cuéntanos qué no funciona o qué te gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejorarías, retocarías o añadirías?", "phErr": "Qué estabas haciendo y qué ha ocurrido", "phSug": "Tu idea, con el detalle que quieras", "correo": "Tu correo, para poder contestarte", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escríbenos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribe al menos unas palabras.", "correoMal": "Revisa el correo: lo necesitamos para contestarte.", "muchos": "Ya nos has escrito varias veces seguidas: espera unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';

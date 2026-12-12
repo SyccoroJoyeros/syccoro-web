@@ -22,7 +22,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO · configurador-particular.html · v0.5.23
+   SYCCORO · configurador-particular.html · v0.5.24
+   v0.5.24 (12/12): AUDITORÍA DEL 12/12. Grabado: un diseño reabierto (enlace, QR o borrador) vuelve a tradicional al
+   quitar el último símbolo, como el original, y lo dice. Con más de 30 líneas no se ofrece el archivo .json (la
+   joyería no lo puede cargar): se pide el PDF. Al compartir, se dice que el enlace lleva los grabados y se pueden
+   quitar; el archivo avisa de que lleva el nombre y los grabados. PDF sin la fuente de símbolos: cada símbolo con su
+   nombre propio (♥ «corazón lleno», ♡ «corazón de contorno») o con su código.
    v0.5.23 (12/12): GRABADO «CON SÍMBOLO». Letras, números y signos normales = tradicional; con ♥, ∞ y cosas así =
    «tradicional con símbolo», y en el presupuesto va con su suplemento (Jorge, 12/12). Un grabado tradicional que lleva
    un símbolo pasa solo a «Con símbolo» (y vuelve si se quita), con una nota que lo explica; también en el guiado.
@@ -2921,7 +2926,7 @@ return qrcode;
   </button>
 
   <div class="nota-pie">
-    Configurador Particular Syccoro · v0.5.23 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se os ocurre una mejora? Contádnoslo</button>
+    Configurador Particular Syccoro · v0.5.24 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se os ocurre una mejora? Contádnoslo</button>
   </div>
 </main>
 
@@ -3211,7 +3216,7 @@ try{ window.Syccoro3D.libre(); }catch(e){}
     <p class="qr-txt">Enseñad este código en la joyería o mandadles el enlace: con su cuenta profesional se les abre este diseño en su configurador, listo para darle precio.</p>
     <div class="qr-caja" id="qrCaja"></div>
     <input id="qrEnlace" class="modal-input" type="text" readonly aria-label="Enlace del diseño">
-    <label class="qr-textos" id="qrTextosBox" hidden><input type="checkbox" id="qrTextos" checked> Incluir el texto del grabado</label>   <!-- v0.5.18 · F02 -->
+    <label class="qr-textos" id="qrTextosBox" hidden><input type="checkbox" id="qrTextos" checked> El enlace incluye vuestros grabados (nombres, fechas). Desmarcadlo para quitarlos.</label>   <!-- v0.5.18 · F02 -->
     <p class="qr-nota qr-aviso" id="qrAviso" role="status" hidden></p>   <!-- v0.5.21 -->
     <p class="qr-nota">En el código va solo el diseño (modelo, medidas, acabados, piedras y, si lo dejáis marcado, el texto del grabado): ni vuestro nombre ni vuestros datos. Ojo: quien tenga el enlace o el QR puede ver el diseño.</p>
     <div class="modal-acc">
@@ -3795,7 +3800,7 @@ function grabVarNormalizar(c){
   if(!grabVarValida(t, c.grabadoVar)) c.grabadoVar=d.def;
 }
 function setGrabadoTipo(t){ objetivos().forEach(function(c){ c.grabadoTipo=t; c.grabado=!!t; grabVarNormalizar(c);
-  if(GRAB_SIM_AUTO) GRAB_SIM_AUTO.delete(c); grabSimboloAuto(c);   /* elegido a mano; tradicional con símbolo → «Con símbolo» */
+  grabMarcarMano(c); grabSimboloAuto(c);   /* elegido a mano (auditoría 12/12: se recuerda); tradicional con símbolo → «Con símbolo» */
 }); refrescar(); }
 function setGrabadoVar(v){
   var quitar=(grabVar(activa())===v);
@@ -4260,6 +4265,13 @@ function pintarCarrito(){
 }
 /* PARTICULAR: descarga del diseño para cargarlo en el configurador profesional de la joyería */
 function descargarJSON(e){
+  /* v0.5.24 · auditoría 12/12 (p. 4): el configurador de la joyería carga archivos de hasta DISENO_MAX_LINEAS líneas;
+     con más, el archivo no le serviría: se pide el PDF */
+  if((e.lineas || []).length > DISENO_MAX_LINEAS){
+    alert('Este diseño tiene ' + e.lineas.length + ' líneas (' + unidadesDiseno(e) + ' alianzas) y el archivo para la joyería admite hasta '
+      + DISENO_MAX_LINEAS + '. Descargad el PDF para que vuestra joyería pueda revisarlo: lo tratará como una consulta.');
+    return;
+  }
   var datos={app:'syccoro-diseno', v:1, cliente:e.cliente||'', fecha:e.fecha||e.id||null, tipo:e.tipo,
     lineas:(e.lineas||[]).map(function(le){ return {cfg:le.cfg, cant:le.cant||1}; })};
   var blob=new Blob([JSON.stringify(datos,null,2)],{type:'application/json'});
@@ -4268,7 +4280,9 @@ function descargarJSON(e){
   if(nomJ.normalize) nomJ=nomJ.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   a.download='diseno-syccoro-'+(nomJ.replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'alianzas')+'.json';
   document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(a.href);
-  toastCarrito('Descargado. Llevad el PDF o este archivo a vuestra joyería y podrán pedir exactamente este diseño.');
+  var conGrab = (e.lineas || []).some(function(le){ return le && le.cfg && String(le.cfg.grabadoTxt || '').trim(); });   /* v0.5.24 */
+  toastCarrito('Descargado. Llevad el PDF o este archivo a vuestra joyería y podrán pedir exactamente este diseño. El archivo lleva el nombre del diseño'
+    + (conGrab ? ' y vuestros grabados' : '') + ': dádselo solo a vuestra joyería.', 7000);
 }
 function borrarEntradaCarrito(id){
   var e=cargarCarrito().find(function(x){ return x.id===id; });
@@ -4540,14 +4554,14 @@ function pintarQR(){
   var nl = (e.lineas || []).length;
   if(nl > DISENO_MAX_LINEAS){
     bloquear('Este diseño tiene ' + nl + ' líneas (' + unidadesDiseno(e) + ' alianzas) y el enlace admite hasta ' + DISENO_MAX_LINEAS
-      + ': no se genera, para que no llegue incompleto. Llevad a la joyería el PDF o el archivo .json.');
+      + ': no se genera, para que no llegue incompleto. Descargad el PDF para que vuestra joyería pueda revisarlo: lo tratará como una consulta.');   /* v0.5.24 · el .json tampoco lo puede cargar */
     return;
   }
   var noViajan = textosQueNoViajan(ent);
   if(noViajan.length){
     bloquear('El enlace no puede llevar algunos caracteres y el diseño no llegaría igual: ' + textosQueNoViajanTxt(noViajan)
       + '. Cambiadlos en el diseño (por ejemplo, comillas « » en vez de ") y volved a abrir esto'
-      + ((box && !box.hidden && chk && chk.checked) ? ', o desmarcad «Incluir el texto del grabado»' : '') + '.');
+      + ((box && !box.hidden && chk && chk.checked) ? ', o desmarcad la casilla de los grabados' : '') + '.');
     return;
   }
   caja.innerHTML = '<p class="qr-cargando">Preparando el código…</p>';
@@ -5056,17 +5070,37 @@ function simTiene(cp){
 }
 /* Lo que la helvética ya resolvía sola: comillas y rayas tipográficas, puntos suspensivos */
 var SIM_LATIN = {0x2018:"'", 0x2019:"'", 0x201C:'"', 0x201D:'"', 0x2013:'-', 0x2014:'-', 0x2026:'...'};
-/* Nombre de los símbolos más grabados, para cuando no hay fuente */
+/* Nombre de los símbolos más grabados, para cuando no hay fuente. Auditoría 12/12 (p. 5): dos dibujos distintos no
+   pueden salir con el mismo nombre (♥ y ♡ eran los dos «corazón»): cada uno tiene el suyo, y lo que no está en la
+   lista sale con su código («símbolo U+611B»), para que el taller sepa cuál es exactamente. */
 var SIM_NOMBRES = (function(){
-  var t = {'corazón':'♥♡❤❥❣', 'infinito':'∞', 'luna':'☾☽', 'sol':'☀☼', 'estrella':'★☆✦✧✩✪✫✬✭✮✯✰⁂',
-           'cruz':'✝✞✟✠†‡☦☩✙✚✛✜', 'nota musical':'♩♪♫♬', 'flor':'✿❀❁✾❃❋', 'anillos':'⚭⚮', 'trébol':'☘♣♧',
-           'rombo':'♦♢◆◇', 'pica':'♠♤', 'paz':'☮', 'yin yang':'☯', 'visto':'✓✔', 'ancla':'⚓', 'avión':'✈',
-           'cara sonriente':'☺☻', 'euro':'€', 'alfa':'αΑ', 'omega':'ωΩ', 'pi':'π', 'flecha':'←→↔⇐⇒⇔↑↓',
-           'femenino':'♀', 'masculino':'♂', 'copo de nieve':'❄❅❆'};
+  var t = {
+    '♥':'corazón lleno', '❤':'corazón lleno grueso', '♡':'corazón de contorno', '❥':'corazón tumbado', '❣':'corazón con punto',
+    '∞':'infinito', '♾':'infinito de emoji',
+    '☽':'luna en cuarto creciente', '☾':'luna en cuarto menguante', '☀':'sol lleno', '☼':'sol de contorno',
+    '★':'estrella llena', '☆':'estrella de contorno', '✦':'estrella de cuatro puntas llena', '✧':'estrella de cuatro puntas de contorno',
+    '✩':'estrella de contorno con hueco', '✪':'estrella en un círculo', '✫':'estrella con el centro hueco', '✬':'estrella con el centro lleno',
+    '✭':'estrella de contorno gruesa', '✮':'estrella sombreada', '✯':'estrella en molinete', '✰':'estrella sombreada de contorno', '⁂':'tres asteriscos',
+    '✝':'cruz latina', '✞':'cruz latina sombreada', '✟':'cruz latina de contorno', '✠':'cruz de Malta', '†':'cruz (daga)', '‡':'cruz doble (daga doble)',
+    '☦':'cruz ortodoxa', '☩':'cruz de Jerusalén', '✙':'cruz griega de contorno', '✚':'cruz griega gruesa', '✛':'cruz abierta', '✜':'cruz abierta gruesa',
+    '♩':'nota negra', '♪':'nota corchea', '♫':'dos corcheas', '♬':'dos semicorcheas',
+    '✿':'flor llena', '❀':'flor de contorno', '❁':'flor de contorno gruesa', '✾':'flor de seis pétalos', '❃':'flor de pétalos en lágrima', '❋':'flor de ocho pétalos',
+    '⚭':'anillos de matrimonio', '⚮':'anillos separados',
+    '☘':'trébol de tres hojas', '♣':'trébol lleno', '♧':'trébol de contorno', '♦':'diamante de la baraja lleno', '♢':'diamante de la baraja de contorno',
+    '◆':'rombo lleno', '◇':'rombo de contorno', '♠':'pica llena', '♤':'pica de contorno',
+    '☮':'símbolo de la paz', '☯':'yin yang', '✓':'visto', '✔':'visto grueso', '⚓':'ancla', '✈':'avión',
+    '☺':'cara sonriente de contorno', '☻':'cara sonriente llena', '€':'euro',
+    'α':'alfa', 'Α':'alfa mayúscula', 'ω':'omega', 'Ω':'omega mayúscula', '\u2126':'omega mayúscula (ohmio)', 'π':'pi',
+    '←':'flecha a la izquierda', '→':'flecha a la derecha', '↔':'flecha doble', '↑':'flecha hacia arriba', '↓':'flecha hacia abajo',
+    '⇐':'flecha de doble trazo a la izquierda', '⇒':'flecha de doble trazo a la derecha', '⇔':'flecha doble de doble trazo',
+    '♀':'femenino', '♂':'masculino', '❄':'copo de nieve', '❅':'copo de nieve apretado', '❆':'copo de nieve grueso'
+  };
   var m = {};
-  Object.keys(t).forEach(function(k){ Array.from(t[k]).forEach(function(ch){ m[ch.codePointAt(0)] = k; }); });
+  Object.keys(t).forEach(function(ch){ m[ch.codePointAt(0)] = t[ch]; });
   return m;
 })();
+/* «U+2665»: el código del carácter, para nombrar lo que no tiene nombre en la lista */
+function simCodigo(cp){ var h = cp.toString(16).toUpperCase(); while(h.length < 4) h = '0' + h; return 'U+' + h; }
 var SIM_RE_PICTO = (function(){ try{ return new RegExp('\\p{Extended_Pictographic}', 'u'); }catch(e){ return null; } })();
 /* NFC; fuera selectores de variante (❤️ → ❤), uniones de emoji, tonos de piel y caracteres de control */
 function simLimpia(s){
@@ -5101,7 +5135,7 @@ function simTextoPDF(s, conFuente){
     if((cp >= 0x20 && cp <= 0x7E) || (cp >= 0xA0 && cp <= 0xFF) || cp === 9 || cp === 10 || cp === 13){ out += ch; return; }
     if(conFuente && simTiene(cp)){ out += ch; return; }
     if(!conFuente && SIM_LATIN[cp]){ out += SIM_LATIN[cp]; return; }
-    out += '\u0001' + (SIM_NOMBRES[cp] || (simEsEmoji(cp, ch) ? 'emoji' : 'símbolo')) + '\u0002';
+    out += '\u0001' + (SIM_NOMBRES[cp] || ((simEsEmoji(cp, ch) ? 'emoji ' : 'símbolo ') + simCodigo(cp))) + '\u0002';   /* auditoría 12/12 */
   });
   return out.replace(/([^\s"'(\u0001])\u0001/g, '$1 \u0001').replace(/\u0002([^\s"').,;:!?\u0002])/g, '\u0002 $1')
             .replace(/\u0001/g, '(').replace(/\u0002/g, ')');
@@ -5156,12 +5190,34 @@ function grabTipoEfectivo(tipo, txt){
   return (tipo === 'tradicional' && grabSimbolos(txt).length && !grabEmojis(txt).length) ? 'simbolo' : tipo;
 }
 var GRAB_SIM_AUTO = (typeof WeakSet === 'function') ? new WeakSet() : null;   // alianzas que la web pasó sola a «Con símbolo»
+/* Auditoría 12/12 (p. 3): el mismo texto tiene que acabar con la misma modalidad, venga de donde venga el diseño.
+   La marca de arriba va pegada a la alianza que se está editando; al abrir un enlace, un QR, un archivo o un
+   borrador se crea otra alianza y la marca se perdía: al quitar el ♥ se quedaba «Con símbolo», con su suplemento.
+   Ahora, justo antes de cambiar el texto, una alianza «Con símbolo» cuyo texto lleva símbolos se toma como puesta
+   sola, salvo que se haya elegido a mano en esta visita (GRAB_SIM_MANO). Al quitar el último símbolo vuelve a
+   tradicional y se dice (GRAB_SIM_QUITADO). No se añade nada al diseño ni al pedido, y al abrir lo guardado no
+   cambia nada: solo cuando se edita el texto. «Digital» y los demás tipos elegidos a mano no se tocan nunca. */
+var GRAB_SIM_MANO = (typeof WeakSet === 'function') ? new WeakSet() : null;      // «Con símbolo» elegido a mano en esta visita
+var GRAB_SIM_QUITADO = (typeof WeakSet === 'function') ? new WeakSet() : null;   // acaba de volver a tradicional al quitar el símbolo
+function grabMarcarMano(c){
+  if(!c) return;
+  if(GRAB_SIM_AUTO) GRAB_SIM_AUTO.delete(c);
+  if(GRAB_SIM_QUITADO) GRAB_SIM_QUITADO.delete(c);
+  if(GRAB_SIM_MANO) GRAB_SIM_MANO.add(c);
+}
+function grabMarcarCargado(c){
+  if(!c || !GRAB_SIM_AUTO || GRAB_SIM_AUTO.has(c) || (GRAB_SIM_MANO && GRAB_SIM_MANO.has(c))) return;
+  if(grabTipo(c) === 'simbolo' && grabTipoEfectivo('tradicional', c.grabadoTxt) === 'simbolo') GRAB_SIM_AUTO.add(c);
+}
 function grabSimboloAuto(c){
   if(!c) return false;
   var t = grabTipo(c), ef = grabTipoEfectivo(t, c.grabadoTxt);
-  if(ef !== t){ c.grabadoTipo = ef; c.grabado = true; if(GRAB_SIM_AUTO) GRAB_SIM_AUTO.add(c); grabVarNormalizar(c); return true; }
+  if(ef !== t){
+    c.grabadoTipo = ef; c.grabado = true; if(GRAB_SIM_AUTO) GRAB_SIM_AUTO.add(c); if(GRAB_SIM_QUITADO) GRAB_SIM_QUITADO.delete(c);
+    grabVarNormalizar(c); return true;
+  }
   if(t === 'simbolo' && GRAB_SIM_AUTO && GRAB_SIM_AUTO.has(c) && grabTipoEfectivo('tradicional', c.grabadoTxt) !== 'simbolo'){
-    c.grabadoTipo = 'tradicional'; GRAB_SIM_AUTO.delete(c); grabVarNormalizar(c); return true;
+    c.grabadoTipo = 'tradicional'; GRAB_SIM_AUTO.delete(c); if(GRAB_SIM_QUITADO) GRAB_SIM_QUITADO.add(c); grabVarNormalizar(c); return true;
   }
   return false;
 }
@@ -5170,6 +5226,8 @@ function grabNotaSimboloTxt(txt){
   return 'Lleva ' + s.slice(0, 4).join(' ') + (s.length > 4 ? ' …' : '') + ': va como grabado «Con símbolo», que puede llevar un pequeño suplemento.';
 }
 function grabNotaSimbolo(c){
+  if(c && GRAB_SIM_QUITADO && GRAB_SIM_QUITADO.has(c) && grabTipo(c) === 'tradicional' && !grabSimbolos(c.grabadoTxt).length)
+    return 'Ya no lleva símbolos: vuelve a grabado tradicional, sin el suplemento de «Con símbolo».';   /* auditoría 12/12 (p. 3) */
   if(!c || grabTipo(c) !== 'simbolo' || !GRAB_SIM_AUTO || !GRAB_SIM_AUTO.has(c)) return '';
   return grabNotaSimboloTxt(c.grabadoTxt);
 }
@@ -6171,7 +6229,7 @@ function setBoca(tipo, val){
 function setEngTxt(val){ objetivos().forEach(function(c){ c.engasteTxt=val; }); pintarResumen(); }
 function setGrabadoTxt(val){
   var cambia = false;
-  objetivos().forEach(function(c){ c.grabadoTxt=val; if(grabSimboloAuto(c)) cambia = true; });   /* ♥ ∞… → «Con símbolo» */
+  objetivos().forEach(function(c){ grabMarcarCargado(c); c.grabadoTxt=val; if(grabSimboloAuto(c)) cambia = true; });   /* ♥ ∞… → «Con símbolo» · auditoría 12/12: también en un diseño reabierto */
   if(cambia) refrescar(); else pintarResumen();
 }
 
@@ -8014,7 +8072,7 @@ window.SyccoroGuiado = (function(){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Configurador particular v0.5.23"};
+  var OP = {"pagina": "Configurador particular v0.5.24"};
   var T = {"tit": "Ayudadnos a mejorar", "sub": "Contadnos qué no funciona o qué os gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejoraríais, retocaríais o añadiríais?", "phErr": "Qué estabais haciendo y qué ha ocurrido", "phSug": "Vuestra idea, con el detalle que queráis", "correo": "Vuestro correo, para poder contestaros", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escribidnos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribid al menos unas palabras.", "correoMal": "Revisad el correo: lo necesitamos para contestaros.", "muchos": "Ya nos habéis escrito varias veces seguidas: esperad unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';

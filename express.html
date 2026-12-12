@@ -2,7 +2,12 @@
 <html lang="es">
 <head>
 <!-- ============================================================
-   ALIANZAS EXPRESS · express.html · v0.5.19
+   ALIANZAS EXPRESS · express.html · v0.5.20
+   v0.5.20 (12/12): AUDITORÍA DEL 12/12 (p. 6). Un nombre por estado: el correo dice «recibido · pendiente de
+   confirmación» (ya no «en tramitación») y un pedido de stock aceptado es «Confirmado · en preparación» (la
+   fabricación es de los encargos). El correo ya no promete otro aviso automático: el estado se sigue en Mis pedidos.
+   Si el envío no se confirma, el botón pasa a «Comprobar el pedido» (no parece repetir la compra); con la copia por
+   correo sin confirmar, se dice dónde está el pedido.
    v0.5.19 (11/12 tarde): AUDITORÍA DEL 11/12. Al tramitar ya no se promete «te llegará una copia por email» sin
    constancia: si el correo consta como enviado se dice; si no (también en un reintento que no lo confirma), «no hemos
    podido confirmar el envío del correo».
@@ -572,7 +577,7 @@ function pintarResumen(){
   if(!ts.length){
     cont.innerHTML = '<span class="res-vacio">Aún no has marcado ninguna talla.</span>';
     el('resAprox').hidden = true;
-    el('btnGuardarPedido').disabled = true;
+    el('btnGuardarPedido').disabled = true; etiquetaBoton();
     return;
   }
   var total = 0, importe = 0, conPrecio = true;
@@ -598,6 +603,19 @@ function pintarResumen(){
   cont.innerHTML = html;
   el('resAprox').hidden = !mostrarImportes;
   el('btnGuardarPedido').disabled = false;
+  etiquetaBoton();
+}
+/* v0.5.20 · auditoría 12/12 (p. 6): si el envío anterior de ESTE mismo pedido no se llegó a confirmar, el botón dice
+   «Comprobar el pedido» (al pulsarlo se mira primero si llegó; no se duplica). Con otro pedido, «Tramitar». */
+function etiquetaBoton(){
+  var b = el('btnGuardarPedido'); if(!b) return;
+  var pend = leerIntento(), txt = 'Tramitar pedido Express';
+  if(pend && pend.clave && usuario){
+    var ts = Object.keys(pedido).map(Number).sort(function(a, b){ return a - b; });
+    var lineas = ts.map(function(t){ return { talla: t, cant: pedido[t] }; });
+    if(pend.clave === JSON.stringify([usuario.uid, lineas, (el('pedNota').value || '').trim()])) txt = 'Comprobar el pedido';
+  }
+  if(b.textContent !== txt) b.textContent = txt;
 }
 
 /* ============ Guardar pedido ============ */
@@ -650,7 +668,7 @@ function textoPedido(numero, lineas, total, nota){
     'Total: ' + total + (total === 1 ? ' alianza' : ' alianzas') + '\n' +
     importes +
     (nota ? 'Nota del profesional: ' + nota + '\n' : '') +
-    '\nEstado: EN TRAMITACIÓN. Te avisaremos en cuanto quede confirmado y salga hacia tu joyería.';
+    '\nEstado: recibido · pendiente de confirmación. Puedes seguirlo en «Mis pedidos».';   /* v0.5.20 · auditoría 12/12 */
 }
 /* v0.5.18 · auditoría de seguimiento S10: cada aviso con nombre fijo (cuenta + número + a quién va). Si el pedido ya
    estaba recibido (reintento), un aviso que ya salió no puede crearse otra vez —las reglas solo dejan crear— y no se
@@ -674,8 +692,8 @@ function avisarPorEmail(numero, lineas, total, nota, reintento){
   if(usuario.email){
     envios.push(copia = avisoFijo(idAviso + '_p', {
       to: [usuario.email],
-      message: { subject: 'Syccoro · tu pedido Express ' + numero + ' está en tramitación',
-        text: 'Hemos recibido tu pedido y ya está en tramitación. En cuanto quede confirmado y salga hacia tu joyería te llegará otro aviso.\n\nPlazo orientativo de entrega: 24/48 h en días laborables, sujeto a disponibilidad, horario de recepción del pedido y servicio de transporte.\n\n' + texto }
+      message: { subject: 'Syccoro · pedido Express ' + numero + ' recibido · pendiente de confirmación',   /* v0.5.20 */
+        text: 'Hemos recibido tu pedido. Queda pendiente de confirmación según la disponibilidad; puedes seguir su estado en «Mis pedidos» de tu área profesional.\n\nPlazo orientativo de entrega: 24/48 h en días laborables, sujeto a disponibilidad, horario de recepción del pedido y servicio de transporte.\n\n' + texto }
     }));
   }
   /* El pedido ya está guardado en Firestore: un fallo del aviso no lo pierde. v0.5.19 · se devuelve qué consta como
@@ -762,19 +780,19 @@ function tramitarPedido(ts, lineas, total){
     if(window.SyccoroUso) SyccoroUso.anota('pedido-ok');   /* v0.5.16 · cuenta cuando Syccoro lo ha recibido */
     pedido = {}; el('pedNota').value = '';
     pintarTallas(); pintarResumen(); cargarMisPedidos();
-    var base = yaEstaba ? ('El pedido ' + numero + ' ya estaba recibido: no se ha duplicado.') : ('Pedido ' + numero + ' tramitado.');
+    var base = yaEstaba ? ('El pedido ' + numero + ' ya estaba recibido: no se ha duplicado.') : ('Pedido ' + numero + ' recibido.');
     toast(base);
     /* v0.5.18 · si ya estaba, solo sale lo que faltaba. v0.5.19 · auditoría 11/12: la copia por correo se promete solo si consta */
     avisarPorEmail(numero, lineas, total, nota, yaEstaba).then(function(r){
       if(!r) return;
       if(r.copia === true && r.syccoro > 0) toast(base + ' Te llegará una copia por email.', 6000);
       else if(r.syccoro === 0) toast(base + ' No hemos podido confirmar el aviso por correo a Syccoro: si corre prisa, llámanos.', 9000);
-      else if(r.copia !== null && r.copia !== true) toast(base + ' No hemos podido confirmar el envío de tu copia por correo: el pedido está recibido.', 9000);
+      else if(r.copia !== null && r.copia !== true) toast(base + ' No hemos podido confirmar el envío de tu copia por correo. Lo tienes aquí abajo, en «Tus pedidos Express», y en Mis pedidos.', 9000);   /* v0.5.20 */
     });
   }
   function fallo(){
-    el('btnGuardarPedido').disabled = false;
-    toast('No se pudo confirmar el envío. Revisa la conexión y vuelve a pulsar: el pedido no se duplicará.');
+    el('btnGuardarPedido').disabled = false; etiquetaBoton();   /* v0.5.20 · «Comprobar el pedido» */
+    toast('No se ha podido confirmar si el pedido ha llegado. Revisa la conexión y pulsa «Comprobar el pedido»: no se duplicará.');
   }
   function crear(){
     db.collection('pedidosExpress').doc(usuario.uid + '_' + numero).set({   /* v0.5.16 · S03: nombre fijo, no al azar */
@@ -818,7 +836,7 @@ function fechaTxt(ts){
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
   return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 /* v0.5.7 · estados con nombre humano, los mismos que usa mis-pedidos */
-var ETIQ_PEDIDO = { pendiente:'Recibido · por confirmar', aceptado:'Confirmado · en fabricación',
+var ETIQ_PEDIDO = { pendiente:'Recibido · por confirmar', aceptado:'Confirmado · en preparación',   /* v0.5.20 · stock: se prepara, no se fabrica */
                     enviado:'Enviado', anulado:'Anulado' };
 function cargarMisPedidos(){
   if(!usuario) return;
@@ -837,7 +855,7 @@ function cargarMisPedidos(){
       var lin = (p.lineas || []).map(function(l){ return 'T' + l.talla + '×' + l.cant; }).join(' · ');
       return '<div class="ped-item">' +
         '<div class="ped-cab"><span class="ped-fecha">' + (p.numero ? '<b>' + esc(p.numero) + '</b> · ' : '') + esc(fechaTxt(p.creado)) + '</span>' +
-        '<span class="ped-badge">' + esc(ETIQ_PEDIDO[p.estado] || p.estado || 'En tramitación') + '</span></div>' +
+        '<span class="ped-badge">' + esc(ETIQ_PEDIDO[p.estado] || p.estado || 'Recibido · por confirmar') + '</span></div>' +
         '<div class="ped-lineas">' + esc(lin) + ' — ' + (p.unidades || 0) + ' uds' +
         (p.nota ? ' · <i>' + esc(p.nota) + '</i>' : '') + '</div></div>';
     }).join('');
@@ -972,6 +990,7 @@ function guardarStock(){
 })();
 
 el('btnGuardarPedido').addEventListener('click', guardarPedido);
+el('pedNota').addEventListener('input', etiquetaBoton);   /* v0.5.20 */
 /* v0.5.11 · el diálogo de confirmación */
 el('dlgVolver').addEventListener('click', function(){ cerrarConfirmacion(false); });
 el('dlgTramitar').addEventListener('click', function(){ cerrarConfirmacion(true); });
@@ -1057,7 +1076,7 @@ el('btnSalir').addEventListener('click', function(e){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Alianzas Express v0.5.19"};
+  var OP = {"pagina": "Alianzas Express v0.5.20"};
   var T = {"tit": "Ayúdanos a mejorar", "sub": "Cuéntanos qué no funciona o qué te gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejorarías, retocarías o añadirías?", "phErr": "Qué estabas haciendo y qué ha ocurrido", "phSug": "Tu idea, con el detalle que quieras", "correo": "Tu correo, para poder contestarte", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escríbenos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribe al menos unas palabras.", "correoMal": "Revisa el correo: lo necesitamos para contestarte.", "muchos": "Ya nos has escrito varias veces seguidas: espera unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';

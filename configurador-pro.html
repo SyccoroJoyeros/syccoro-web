@@ -9,7 +9,13 @@
 <meta name="robots" content="noindex, nofollow">   <!-- v0.6.9 · página con acceso: fuera de los buscadores -->
 <title>Configurador de Alianzas · Syccoro</title>
 <!-- ============================================================
-   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.28
+   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.29
+   v0.6.29 (12/12): AUDITORÍA DEL 12/12. Grabado: un diseño reabierto (enlace, QR, archivo o borrador) vuelve a
+   tradicional al quitar el último símbolo, como el original, y lo dice. Archivo de la pareja: nada se cambia sin
+   decirlo (cantidades, nombre del cliente, pareja incompleta, textos recortados): se enseña antes de cargarlo y se
+   puede cancelar; el «&» del cliente se queda; los avisos cuentan líneas y alianzas por separado. PDF sin la fuente
+   de símbolos: cada símbolo con su nombre propio (♥ «corazón lleno», ♡ «corazón de contorno») o con su código.
+   El correo al profesional dice «recibido · pendiente de confirmación» (ya no «en tramitación») y no promete otro aviso.
    v0.6.28 (12/12): GRABADO «CON SÍMBOLO». Letras, números y signos normales = tradicional; con ♥, ∞ y cosas así =
    «tradicional con símbolo», y en el presupuesto va con su suplemento (Jorge, 12/12). Un grabado tradicional que lleva
    un símbolo pasa solo a «Con símbolo» (y vuelve si se quita), con una nota que lo explica; también en el guiado.
@@ -2941,7 +2947,7 @@ return qrcode;
   </section>
 
   <div class="nota-pie">
-    Configurador Profesional Syccoro · v0.6.28 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se te ocurre una mejora? Cuéntanoslo</button>
+    Configurador Profesional Syccoro · v0.6.29 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se te ocurre una mejora? Cuéntanoslo</button>
   </div>
 </main>
 
@@ -4155,7 +4161,7 @@ function grabVarNormalizar(c){
   if(!grabVarValida(t, c.grabadoVar)) c.grabadoVar=d.def;
 }
 function setGrabadoTipo(t){ objetivos().forEach(function(c){ c.grabadoTipo=t; c.grabado=!!t; grabVarNormalizar(c);
-  if(GRAB_SIM_AUTO) GRAB_SIM_AUTO.delete(c); grabSimboloAuto(c);   /* elegido a mano; tradicional con símbolo → «Con símbolo» */
+  grabMarcarMano(c); grabSimboloAuto(c);   /* elegido a mano (auditoría 12/12: se recuerda); tradicional con símbolo → «Con símbolo» */
 }); refrescar(); }
 function setGrabadoVar(v){
   var quitar=(grabVar(activa())===v);
@@ -5435,10 +5441,33 @@ function cargarDisenoCliente(file){
     }
     /* v0.6.22 · auditoría F03: el archivo lo puede haber hecho cualquiera. Se filtra como el enlace: solo los campos
        conocidos, del tipo esperado y con su largo; como mucho DISENO_MAX_LINEAS alianzas, cantidades de 1 a 99. */
-    if(d.lineas.length > DISENO_MAX_LINEAS){ toastCarrito('El archivo trae más de '+DISENO_MAX_LINEAS+' alianzas: no se puede cargar entero.'); return; }
-    d.lineas = d.lineas.map(function(le){ var n=parseInt(le.cant,10); return { cfg:limpiaCfgDiseno(le.cfg, DISENO_BASE_V1), cant:(n>=1 && n<=99 ? n : 1) }; });
-    d.tipo = ({ una:1, pareja:1, varias:1 })[d.tipo] ? d.tipo : 'una';
-    d.cliente = (typeof d.cliente==='string') ? d.cliente.replace(/[<>&"`]/g,'').slice(0,120) : '';
+    /* v0.6.29 · auditoría 12/12 (p. 4): se cuentan líneas y alianzas por separado, y nada se cambia sin decirlo: lo que
+       haya que corregir se enseña antes de cargar el diseño (y se puede cancelar sin perder el que está abierto). */
+    var udsArch = d.lineas.reduce(function(t, le){ var n=parseInt(le && le.cant,10); return t + (n>=1 && n<=99 ? n : 1); }, 0);
+    if(d.lineas.length > DISENO_MAX_LINEAS){
+      alert('El archivo trae '+d.lineas.length+' líneas ('+udsArch+' alianzas) y aquí se cargan como mucho '+DISENO_MAX_LINEAS+' líneas. '
+        +'Pide a la pareja el PDF del diseño y trátalo como una consulta, o pásalo en varios presupuestos de '+DISENO_MAX_LINEAS+' líneas como máximo.');
+      return;
+    }
+    var incid = [];
+    d.lineas = d.lineas.map(function(le, i){
+      var n=parseInt(le.cant,10), ok=(n>=1 && n<=99 && String(n)===String(le.cant).trim()), cfg=limpiaCfgDiseno(le.cfg, DISENO_BASE_V1);
+      if(le.cant!=null && le.cant!=='' && !ok) incid.push('Línea '+(i+1)+': la cantidad «'+String(le.cant).slice(0,12)+'» no vale; se pone '+(n>=1 && n<=99 ? n : 1)+'.');
+      Object.keys(DISENO_TEXTO_LIBRE).forEach(function(k){
+        var o = (le.cfg && typeof le.cfg[k]==='string') ? le.cfg[k] : '';
+        if(o && o !== cfg[k]) incid.push('Línea '+(i+1)+': '+(PAR_ETIQ[k]||k)+' ajustado (quitados signos que no se guardan o recortado a '+DISENO_TEXTO_LIBRE[k]+' letras): «'+String(cfg[k]).slice(0,60)+'».');
+      });
+      return { cfg:cfg, cant:(n>=1 && n<=99 ? n : 1) };
+    });
+    if(!({ una:1, pareja:1, varias:1 })[d.tipo]){ incid.push('El tipo de diseño «'+String(d.tipo||'').slice(0,12)+'» no se reconoce: se carga como una alianza.'); d.tipo='una'; }
+    if(d.tipo==='pareja' && d.lineas.length<2) incid.push('Es una pareja pero el archivo solo trae una alianza: la segunda se pone igual que la primera. Revísala.');
+    if(d.tipo==='pareja' && d.lineas.length>2) incid.push('Es una pareja y el archivo trae '+d.lineas.length+' líneas: se cargan las dos primeras.');
+    if(d.tipo==='una' && d.lineas.length>1) incid.push('Es una sola alianza y el archivo trae '+d.lineas.length+' líneas: se carga la primera.');
+    var cli0 = (typeof d.cliente==='string') ? d.cliente : '';
+    d.cliente = cli0.replace(/[<>\u0000-\u001F\u007F]/g,'').slice(0,120);   /* el «&» se queda («Ana & Luis»): solo se enseña como texto */
+    if(d.cliente !== cli0) incid.push('Nombre del cliente: '+(cli0.length>120 ? 'recortado a 120 letras' : 'quitados los signos < >')+' → «'+d.cliente+'».');
+    if(incid.length && !confirm('Antes de cargar el diseño'+(d.cliente?' de «'+d.cliente+'»':'')+', revisa esto:\n\n· '+incid.join('\n· ')
+         +'\n\n¿Lo cargo así? (Si cancelas, sigue abierto lo que tenías.)')) return;
     if(d.tipo) estado.tipo=d.tipo;
     if(d.tipo==='pareja'){
       estado.a1=clon(d.lineas[0].cfg);
@@ -5737,10 +5766,10 @@ function avisarTramitarPorEmail(numero, pedidoDoc, entry, build, reintento){
       totalSinIva:esPvp?build.totales.pvpSinIva:build.totales.costeSinIva,
       totalConIva:esPvp?build.totales.pvpConIva:build.totales.costeConIva};
     envios.push(generarPDF(entryFresca,'base64').then(function(pdf){
-      var textoPro = 'Hemos recibido tu pedido '+numero+' y está en tramitación. Te avisaremos por email en cuanto quede confirmado y salga hacia tu joyería.\n\n'
+      var textoPro = 'Hemos recibido tu pedido '+numero+'. Queda pendiente de confirmación; puedes seguir su estado en «Mis pedidos» de tu área profesional.\n\n'   /* v0.6.29 · auditoría 12/12 */
         + 'Total: '+eur(entryFresca.totalConIva)+' ('+(esPvp?'PVP':'PRO')+', con IVA)\n'
         + 'Calculado con la cotización vigente al tramitar el pedido.\n';
-      var m={to:[pedidoDoc.email], message:{subject:'Syccoro · tu pedido '+numero+' está en tramitación', text:textoPro}};
+      var m={to:[pedidoDoc.email], message:{subject:'Syccoro · pedido '+numero+' recibido · pendiente de confirmación', text:textoPro}};
       /* Firestore limita cada documento a ~1 MB: si el PDF (con sus miniaturas)
          se acerca, el aviso sale sin adjunto — el profesional siempre puede
          descargarlo desde su carrito. */
@@ -5815,17 +5844,37 @@ function simTiene(cp){
 }
 /* Lo que la helvética ya resolvía sola: comillas y rayas tipográficas, puntos suspensivos */
 var SIM_LATIN = {0x2018:"'", 0x2019:"'", 0x201C:'"', 0x201D:'"', 0x2013:'-', 0x2014:'-', 0x2026:'...'};
-/* Nombre de los símbolos más grabados, para cuando no hay fuente */
+/* Nombre de los símbolos más grabados, para cuando no hay fuente. Auditoría 12/12 (p. 5): dos dibujos distintos no
+   pueden salir con el mismo nombre (♥ y ♡ eran los dos «corazón»): cada uno tiene el suyo, y lo que no está en la
+   lista sale con su código («símbolo U+611B»), para que el taller sepa cuál es exactamente. */
 var SIM_NOMBRES = (function(){
-  var t = {'corazón':'♥♡❤❥❣', 'infinito':'∞', 'luna':'☾☽', 'sol':'☀☼', 'estrella':'★☆✦✧✩✪✫✬✭✮✯✰⁂',
-           'cruz':'✝✞✟✠†‡☦☩✙✚✛✜', 'nota musical':'♩♪♫♬', 'flor':'✿❀❁✾❃❋', 'anillos':'⚭⚮', 'trébol':'☘♣♧',
-           'rombo':'♦♢◆◇', 'pica':'♠♤', 'paz':'☮', 'yin yang':'☯', 'visto':'✓✔', 'ancla':'⚓', 'avión':'✈',
-           'cara sonriente':'☺☻', 'euro':'€', 'alfa':'αΑ', 'omega':'ωΩ', 'pi':'π', 'flecha':'←→↔⇐⇒⇔↑↓',
-           'femenino':'♀', 'masculino':'♂', 'copo de nieve':'❄❅❆'};
+  var t = {
+    '♥':'corazón lleno', '❤':'corazón lleno grueso', '♡':'corazón de contorno', '❥':'corazón tumbado', '❣':'corazón con punto',
+    '∞':'infinito', '♾':'infinito de emoji',
+    '☽':'luna en cuarto creciente', '☾':'luna en cuarto menguante', '☀':'sol lleno', '☼':'sol de contorno',
+    '★':'estrella llena', '☆':'estrella de contorno', '✦':'estrella de cuatro puntas llena', '✧':'estrella de cuatro puntas de contorno',
+    '✩':'estrella de contorno con hueco', '✪':'estrella en un círculo', '✫':'estrella con el centro hueco', '✬':'estrella con el centro lleno',
+    '✭':'estrella de contorno gruesa', '✮':'estrella sombreada', '✯':'estrella en molinete', '✰':'estrella sombreada de contorno', '⁂':'tres asteriscos',
+    '✝':'cruz latina', '✞':'cruz latina sombreada', '✟':'cruz latina de contorno', '✠':'cruz de Malta', '†':'cruz (daga)', '‡':'cruz doble (daga doble)',
+    '☦':'cruz ortodoxa', '☩':'cruz de Jerusalén', '✙':'cruz griega de contorno', '✚':'cruz griega gruesa', '✛':'cruz abierta', '✜':'cruz abierta gruesa',
+    '♩':'nota negra', '♪':'nota corchea', '♫':'dos corcheas', '♬':'dos semicorcheas',
+    '✿':'flor llena', '❀':'flor de contorno', '❁':'flor de contorno gruesa', '✾':'flor de seis pétalos', '❃':'flor de pétalos en lágrima', '❋':'flor de ocho pétalos',
+    '⚭':'anillos de matrimonio', '⚮':'anillos separados',
+    '☘':'trébol de tres hojas', '♣':'trébol lleno', '♧':'trébol de contorno', '♦':'diamante de la baraja lleno', '♢':'diamante de la baraja de contorno',
+    '◆':'rombo lleno', '◇':'rombo de contorno', '♠':'pica llena', '♤':'pica de contorno',
+    '☮':'símbolo de la paz', '☯':'yin yang', '✓':'visto', '✔':'visto grueso', '⚓':'ancla', '✈':'avión',
+    '☺':'cara sonriente de contorno', '☻':'cara sonriente llena', '€':'euro',
+    'α':'alfa', 'Α':'alfa mayúscula', 'ω':'omega', 'Ω':'omega mayúscula', '\u2126':'omega mayúscula (ohmio)', 'π':'pi',
+    '←':'flecha a la izquierda', '→':'flecha a la derecha', '↔':'flecha doble', '↑':'flecha hacia arriba', '↓':'flecha hacia abajo',
+    '⇐':'flecha de doble trazo a la izquierda', '⇒':'flecha de doble trazo a la derecha', '⇔':'flecha doble de doble trazo',
+    '♀':'femenino', '♂':'masculino', '❄':'copo de nieve', '❅':'copo de nieve apretado', '❆':'copo de nieve grueso'
+  };
   var m = {};
-  Object.keys(t).forEach(function(k){ Array.from(t[k]).forEach(function(ch){ m[ch.codePointAt(0)] = k; }); });
+  Object.keys(t).forEach(function(ch){ m[ch.codePointAt(0)] = t[ch]; });
   return m;
 })();
+/* «U+2665»: el código del carácter, para nombrar lo que no tiene nombre en la lista */
+function simCodigo(cp){ var h = cp.toString(16).toUpperCase(); while(h.length < 4) h = '0' + h; return 'U+' + h; }
 var SIM_RE_PICTO = (function(){ try{ return new RegExp('\\p{Extended_Pictographic}', 'u'); }catch(e){ return null; } })();
 /* NFC; fuera selectores de variante (❤️ → ❤), uniones de emoji, tonos de piel y caracteres de control */
 function simLimpia(s){
@@ -5860,7 +5909,7 @@ function simTextoPDF(s, conFuente){
     if((cp >= 0x20 && cp <= 0x7E) || (cp >= 0xA0 && cp <= 0xFF) || cp === 9 || cp === 10 || cp === 13){ out += ch; return; }
     if(conFuente && simTiene(cp)){ out += ch; return; }
     if(!conFuente && SIM_LATIN[cp]){ out += SIM_LATIN[cp]; return; }
-    out += '\u0001' + (SIM_NOMBRES[cp] || (simEsEmoji(cp, ch) ? 'emoji' : 'símbolo')) + '\u0002';
+    out += '\u0001' + (SIM_NOMBRES[cp] || ((simEsEmoji(cp, ch) ? 'emoji ' : 'símbolo ') + simCodigo(cp))) + '\u0002';   /* auditoría 12/12 */
   });
   return out.replace(/([^\s"'(\u0001])\u0001/g, '$1 \u0001').replace(/\u0002([^\s"').,;:!?\u0002])/g, '\u0002 $1')
             .replace(/\u0001/g, '(').replace(/\u0002/g, ')');
@@ -5915,12 +5964,34 @@ function grabTipoEfectivo(tipo, txt){
   return (tipo === 'tradicional' && grabSimbolos(txt).length && !grabEmojis(txt).length) ? 'simbolo' : tipo;
 }
 var GRAB_SIM_AUTO = (typeof WeakSet === 'function') ? new WeakSet() : null;   // alianzas que la web pasó sola a «Con símbolo»
+/* Auditoría 12/12 (p. 3): el mismo texto tiene que acabar con la misma modalidad, venga de donde venga el diseño.
+   La marca de arriba va pegada a la alianza que se está editando; al abrir un enlace, un QR, un archivo o un
+   borrador se crea otra alianza y la marca se perdía: al quitar el ♥ se quedaba «Con símbolo», con su suplemento.
+   Ahora, justo antes de cambiar el texto, una alianza «Con símbolo» cuyo texto lleva símbolos se toma como puesta
+   sola, salvo que se haya elegido a mano en esta visita (GRAB_SIM_MANO). Al quitar el último símbolo vuelve a
+   tradicional y se dice (GRAB_SIM_QUITADO). No se añade nada al diseño ni al pedido, y al abrir lo guardado no
+   cambia nada: solo cuando se edita el texto. «Digital» y los demás tipos elegidos a mano no se tocan nunca. */
+var GRAB_SIM_MANO = (typeof WeakSet === 'function') ? new WeakSet() : null;      // «Con símbolo» elegido a mano en esta visita
+var GRAB_SIM_QUITADO = (typeof WeakSet === 'function') ? new WeakSet() : null;   // acaba de volver a tradicional al quitar el símbolo
+function grabMarcarMano(c){
+  if(!c) return;
+  if(GRAB_SIM_AUTO) GRAB_SIM_AUTO.delete(c);
+  if(GRAB_SIM_QUITADO) GRAB_SIM_QUITADO.delete(c);
+  if(GRAB_SIM_MANO) GRAB_SIM_MANO.add(c);
+}
+function grabMarcarCargado(c){
+  if(!c || !GRAB_SIM_AUTO || GRAB_SIM_AUTO.has(c) || (GRAB_SIM_MANO && GRAB_SIM_MANO.has(c))) return;
+  if(grabTipo(c) === 'simbolo' && grabTipoEfectivo('tradicional', c.grabadoTxt) === 'simbolo') GRAB_SIM_AUTO.add(c);
+}
 function grabSimboloAuto(c){
   if(!c) return false;
   var t = grabTipo(c), ef = grabTipoEfectivo(t, c.grabadoTxt);
-  if(ef !== t){ c.grabadoTipo = ef; c.grabado = true; if(GRAB_SIM_AUTO) GRAB_SIM_AUTO.add(c); grabVarNormalizar(c); return true; }
+  if(ef !== t){
+    c.grabadoTipo = ef; c.grabado = true; if(GRAB_SIM_AUTO) GRAB_SIM_AUTO.add(c); if(GRAB_SIM_QUITADO) GRAB_SIM_QUITADO.delete(c);
+    grabVarNormalizar(c); return true;
+  }
   if(t === 'simbolo' && GRAB_SIM_AUTO && GRAB_SIM_AUTO.has(c) && grabTipoEfectivo('tradicional', c.grabadoTxt) !== 'simbolo'){
-    c.grabadoTipo = 'tradicional'; GRAB_SIM_AUTO.delete(c); grabVarNormalizar(c); return true;
+    c.grabadoTipo = 'tradicional'; GRAB_SIM_AUTO.delete(c); if(GRAB_SIM_QUITADO) GRAB_SIM_QUITADO.add(c); grabVarNormalizar(c); return true;
   }
   return false;
 }
@@ -5929,6 +6000,8 @@ function grabNotaSimboloTxt(txt){
   return 'Lleva ' + s.slice(0, 4).join(' ') + (s.length > 4 ? ' …' : '') + ': va como grabado «Con símbolo», con su suplemento.';
 }
 function grabNotaSimbolo(c){
+  if(c && GRAB_SIM_QUITADO && GRAB_SIM_QUITADO.has(c) && grabTipo(c) === 'tradicional' && !grabSimbolos(c.grabadoTxt).length)
+    return 'Has quitado el último símbolo: vuelve a grabado tradicional y el precio ya va sin el suplemento de «Con símbolo».';   /* auditoría 12/12 (p. 3) */
   if(!c || grabTipo(c) !== 'simbolo' || !GRAB_SIM_AUTO || !GRAB_SIM_AUTO.has(c)) return '';
   return grabNotaSimboloTxt(c.grabadoTxt);
 }
@@ -6929,7 +7002,7 @@ function setBoca(tipo, val){
 function setEngTxt(val){ objetivos().forEach(function(c){ c.engasteTxt=val; }); pintarResumen(); }
 function setGrabadoTxt(val){
   var cambia = false;
-  objetivos().forEach(function(c){ c.grabadoTxt=val; if(grabSimboloAuto(c)) cambia = true; });   /* ♥ ∞… → «Con símbolo» */
+  objetivos().forEach(function(c){ grabMarcarCargado(c); c.grabadoTxt=val; if(grabSimboloAuto(c)) cambia = true; });   /* ♥ ∞… → «Con símbolo» · auditoría 12/12: también en un diseño reabierto */
   if(cambia) refrescar(); else pintarResumen();
 }
 
@@ -8819,7 +8892,7 @@ function cargarAvisosFabPro(){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Configurador PRO v0.6.28"};
+  var OP = {"pagina": "Configurador PRO v0.6.29"};
   var T = {"tit": "Ayúdanos a mejorar", "sub": "Cuéntanos qué no funciona o qué te gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejorarías, retocarías o añadirías?", "phErr": "Qué estabas haciendo y qué ha ocurrido", "phSug": "Tu idea, con el detalle que quieras", "correo": "Tu correo, para poder contestarte", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escríbenos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribe al menos unas palabras.", "correoMal": "Revisa el correo: lo necesitamos para contestarte.", "muchos": "Ya nos has escrito varias veces seguidas: espera unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
