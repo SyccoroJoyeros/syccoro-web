@@ -9,7 +9,13 @@
 <meta name="robots" content="noindex, nofollow">   <!-- v0.6.9 · página con acceso: fuera de los buscadores -->
 <title>Configurador de Alianzas · Syccoro</title>
 <!-- ============================================================
-   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.30
+   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.31
+   v0.6.31 (13/12): AUDITORÍA DEL 13/12. Referencias: AG es plata (con (BI) y rodio), sin metal no se cambia el que hay,
+   el ancho de 10 mm (100), las piedras del final (-3PR), el modelo de 5 cifras se dice que no está, y lo que no se puede
+   elegir tal cual se pregunta antes de cargar (nada cambia si se cancela); las piedras ya no se heredan. Cantidades: 99
+   por línea como mucho, como la calculadora del taller: el enlace y el archivo de la pareja ya no cambian 100 por 1 (se
+   para y se dice) y no se tramita una línea de más. Enlace: se lee antes de ofrecerlo; si no vuelve igual o es demasiado
+   largo, no hay «Copiar». Al tramitar se ven los grabados tal cual irán al taller. Un título h1 para la página (p. 8).
    v0.6.30 (12/12 noche): GRABADO TAL CUAL. Fábrica graba lo que se escribe, en mayúsculas o en minúsculas (Jorge,
    12/12): bajo el texto del grabado (panel y asistente) se avisa de que se graba tal cual, con sus mayúsculas,
    minúsculas, tildes y signos. Y el correo al profesional vuelve a decir que le avisaremos al confirmar el pedido y al
@@ -416,6 +422,7 @@
   .marca-txt{display:none}
   .marca-txt b{font-family:"Playfair Display",serif;font-weight:700;font-size:22px;letter-spacing:.02em}
   .marca-txt span{font-size:9.5px;letter-spacing:.34em;color:var(--tinta-72);text-transform:uppercase;margin-top:3px}
+  .sr-solo{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}   /* v0.6.31 */
   .cab-sub{margin-left:14px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--tinta-72);display:none}
   @media(min-width:720px){.cab-sub{display:block}}
 
@@ -2701,6 +2708,7 @@ return qrcode;
 </header>
 
 <main>
+  <h1 class="sr-solo" id="tituloPagina" tabindex="-1">Configurador profesional de alianzas Syccoro</h1>   <!-- v0.6.31 · auditoría 13/12 (p. 8) -->
   <!-- Modos -->
   <div class="modos" role="group" aria-label="Modo de entrada">
     <button class="modo" type="button" aria-pressed="true" data-modo="cfg">
@@ -2953,7 +2961,7 @@ return qrcode;
   </section>
 
   <div class="nota-pie">
-    Configurador Profesional Syccoro · v0.6.30 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se te ocurre una mejora? Cuéntanoslo</button>
+    Configurador Profesional Syccoro · v0.6.31 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se te ocurre una mejora? Cuéntanoslo</button>
   </div>
 </main>
 
@@ -3265,6 +3273,7 @@ try{ window.Syccoro3D.libre(); }catch(e){}
     <h3 class="modal-tit">Tramitar pedido</h3>
     <p class="tram-cambio" id="tramitarCambio" role="status" hidden></p>   <!-- v0.6.22 · el precio de hoy no es el guardado -->
     <p class="modal-lab" id="tramitarResumen" style="font-weight:400;text-transform:none;letter-spacing:normal;color:var(--tinta-72);font-size:13px;line-height:1.5"></p>
+    <p class="modal-lab" id="tramitarGrabados" role="note" hidden style="font-weight:400;text-transform:none;letter-spacing:normal;color:var(--tinta);font-size:13px;line-height:1.5"></p>   <!-- v0.6.31 · auditoría 13/12 -->
     <label class="modal-lab" for="tramitarNota">Nota para Syccoro (opcional)</label>
     <textarea id="tramitarNota" class="modal-input" rows="2" maxlength="1000" placeholder="Instrucciones especiales, plazo…" style="resize:vertical"></textarea>
     <div class="modal-acc">
@@ -4824,6 +4833,47 @@ var DISENO_BASE_V1 = { modelo:"601", color:"A", acabado:"B", ancho:"40", metal:"
   engExtra:[], grabado:false, grabadoTipo:"", grabadoVar:"", grabadoTxt:"", plataTipo:"base", plataRodio:false, descBicolor:"" };
 var DISENO_TEXTO_LIBRE = { engasteTxt:200, grabadoTxt:200, descBicolor:200 };
 var DISENO_MAX_LINEAS = 30;
+/* v0.6.31 · auditoría 13/12 (p. 4): alianzas por línea, el mismo tope en todo el camino: selector, grupo, enlace, archivo,
+   pedido y calculadora del taller (que ya rechaza más de 99 al importar un pedido). Antes el selector subía a 999 y el
+   enlace cambiaba 100 por 1 sin decirlo. Si fábrica fija otro tope, se cambia aquí y en la calculadora. */
+var CANT_MAX = 99;
+/* la primera línea con una cantidad que no vale ({linea, cant}), o null. Sin cantidad, vale 1. */
+function lineaFueraDeCant(lineas){
+  var ls = lineas || [];
+  for(var i = 0; i < ls.length; i++){
+    var c = ls[i] && ls[i].cant;
+    if(c == null || c === '') continue;
+    var n = +c;
+    if(!(Math.floor(n) === n && n >= 1 && n <= CANT_MAX)) return { linea:i + 1, cant:String(c).slice(0, 12) };
+  }
+  return null;
+}
+/* cómo se dice lo que trae esa línea: un número de más («trae 150 alianzas…») o algo que no es una cantidad («dos», 0, 2,5) */
+function cantDeMas(f){ return /^\d+$/.test(String(f.cant)) && +f.cant > CANT_MAX; }
+function cantFueraFrase(f){
+  return cantDeMas(f) ? 'trae ' + f.cant + ' alianzas y caben ' + CANT_MAX + ' por línea como mucho'
+                      : 'trae «' + f.cant + '» como cantidad y tiene que ser un número entero de 1 a ' + CANT_MAX;
+}
+function lineasYAlianzasTxt(nl, nu){ return nl + (nl === 1 ? ' línea' : ' líneas') + ' · ' + nu + (nu === 1 ? ' alianza' : ' alianzas'); }
+/* v0.6.31 · auditoría 13/12 (p. 4): antes de ofrecer «Copiar», el código recién hecho se lee con el mismo lector y se compara
+   con el diseño: líneas, cantidades y cada dato de cada alianza. '' si vuelve igual; si no, el motivo: 'largo' (no cabe en
+   un enlace), 'cantidad', 'distinto' o 'formato'. */
+function enlaceComprobado(entry, cod){
+  if(String(cod || '').length > 8001) return Promise.resolve('largo');   /* el mismo largo que admite decodificarDiseno */
+  return decodificarDiseno(cod).then(function(d){
+    var a = entry.lineas || [], b = d.lineas || [], ks = Object.keys(DISENO_BASE_V1);
+    if(a.length !== b.length) return 'distinto';
+    for(var i = 0; i < a.length; i++){
+      if((+(a[i].cant) || 1) !== b[i].cant) return 'distinto';
+      var ca = a[i].cfg || {}, cb = b[i].cfg || {};
+      for(var j = 0; j < ks.length; j++){
+        if(ca[ks[j]] === undefined) continue;
+        if(JSON.stringify(limpiaValorDiseno(ks[j], ca[ks[j]])) !== JSON.stringify(cb[ks[j]])) return 'distinto';
+      }
+    }
+    return '';
+  }, function(err){ return (err && err.message === 'cantidad') ? 'cantidad' : 'formato'; });
+}
 /* Auditoría del 11/12 (p. 2): el texto escrito a mano (grabado, nota de engastes, bicolor) viaja tal cual —«Ana & Luis»,
    tildes, ñ, «comillas», ♥, saltos de línea—: en pantalla se pone siempre como texto (esc) y en el PDF como texto.
    Solo se quedan fuera < > " y los caracteres de control; si un texto los lleva, no se genera el código: se dice antes. */
@@ -4930,11 +4980,13 @@ async function decodificarDiseno(cod){
   if(!d || d.v !== 1 || !Array.isArray(d.l) || !d.l.length || d.l.length > DISENO_MAX_LINEAS) throw new Error('formato');
   var tipo = ({ una:1, pareja:1, varias:1 })[d.t] ? d.t : 'una';
   var prev = DISENO_BASE_V1;
-  var lineas = d.l.map(function(x){
+  var lineas = d.l.map(function(x, i){
     if(!Array.isArray(x)) throw new Error('formato');
     var cfg = limpiaCfgDiseno(x[0], prev); prev = cfg;
-    var n = parseInt(x[1], 10);
-    return { cfg:cfg, cant:(n >= 1 && n <= 99 ? n : 1) };
+    /* v0.6.31 · auditoría 13/12 (p. 4): una cantidad fuera de 1-CANT_MAX ya no se cambia por 1 a escondidas: no se carga */
+    var n = (x[1] == null) ? 1 : +x[1];
+    if(!(Math.floor(n) === n && n >= 1 && n <= CANT_MAX)){ var er = new Error('cantidad'); er.linea = i + 1; er.cant = String(x[1]).slice(0, 12); throw er; }
+    return { cfg:cfg, cant:n };
   });
   return { app:'syccoro-diseno', v:1, tipo:tipo, lineas:lineas };
 }
@@ -5056,7 +5108,16 @@ function pintarParQR(){
     (ent.lineas || []).forEach(function(le){ if(le && le.cfg) le.cfg.grabadoTxt = ''; });
   }
   inp.value = ''; modal.dataset.url = ''; av.hidden = true; av.textContent = '';
-  function bloquear(txt){ caja.innerHTML = '<p class="qr-nota qr-bloqueo" role="alert">' + esc(txt) + '</p>'; }
+  /* v0.6.31 · auditoría 13/12 (p. 4): el enlace, «Copiar» y «Compartir» solo se enseñan cuando el código ya se ha leído con
+     el mismo lector y vuelve igual. Antes un presupuesto muy largo daba un enlace que la pareja no podía abrir. */
+  function copiable(si){
+    inp.hidden = !si;
+    var bc = document.getElementById('parCopiar'); if(bc) bc.hidden = !si;
+    var bs = document.getElementById('parCompartir'); if(bs) bs.hidden = !si || !navigator.share;
+  }
+  function bloquear(txt){ caja.innerHTML = '<p class="qr-nota qr-bloqueo" role="alert">' + esc(txt) + '</p>'; copiable(false); }
+  copiable(false);
+  var conGrab = !!(box && !box.hidden && chk && chk.checked);
   /* auditoría 11/12: un enlace incompleto o con el grabado cambiado no se presenta como listo: se dice por qué no lo hay */
   var nl = (e.lineas || []).length;
   if(nl > DISENO_MAX_LINEAS){
@@ -5064,23 +5125,38 @@ function pintarParQR(){
       + ' líneas: no se genera, para que no le llegue incompleto. Pásaselo en presupuestos de ' + DISENO_MAX_LINEAS + ' líneas como máximo o mándale el PDF.');
     return;
   }
+  var fueraCant = lineaFueraDeCant(e.lineas);
+  if(fueraCant){
+    bloquear('La línea ' + fueraCant.linea + ' lleva ' + fueraCant.cant + ' alianzas y el enlace admite de 1 a ' + CANT_MAX + ' por línea: no se genera, '
+      + 'para que no le llegue cambiado. Pulsa «Cargar», deja esa línea en ' + CANT_MAX + ' o menos y añade otra con el resto, o mándale el PDF.');
+    return;
+  }
   var noViajan = textosQueNoViajan(ent);
   if(noViajan.length){
     bloquear('El enlace no puede llevar algunos caracteres y el diseño no le llegaría igual: ' + textosQueNoViajanTxt(noViajan)
       + '. Cámbialos en el presupuesto (por ejemplo, comillas « » en vez de ") y vuelve a abrir esto'
-      + ((box && !box.hidden && chk && chk.checked) ? ', o desmarca «Incluir el texto del grabado»' : '') + '.');
+      + (conGrab ? ', o desmarca «Incluir el texto del grabado»' : '') + '.');
     return;
   }
   caja.innerHTML = '<p class="qr-cargando">Preparando el código…</p>';
   codificarDiseno(ent).then(function(cod){
     if(modal._entry !== e || modal._seq !== seq) return;
-    var url = enlaceParaPareja(cod), q = qrMatriz(url);
-    inp.value = url; modal.dataset.url = url;
-    caja.innerHTML = (q ? qrSVG(q) : '<p class="qr-nota">Este diseño es demasiado grande para un código QR: manda el enlace.</p>');
-    return parDiferencias(ent, cod).then(function(cambios){
-      if(modal._entry !== e || modal._seq !== seq || !cambios.length) return;
-      av.textContent = 'Ojo: en el configurador de particulares se verá con algún cambio (' + cambios.join('; ') + '). Revísalo antes de mandarlo.';
-      av.hidden = false;
+    return enlaceComprobado(ent, cod).then(function(motivo){
+      if(modal._entry !== e || modal._seq !== seq) return;
+      if(motivo === 'largo'){
+        bloquear('El presupuesto es demasiado largo para compartirlo por enlace. Mándale el PDF'
+          + (conGrab ? ', o desmarca «Incluir el texto del grabado», que es lo que más ocupa.' : '.'));
+        return;
+      }
+      if(motivo){ bloquear('El enlace no vuelve igual al leerlo y no se ofrece, para que no le llegue cambiado. Mándale el PDF.'); return; }
+      var url = enlaceParaPareja(cod), q = qrMatriz(url);
+      inp.value = url; modal.dataset.url = url; copiable(true);
+      caja.innerHTML = (q ? qrSVG(q) : '<p class="qr-nota">Este diseño es demasiado grande para un código QR: manda el enlace.</p>');
+      return parDiferencias(ent, cod).then(function(cambios){
+        if(modal._entry !== e || modal._seq !== seq || !cambios.length) return;
+        av.textContent = 'Ojo: en el configurador de particulares se verá con algún cambio (' + cambios.join('; ') + '). Revísalo antes de mandarlo.';
+        av.hidden = false;
+      });
     });
   }).catch(function(){
     if(modal._entry !== e || modal._seq !== seq) return;
@@ -5134,7 +5210,9 @@ function abrirDisenoCompartidoPro(){
   }).catch(function(err){
     toastCarrito(err && err.message === 'navegador'
       ? 'Este navegador no puede abrir el diseño compartido: actualizadlo o pedid al cliente el archivo .json.'
-      : 'El enlace del diseño no es válido o está incompleto.');
+      : (err && err.message === 'cantidad')   /* v0.6.31 · auditoría 13/12 (p. 4) */
+        ? 'La línea ' + err.linea + ' del enlace ' + cantFueraFrase(err) + ': no se ha cargado nada, para que no cambie. ' + (cantDeMas(err) ? 'Pide a la pareja que divida esa línea en varias.' : 'Pide a la pareja que te lo vuelva a mandar.')
+        : 'El enlace del diseño no es válido o está incompleto.', 9000);
   });
   return true;
 }
@@ -5449,21 +5527,29 @@ function cargarDisenoCliente(file){
        conocidos, del tipo esperado y con su largo; como mucho DISENO_MAX_LINEAS alianzas, cantidades de 1 a 99. */
     /* v0.6.29 · auditoría 12/12 (p. 4): se cuentan líneas y alianzas por separado, y nada se cambia sin decirlo: lo que
        haya que corregir se enseña antes de cargar el diseño (y se puede cancelar sin perder el que está abierto). */
-    var udsArch = d.lineas.reduce(function(t, le){ var n=parseInt(le && le.cant,10); return t + (n>=1 && n<=99 ? n : 1); }, 0);
+    var udsArch = d.lineas.reduce(function(t, le){ var n=Math.floor(+(le && le.cant)); return t + (n>=1 ? n : 1); }, 0);
     if(d.lineas.length > DISENO_MAX_LINEAS){
       alert('El archivo trae '+d.lineas.length+' líneas ('+udsArch+' alianzas) y aquí se cargan como mucho '+DISENO_MAX_LINEAS+' líneas. '
         +'Pide a la pareja el PDF del diseño y trátalo como una consulta, o pásalo en varios presupuestos de '+DISENO_MAX_LINEAS+' líneas como máximo.');
       return;
     }
+    /* v0.6.31 · auditoría 13/12 (p. 4): una cantidad fuera de 1-CANT_MAX ya no se cambia por otra: se para y se dice, y
+       sigue abierto lo que había */
+    var fueraCant = lineaFueraDeCant(d.lineas);
+    if(fueraCant){
+      alert('La línea '+fueraCant.linea+' del archivo '+cantFueraFrase(fueraCant)+': no se ha cargado nada, para que no cambie. '
+        +(cantDeMas(fueraCant) ? 'Pide a la pareja que divida esa línea en varias' : 'Pide a la pareja que te lo vuelva a mandar')+', o trátalo como una consulta con su PDF.');
+      return;
+    }
+    var nLinArch = d.lineas.length, cuentaTxt = (d.tipo === 'pareja') ? 'una pareja' : lineasYAlianzasTxt(nLinArch, udsArch);   /* «3 líneas · 102 alianzas» */
     var incid = [];
     d.lineas = d.lineas.map(function(le, i){
-      var n=parseInt(le.cant,10), ok=(n>=1 && n<=99 && String(n)===String(le.cant).trim()), cfg=limpiaCfgDiseno(le.cfg, DISENO_BASE_V1);
-      if(le.cant!=null && le.cant!=='' && !ok) incid.push('Línea '+(i+1)+': la cantidad «'+String(le.cant).slice(0,12)+'» no vale; se pone '+(n>=1 && n<=99 ? n : 1)+'.');
+      var n=(le.cant==null || le.cant==='') ? 1 : +le.cant, cfg=limpiaCfgDiseno(le.cfg, DISENO_BASE_V1);   /* la cantidad ya viene comprobada */
       Object.keys(DISENO_TEXTO_LIBRE).forEach(function(k){
         var o = (le.cfg && typeof le.cfg[k]==='string') ? le.cfg[k] : '';
         if(o && o !== cfg[k]) incid.push('Línea '+(i+1)+': '+(PAR_ETIQ[k]||k)+' ajustado (quitados signos que no se guardan o recortado a '+DISENO_TEXTO_LIBRE[k]+' letras): «'+String(cfg[k]).slice(0,60)+'».');
       });
-      return { cfg:cfg, cant:(n>=1 && n<=99 ? n : 1) };
+      return { cfg:cfg, cant:n };
     });
     if(!({ una:1, pareja:1, varias:1 })[d.tipo]){ incid.push('El tipo de diseño «'+String(d.tipo||'').slice(0,12)+'» no se reconoce: se carga como una alianza.'); d.tipo='una'; }
     if(d.tipo==='pareja' && d.lineas.length<2) incid.push('Es una pareja pero el archivo solo trae una alianza: la segunda se pone igual que la primera. Revísala.');
@@ -5472,7 +5558,7 @@ function cargarDisenoCliente(file){
     var cli0 = (typeof d.cliente==='string') ? d.cliente : '';
     d.cliente = cli0.replace(/[<>\u0000-\u001F\u007F]/g,'').slice(0,120);   /* el «&» se queda («Ana & Luis»): solo se enseña como texto */
     if(d.cliente !== cli0) incid.push('Nombre del cliente: '+(cli0.length>120 ? 'recortado a 120 letras' : 'quitados los signos < >')+' → «'+d.cliente+'».');
-    if(incid.length && !confirm('Antes de cargar el diseño'+(d.cliente?' de «'+d.cliente+'»':'')+', revisa esto:\n\n· '+incid.join('\n· ')
+    if(incid.length && !confirm('Antes de cargar el diseño'+(d.cliente?' de «'+d.cliente+'»':'')+' ('+cuentaTxt+'), revisa esto:\n\n· '+incid.join('\n· ')
          +'\n\n¿Lo cargo así? (Si cancelas, sigue abierto lo que tenías.)')) return;
     if(d.tipo) estado.tipo=d.tipo;
     if(d.tipo==='pareja'){
@@ -5490,7 +5576,7 @@ function cargarDisenoCliente(file){
     cargadoId=null;   /* diseño externo: al guardarlo será un presupuesto nuevo */
     irModo('cfg');
     refrescar();
-    toastCarrito('Diseño'+(d.cliente?' de «'+d.cliente+'»':'')+' cargado: revísalo y dale precio.');
+    toastCarrito('Diseño'+(d.cliente?' de «'+d.cliente+'»':'')+' cargado ('+cuentaTxt+'): revísalo y dale precio.', 6000);
     if(avisoAlto) alert(avisoAlto+' Tenlo en cuenta al dar el precio.');
   };
   r.readAsText(file);
@@ -5585,6 +5671,13 @@ function abrirTramitar(id){
       +'\n\nPulsa «Cargar» en este presupuesto: el configurador pondrá el alto en 1,00 mm. Revisa el precio, guárdalo de nuevo y tramítalo.');
     return;
   }
+  /* v0.6.31 · auditoría 13/12 (p. 4): la calculadora del taller no importa una línea de más de CANT_MAX alianzas */
+  var fueraCant=lineaFueraDeCant(e.lineas);
+  if(fueraCant){
+    alert('Este presupuesto no se puede tramitar tal cual: la línea '+fueraCant.linea+' lleva '+fueraCant.cant+' alianzas y en un pedido caben '+CANT_MAX+' por línea como mucho.\n\n'
+      +'Pulsa «Cargar» en este presupuesto, deja esa línea en '+CANT_MAX+' o menos, añade otra línea con el resto y guárdalo de nuevo.');
+    return;
+  }
   if(!window.db || !window.usuarioPro){ toastCarrito('Sesión aún no lista, prueba en unos segundos.'); return; }
   var build=construirLineasPedido(e);
   if(build.error){ alert('Alguna alianza no tiene precio disponible (revisa la cotización del oro). No se puede tramitar todavía.'); return; }
@@ -5599,6 +5692,14 @@ function abrirTramitar(id){
         ? ' · Total PVP '+eur(build.totales.pvpConIva)+' (IVA incluido)'
         : ' · Total PRO '+eur(build.totales.costeConIva)+' · Total PVP '+eur(build.totales.pvpConIva))
     +'. Se enviará a Syccoro para su fabricación y confirmación.';
+  /* v0.6.31 · auditoría 13/12 (p. 6): antes de enviar, los grabados tal cual irán al taller */
+  var grT=document.getElementById('tramitarGrabados');
+  if(grT){
+    var gs=[];
+    (e.lineas||[]).forEach(function(le){ var c=le && le.cfg; if(!c) return; var t=grabTipo(c); if(!t || t==='huella' || t==='corazon') return; var x=String(c.grabadoTxt||'').trim(); if(x) gs.push(x); });
+    grT.hidden=!gs.length;
+    grT.textContent=gs.length ? 'Grabados, tal cual irán al taller: '+gs.map(function(x){ return '«'+x+'»'; }).join(' · ')+'. Revisa las mayúsculas, los acentos y los símbolos de cada alianza.' : '';
+  }
   /* v0.6.22 · auditoría (importes): el pedido sale con el precio de HOY (cotización y tarifas vigentes). Si no es el que se
      guardó, se dice antes de enviar, con las dos cifras (en PVP, solo las de PVP). */
   var cam=document.getElementById('tramitarCambio');
@@ -7282,45 +7383,157 @@ function pintarCatalogo(){
   lista.forEach(function(m){ grid.appendChild(cardModelo(m)); });
 }
 
-/* ====== Referencia (parser) ====== */
+/* ====== Referencia (parser) ======
+   v0.6.31 · auditoría 13/12 (pp. 2 y 3): la referencia se lee entera y sin inventar nada.
+   · AG es plata: con (BI), bicolor, y con una N detrás, rodio negro (antes se convertía en 18K).
+   · Sin metal, metal = null: quien carga decide (antes se ponía 18K).
+   · El ancho, de dos o tres cifras si va separado del modelo (100 = 10,0 mm); pegado al modelo, de dos, como siempre.
+   · El modelo, de 2 a 5 cifras (10511): si no está en el configurador, se dice.
+   · Las piedras del final: -3PR = 3 diamantes con boca redonda; -2ZC = 2 circonitas con boca cuadrada.
+   · Lo que sobre al final se devuelve en «resto», para decir que no se ha podido leer. */
 function parseRef(txt){
   if(!txt) return null;
-  var s = txt.trim().toUpperCase().replace(/\s+/g,"");
-  var metal="18K", grosor=null, confort=null;
+  var s = String(txt).trim().toUpperCase().replace(/\s+/g, "");
+  var metal = null, grosor = null, grosorCod = null, confort = null, plataTipo = null, plataRodio = null, piedras = [];
   var mm = s.match(/^(18K|9K|AG)[-_]?/);
-  if(mm){ metal = mm[1]==="AG" ? "18K" : mm[1]; s = s.slice(mm[0].length); }
+  if(mm){ metal = (mm[1] === "AG") ? "Plata" : mm[1]; s = s.slice(mm[0].length); }
   var gm = s.match(/^([PK])(\d{2,3})[-_]/);
   if(gm){
-    confort = (gm[1]==="K");
+    confort = (gm[1] === "K"); grosorCod = gm[2];
     var gv = grosorDesdeCode(gm[2]);
-    if(gv!=null) grosor=gv;
+    if(gv != null) grosor = gv;
     s = s.slice(gm[0].length);
   }
-  var m = s.match(/^(\d{2})[-_]?(\d{2,4})([ABRN]{1,3})[-_]?([BDRNHELG]{1,2})/);   /* v0.6.2 · también L y G */
+  var am = s.match(/^(\d{2,3})[-_](\d{2,5})(?!\d)/) || s.match(/^(\d{2})(\d{2,4})(?!\d)/);
+  if(!am) return null;
+  var ancho = am[1], modelo = am[2];
+  if(ancho.length === 3 && ancho.charAt(0) === "0") ancho = ancho.slice(1);   /* 035 = 35 = 3,5 mm */
+  s = s.slice(am[0].length);
+  var m = s.match(/^(\(BI\)N?|[ABRN]{1,3})[-_]?([BDRNHELG]{1,2})(?=$|[-_])/);   /* v0.5.2 · también L y G */
   if(!m) return null;
-  return { ancho:m[1], modelo:m[2], color:m[3], acabado:m[4], metal:metal, grosor:grosor, confort:confort };
+  var color = m[1], acabado = m[2];
+  s = s.slice(m[0].length);
+  if(color.charAt(0) === "("){ plataTipo = "bi"; plataRodio = /N$/.test(color); color = "B"; if(!metal) metal = "Plata"; }
+  else if(metal === "Plata"){ plataTipo = "base"; plataRodio = (color === "BN"); color = "B"; }
+  var pm;
+  while((pm = s.match(/^[-_](\d{1,3})([PZ])([RC])(?=$|[-_])/))){
+    piedras.push({ tipo:(pm[2] === "Z" ? "circ" : "diam"), qty:+pm[1], boca:pm[3] });
+    s = s.slice(pm[0].length);
+  }
+  return { ancho:ancho, modelo:modelo, color:color, acabado:acabado, metal:metal, grosor:grosor, grosorCod:grosorCod,
+           confort:confort, plataTipo:plataTipo, plataRodio:plataRodio, piedras:piedras, resto:s.replace(/^[-_]+/, "") };
+}
+/* Las piedras de una referencia, juntadas como las escribe engasteSuffix (diamantes primero, por boca). */
+function sufijoPiedrasRef(lista){
+  var agg = {}, ord = [];
+  ["diam", "circ"].forEach(function(t){
+    (lista || []).forEach(function(x){
+      if(x.tipo !== t) return;
+      var k = (t === "circ" ? "Z" : "P") + x.boca;
+      if(agg[k] == null){ agg[k] = 0; ord.push(k); }
+      agg[k] += x.qty;
+    });
+  });
+  return ord.map(function(k){ return agg[k] + k; }).join("-");
+}
+function piedrasRefTxt(lista){
+  return (lista || []).map(function(x){
+    var d = x.tipo === "circ", n = x.qty;
+    return n + (d ? (n === 1 ? " circonita" : " circonitas") : (n === 1 ? " diamante" : " diamantes")) + " con boca " + (x.boca === "C" ? "cuadrada" : "redonda");
+  }).join(" y ");
+}
+/* Pone en c lo que dice la referencia p. metalSinRef: lo decidido cuando la referencia no dice el metal y la alianza es de
+   plata con colores de oro en la referencia ('plata' se queda; 'oro' pasa a 18K). Las piedras, las de la referencia y
+   ninguna más: las que tuviera la alianza no se heredan. */
+function refAplicar(c, p, metalSinRef){
+  c.modelo = p.modelo; c.acabado = p.acabado; c.ancho = p.ancho;
+  var colorPlata = /^BN?$/.test(p.color);
+  if(p.metal){
+    c.metal = p.metal;
+    if(p.metal === "Plata"){ c.plataTipo = p.plataTipo || "base"; c.plataRodio = !!p.plataRodio; }
+    else c.color = p.color;
+  } else if(esPlata(c)){
+    if(metalSinRef === "oro"){ c.metal = "18K"; c.color = p.color; }
+    else if(colorPlata){ c.plataTipo = "base"; c.plataRodio = (p.color === "BN"); }
+  } else {
+    c.color = p.color;
+  }
+  if(p.grosor != null) c.grosor = p.grosor;
+  if(p.confort != null) c.confort = p.confort;
+  c.diamQty = 0; c.circQty = 0; c.engExtra = []; c.engDist = ""; delete c.engSep;
+  var sz = tallasEngaste(c).map(function(t){ return t.ct; }), hayD = false, hayZ = false;
+  (p.piedras || []).forEach(function(x){
+    if(x.tipo === "diam" && !hayD){ c.diamQty = x.qty; c.diamBoca = x.boca; hayD = true; }
+    else if(x.tipo === "circ" && !hayZ){ c.circQty = x.qty; c.circBoca = x.boca; hayZ = true; }
+    else c.engExtra.push({ tipo:x.tipo, size:(sz[0] || "0.010"), qty:x.qty, boca:x.boca });
+  });
+  normalizar(c);
+}
+/* Lo que la referencia pide y aquí no se puede elegir tal cual (lo que normalizar cambiaría), en palabras. */
+function refDiferencias(p, x, quien){
+  var d = [];
+  var acab = function(a){ return String(ACABADOS[a] || a).toLowerCase(); };
+  if(x.ancho !== p.ancho) d.push("el ancho de " + anchoTxt(p.ancho) + " mm no se puede elegir aquí para este modelo" + (esPlata(x) ? " en plata" : " en " + x.metal) + ": quedaría en " + anchoTxt(x.ancho) + " mm" + quien);
+  if(p.grosor != null && Math.abs(x.grosor - p.grosor) > 0.001) d.push("el grosor de " + fmtMm(p.grosor) + " mm no se puede elegir aquí con este modelo y ancho: quedaría en " + fmtMm(x.grosor) + " mm" + quien);
+  if(p.confort === true && !x.confort) d.push("el interior confort no se hace con " + fmtMm(x.grosor) + " mm de grosor: quedaría plano" + quien);
+  if(!esPlata(x) && x.color !== p.color) d.push("el color " + colorNombre(p.color).toLowerCase() + " no lo tiene este modelo: quedaría " + colorNombre(x.color).toLowerCase() + quien);
+  if(x.acabado !== p.acabado) d.push("el acabado " + acab(p.acabado) + " no lo tiene este modelo: quedaría " + acab(x.acabado) + quien);
+  var sufP = sufijoPiedrasRef(p.piedras), sufX = engasteSuffix(x);
+  if(sufP !== sufX) d.push("las piedras (" + (piedrasRefTxt(p.piedras) || "ninguna") + ") no se pueden poner así: quedarían " + (piedrasRefTxt(engGrupos(x)) || "sin piedras") + quien);
+  return d;
 }
 function cargarReferencia(){
-  var raw=document.getElementById("catInput").value;
+  var raw = document.getElementById("catInput").value;
   if(!raw || !raw.trim()){ return; }
-  var txt=raw.trim().toUpperCase();
+  var txt = raw.trim().toUpperCase();
   /* 1) Solo número de modelo */
-  var soloNum=txt.replace(/\s+/g,"");
-  if(/^\d{2,4}$/.test(soloNum) && MODELO_POR_NUM[soloNum]){
-    objetivos().forEach(function(c){ c.modelo=soloNum; normalizar(c); });
-    irModo("cfg"); refrescar(); return;
+  var soloNum = txt.replace(/\s+/g, "");
+  if(/^\d{2,5}$/.test(soloNum)){
+    if(MODELO_POR_NUM[soloNum]){
+      objetivos().forEach(function(c){ c.modelo = soloNum; normalizar(c); });
+      irModo("cfg"); refrescar();
+    } else if(soloNum.length >= 3){
+      toastCarrito("El modelo " + soloNum + " todavía no está en el configurador.", 6000);
+    }
+    return;
   }
   /* 2) Referencia completa o central */
-  var p=parseRef(txt);
-  if(!p || !MODELO_POR_NUM[p.modelo]){ return; }
-  objetivos().forEach(function(c){
-    c.modelo=p.modelo; c.color=p.color; c.acabado=p.acabado; c.ancho=p.ancho;
-    if(p.metal && METALES.indexOf(p.metal)!==-1) c.metal=p.metal;
-    if(p.grosor!=null) c.grosor=p.grosor;
-    if(p.confort!=null) c.confort=p.confort;
-    normalizar(c);
+  var p = parseRef(txt);
+  if(!p) return;
+  if(!MODELO_POR_NUM[p.modelo]){ toastCarrito("Esa referencia es del modelo " + p.modelo + ", que todavía no está en el configurador: no se ha cargado nada.", 7000); return; }
+  var dest = objetivos();
+  /* el metal: el de la referencia; si no lo dice, se queda el que hay. Solo se pregunta si la alianza es de plata y la
+     referencia trae colores de oro. */
+  var metalSinRef = null;
+  if(!p.metal && !/^BN?$/.test(p.color) && dest.some(esPlata)) metalSinRef = confirm('Esta referencia no indica el metal. ¿Quieres mantener la plata seleccionada?\n\n(Aceptar: se queda en plata. Cancelar: pasa a oro de 18K, con los colores de la referencia.)') ? "plata" : "oro";
+  var cambios = [], quita = [];
+  dest.forEach(function(c, i){
+    var x = clon(c), quien = (dest.length > 1) ? (" (alianza " + (i + 1) + ")") : "";
+    refAplicar(x, p, metalSinRef);
+    cambios = cambios.concat(refDiferencias(p, x, quien));
+    if(engTotal(c) > 0 && !(p.piedras || []).length) quita.push(piedrasRefTxt(engGrupos(c)) + quien);
   });
+  var donde = (estado.tipo === "pareja") ? (dest.length > 1 ? "Se carga en las dos alianzas de la pareja." : "Se carga solo en la alianza " + (estado.par === "a2" ? 2 : 1) + ": la otra no cambia.") : "";
+  if(cambios.length || quita.length){
+    var lin = cambios.map(function(x){ return "· " + x + "."; });
+    if(quita.length) lin.push("· la referencia no lleva piedras y la alianza tiene " + quita.join(", ") + ": se quitarían.");
+    var cab = cambios.length ? "La referencia pide cosas que aquí no se pueden elegir tal cual:" : "Antes de cargar la referencia:";
+    if(!confirm(cab + "\n\n" + lin.join("\n") + "\n\n" + (donde ? donde + " " : "") + '¿La cargo así? Si cancelas, no cambia nada.')) return;
+  }
+  dest.forEach(function(c){ refAplicar(c, p, metalSinRef); });
   irModo("cfg"); refrescar();
+  var avisos = [];
+  if(donde && !cambios.length && !quita.length) avisos.push(donde);
+  if((p.piedras || []).length){
+    var soloCirc = p.piedras.every(function(x){ return x.tipo === "circ"; });
+    avisos.push("La referencia incluye " + piedrasRefTxt(p.piedras) + ". " + 'Confirma su tamaño y cómo quieres distribuir' + (soloCirc ? "las." : "los."));
+  }
+  if(!p.metal){
+    var a = activa();
+    avisos.push(metalSinRef === "oro" ? "La referencia no indica el metal: pasa a oro de 18K." : ("La referencia no indica el metal: se mantiene " + (esPlata(a) ? "la plata" : "el oro de " + a.metal) + "."));
+  }
+  if(p.resto) avisos.push("Lo último de la referencia («" + p.resto.slice(0, 30) + "») no se ha podido leer: " + 'revísalo' + ".");
+  if(avisos.length) toastCarrito(avisos.join(" "), 9000);
 }
 
 /* ====== Eventos ====== */
@@ -7335,7 +7548,10 @@ document.querySelectorAll("#tipoSeg button").forEach(function(b){
   });
 });
 document.getElementById("cantMenos").addEventListener("click", function(){ estado.cantidad=Math.max(1, estado.cantidad-1); refrescar(); });
-document.getElementById("cantMas").addEventListener("click", function(){ estado.cantidad=Math.min(999, estado.cantidad+1); refrescar(); });
+document.getElementById("cantMas").addEventListener("click", function(){   /* v0.6.31 · el tope de la línea (auditoría 13/12) */
+  if(estado.cantidad >= CANT_MAX){ toastCarrito('Como mucho ' + CANT_MAX + ' alianzas por línea: para más, añade otra línea igual.'); return; }
+  estado.cantidad=Math.min(CANT_MAX, estado.cantidad+1); refrescar();
+});
 
 document.querySelectorAll("#parTabs .par-tab").forEach(function(b){
   b.addEventListener("click", function(){
@@ -8902,7 +9118,7 @@ function cargarAvisosFabPro(){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Configurador PRO v0.6.30"};
+  var OP = {"pagina": "Configurador PRO v0.6.31"};
   var T = {"tit": "Ayúdanos a mejorar", "sub": "Cuéntanos qué no funciona o qué te gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejorarías, retocarías o añadirías?", "phErr": "Qué estabas haciendo y qué ha ocurrido", "phSug": "Tu idea, con el detalle que quieras", "correo": "Tu correo, para poder contestarte", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escríbenos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribe al menos unas palabras.", "correoMal": "Revisa el correo: lo necesitamos para contestarte.", "muchos": "Ya nos has escrito varias veces seguidas: espera unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
