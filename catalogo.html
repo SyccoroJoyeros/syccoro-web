@@ -18,7 +18,12 @@
 <meta property="og:url" content="https://syccorojoyeros.github.io/syccoro-web/catalogo.html">
 <meta name="twitter:card" content="summary_large_image">
 <!-- ============================================================
-   CATÁLOGO PÚBLICO · catalogo.html · v0.1.18
+   CATÁLOGO PÚBLICO · catalogo.html · v0.1.19
+   v0.1.19 (14/12 noche): AUDITORÍA DEL 14/12 POR LA NOCHE (p. 4). La referencia se lee con el mismo lector que los
+   configuradores y se mira si el modelo admite ese ancho, color y acabado: válida → «Abrir este diseño»; modelo
+   reconocido con algo que no encaja → «Hemos encontrado el modelo 400…» y «Ver modelo 400»; nada → «Comprobad la
+   referencia…». Con un filtro que no casa, se dice que no se ha aplicado. La cabecera ya no dice que cada modelo se
+   fabrica en toda la gama.
    v0.1.18 (14/12 tarde): AUDITORÍA DEL 14/12 POR LA TARDE (p. 7). Una referencia entera en el buscador (18K-P10-40-400A-B)
    ya no da cero modelos: sale su tarjeta y «Abrir este diseño de 4 mm», que lleva al configurador con la referencia
    tal cual (#ref=). La tarjeta sigue abriendo solo el modelo.
@@ -200,6 +205,8 @@ h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
 .ref-abrir p{margin:0 0 8px}
 .ref-abrir-btn{display:inline-block;padding:8px 16px;border-radius:999px;background:var(--azul,#13306B);color:#fff;font-weight:600;text-decoration:none}
 .ref-abrir-btn:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
+/* v0.1.19 · referencia que no encaja con el modelo, o sin modelo */
+.ref-abrir.ref-mal{background:#FDF3E8;border-color:#EBC99A}
 .cat-res{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:.92rem;color:#5F6673;margin:4px 0 14px}
 .cat-res[hidden]{display:none}
 .cat-res button{background:#fff;border:1px solid #D8D0BF;border-radius:999px;padding:6px 14px;font:inherit;font-size:.88rem;color:#123781;cursor:pointer}
@@ -228,10 +235,10 @@ footer{border-top:1px solid var(--linea);padding:22px;text-align:center;font-siz
 <main>
   <div class="eyebrow">Catálogo completo</div>
   <h1>Todos nuestros modelos</h1>
-  <p class="intro">Cada modelo se fabrica bajo pedido en toda la gama de anchuras, colores de oro y acabados.
-  Tocad o pulsad un modelo para diseñarlo a vuestro gusto en el configurador. Con ratón o teclado, al pasar por él va enseñando combinaciones reales de color, ancho y acabado.</p>
+  <p class="intro">Buscad un modelo o pegad una referencia. Abrid el diseño para consultar los anchos, colores y acabados disponibles.
+  Con ratón o teclado, al pasar por un modelo va enseñando combinaciones reales de color, ancho y acabado.</p>   <!-- v0.1.19 -->
 
-  <div class="busca"><label class="busca-lbl" for="q">Buscar modelo</label><input type="search" id="q" placeholder="Número, familia o perfil (ej.: 601, gota, escalón)" autocomplete="off"></div>
+  <div class="busca"><label class="busca-lbl" for="q">Buscar modelo o referencia</label><input type="search" id="q" placeholder="Número, familia, perfil o referencia (ej.: 601, gota, 40-400A-B)" autocomplete="off"></div>
   <!-- v0.1.5 · solo aparece si se ha llegado con #modelo=NNN -->
   <div class="avisoModelo" id="avisoModelo" hidden>
     <span>Estás viendo el <b>modelo <span id="avisoModeloNum">—</span></b>, el que has escaneado en la joyería.</span>
@@ -687,18 +694,110 @@ function elegirModelo(num, cb){
                 + '#modelo=' + num
                 + (cb ? '&a=' + cb.a + '&c=' + cb.c + '&x=' + cb.x : '');
 }
-/* v0.1.18 · una referencia entera pegada en el buscador (18K-P10-40-400A-B, 40-400A-B…): su modelo y su ancho */
+/* v0.1.19 · auditoría 14/12 noche (p. 4): la referencia se lee con el MISMO lector que los configuradores (parseRef,
+   grosorDesdeCode y acabadosModelo, copiados tal cual de configurador-particular 0.5.29; el IMG de aquí es el mismo) y
+   después se mira si el modelo admite ese ancho, ese color y ese acabado, con las reglas del configurador. Tres respuestas:
+   · válida → «Abrir este diseño de 4 mm» (antes también salía con 99,9 mm o con un final erróneo);
+   · modelo reconocido con algo que no encaja → «Hemos encontrado el modelo 400. Revisad el ancho o consultad sus
+     opciones» y «Ver modelo 400», sin prometer la configuración;
+   · nada → «Comprobad la referencia o buscad por modelo».
+   La referencia manda sobre los filtros: se dice cuál no se ha aplicado y, al borrarla, vuelven. */
+function grosorDesdeCode(code){
+  var inv={'70':0.70,'85':0.85,'10':1.00,'115':1.15,'12':1.20,'13':1.30,'14':1.40,'15':1.50,'16':1.60,'18':1.80,'20':2.00};
+  if(inv[code]!=null)return inv[code];
+  var n=parseInt(code,10);
+  if(isNaN(n))return null;
+  return code.length<=2 ? n/10 : n/100;
+}
+function parseRef(txt){
+  if(!txt) return null;
+  var s = String(txt).trim().toUpperCase().replace(/\s+/g, "");
+  var metal = null, grosor = null, grosorCod = null, confort = null, plataTipo = null, plataRodio = null, piedras = [];
+  var mm = s.match(/^(18K|9K|AG)[-_]?/);
+  if(mm){ metal = (mm[1] === "AG") ? "Plata" : mm[1]; s = s.slice(mm[0].length); }
+  var gm = s.match(/^([PK])(\d{2,3})[-_]/);
+  if(gm){
+    confort = (gm[1] === "K"); grosorCod = gm[2];
+    var gv = grosorDesdeCode(gm[2]);
+    if(gv != null) grosor = gv;
+    s = s.slice(gm[0].length);
+  }
+  var am = s.match(/^(\d{2,3})[-_](\d{2,5})(?!\d)/) || s.match(/^(\d{2})(\d{2,4})(?!\d)/);
+  if(!am) return null;
+  var ancho = am[1], modelo = am[2];
+  if(ancho.length === 3 && ancho.charAt(0) === "0") ancho = ancho.slice(1);   /* 035 = 35 = 3,5 mm */
+  s = s.slice(am[0].length);
+  var m = s.match(/^(\(BI\)N?|[ABRN]{1,3})[-_]?([BDRNHELG]{1,2})(?=$|[-_])/);   /* v0.5.2 · también L y G */
+  if(!m) return null;
+  var color = m[1], acabado = m[2];
+  s = s.slice(m[0].length);
+  if(color.charAt(0) === "("){ plataTipo = "bi"; plataRodio = /N$/.test(color); color = "B"; if(!metal) metal = "Plata"; }
+  else if(metal === "Plata"){ plataTipo = "base"; plataRodio = (color === "BN"); color = "B"; }
+  var pm;
+  while((pm = s.match(/^[-_](\d{1,3})([PZ])([RC])?(?=$|[-_])/))){   /* -3P: boca por decidir */
+    piedras.push({ tipo:(pm[2] === "Z" ? "circ" : "diam"), qty:+pm[1], boca:(pm[3] || null) });
+    s = s.slice(pm[0].length);
+  }
+  return { ancho:ancho, modelo:modelo, color:color, acabado:acabado, metal:metal, grosor:grosor, grosorCod:grosorCod,
+           confort:confort, plataTipo:plataTipo, plataRodio:plataRodio, piedras:piedras, resto:s.replace(/^[-_]+/, "") };
+}
+var ANCHO_HABITUAL_MAX = 60, ANCHO_MAX_ORO = 100, ANCHO_MAX_PLATA = 80;
+var ANCHOS_SIN_FOTO = { "590":["40","45"], "592":["35"], "597":["35"] };
+var MATIZADOS = ["E","D","R","N","L","H"], ORDEN_ACABADOS = ["B","E","D","R","N","L","H"];
+/* los anchos que se pueden pedir de un modelo (como anchosModelo del configurador): la plata, hasta 8,0 mm */
+function anchosDelModelo(num, plata){
+  var info = IMG[num]; if(!info) return [];
+  var tope = plata ? ANCHO_MAX_PLATA : ANCHO_MAX_ORO, out = info.a.concat(ANCHOS_SIN_FOTO[num] || []), v;
+  for(v = ANCHO_HABITUAL_MAX + 5; v <= tope; v += 5) out.push(String(v));
+  return out.filter(function(x, i){ return out.indexOf(x) === i; });
+}
+function acabadosModelo(modeloNum){
+  var info=IMG[modeloNum]; if(!info) return ["B"];
+  var x=info.x.slice();
+  if(x.some(function(k){ return MATIZADOS.indexOf(k)!==-1; })){
+    var unos=x.filter(function(k){ return k.length===1; }), dobles=x.filter(function(k){ return k.length!==1; });
+    MATIZADOS.forEach(function(k){ if(unos.indexOf(k)===-1) unos.push(k); });
+    unos.sort(function(p,q){ var a=ORDEN_ACABADOS.indexOf(p), b=ORDEN_ACABADOS.indexOf(q); return (a===-1?99:a)-(b===-1?99:b); });
+    x=unos.concat(dobles);
+  }
+  /* v0.5.2 · la misma regla en los combinados: donde hay brillo con rayado o diamantado (BR, BN, BD) se hace también
+     brillo con arenado (BH) y con arenado suave (BL). Van al final, detrás de los combinados que tienen foto */
+  /* v0.5.5 · Jorge (9/12): los combinados con brillo, con todos los matizados. Donde hay brillo con un matizado
+     (BE, BD…) se hacen los seis: BE BD BR BN BL BH; donde hay un matizado con brillo (EB…), los seis al revés:
+     EB DB RB NB LB HB. Si algún modelo hay que limitarlo, lo dirá */
+  var dob=x.filter(function(k){ return k.length===2; }), solos=x.filter(function(k){ return k.length!==2; });
+  var conBM=dob.some(function(k){ return k.charAt(0)==='B' && MATIZADOS.indexOf(k.charAt(1))!==-1; });
+  var conMB=dob.some(function(k){ return k.charAt(1)==='B' && MATIZADOS.indexOf(k.charAt(0))!==-1; });
+  if(conBM || conMB){
+    var bm=conBM ? MATIZADOS.map(function(m){ return 'B'+m; }) : [], mb=conMB ? MATIZADOS.map(function(m){ return m+'B'; }) : [];
+    x=solos.concat(bm, mb, dob.filter(function(k){ return bm.indexOf(k)===-1 && mb.indexOf(k)===-1; }));
+  }
+  return x;
+}
+var FALLO_TXT = { ancho:'el ancho', color:'el color', acabado:'el acabado', resto:'el final de la referencia', lectura:'la referencia' };
 function refDeBusqueda(raw){
   var s = String(raw || '').toUpperCase().replace(/\s+/g, '');
-  var m = s.match(/^(?:(?:18K|9K|AG)[-_]?)?(?:[PK]\d{2,3}[-_])?(\d{2,3})[-_](\d{2,5})(?!\d)(.*)$/);
-  if(!m || !MODELO_POR_NUM[m[2]]) return null;
-  var a = m[1]; if(a.length === 3 && a.charAt(0) === '0') a = a.slice(1);
-  return { modelo:m[2], mm:(+a / 10).toLocaleString('es-ES'), ref:s };
+  if(!/\d/.test(s)) return null;
+  var pareceRef = /^(18K|9K|AG)/.test(s) || /^[PK]\d{2,3}[-_]/.test(s) || /^\d{2,3}[-_]\d{2,5}/.test(s) || (/^\d{4,7}/.test(s) && /[A-Z(]/.test(s));
+  if(!pareceRef) return null;
+  var p = parseRef(s);
+  if(p && MODELO_POR_NUM[p.modelo]){
+    var plata = p.metal === 'Plata', info = IMG[p.modelo] || {}, fallos = [];
+    if(anchosDelModelo(p.modelo, plata).indexOf(p.ancho) === -1) fallos.push('ancho');
+    if(!plata && (info.c || []).indexOf(p.color) === -1) fallos.push('color');
+    if(acabadosModelo(p.modelo).indexOf(p.acabado) === -1) fallos.push('acabado');
+    if(p.resto) fallos.push('resto');
+    return { modelo:p.modelo, ok:!fallos.length, fallos:fallos, mm:(+p.ancho / 10).toLocaleString('es-ES'), ref:s };
+  }
+  var m = s.match(/^(?:(?:18K|9K|AG)[-_]?)?(?:[PK]\d{2,3}[-_])?(\d{2,3})[-_]?(\d{3,5})/);
+  if(m && MODELO_POR_NUM[m[2]]) return { modelo:m[2], ok:false, fallos:['lectura'], ref:s };
+  return { modelo:null, ok:false, fallos:[], ref:s };
 }
+function detTxt(k){ var d = DET_TXT.filter(function(x){ return x[0] === k; })[0]; return d ? d[1] : k; }
 function pintar(){
   var q=norm((document.getElementById('q').value||'').trim());
-  var rd=refDeBusqueda(document.getElementById('q').value);   /* v0.1.18 */
-  var toks=q.split(/\s+/).filter(Boolean);
+  var rd=refDeBusqueda(document.getElementById('q').value);   /* v0.1.19 */
+  var toks=rd ? [] : q.split(/\s+/).filter(Boolean);
   var lista=MODELOS.filter(function(m){
     if(filtro && m.perfil!==filtro) return false;
     if(filtroD && (DETALLE[m.num]||[]).indexOf(filtroD)===-1) return false;   /* v0.1.11 */
@@ -708,17 +807,40 @@ function pintar(){
     }
     return true;
   });
-  if(rd) lista=[MODELO_POR_NUM[rd.modelo]];   /* v0.1.18 · la referencia manda: su modelo, aunque el texto no esté en la ficha */
-  var res=document.getElementById('catRes'), activo=!!(filtro || filtroD || toks.length);   /* v0.1.15 */
-  if(res){ res.hidden=!activo; if(activo) res.querySelector('span').textContent=lista.length+(lista.length===1?' modelo':' modelos')+' con '+((filtro||filtroD)&&toks.length?'estos filtros y la búsqueda':(toks.length?'esta búsqueda':(filtro&&filtroD?'estos filtros':'este filtro'))); }
+  /* v0.1.19 · la referencia manda: su modelo, aunque los filtros no lo dejaran ver (y se dice) */
+  var saltados=[];
+  if(rd && rd.modelo){
+    var mr=MODELO_POR_NUM[rd.modelo];
+    if(filtro && mr.perfil!==filtro) saltados.push('«'+filtro+'»');
+    if(filtroD && (DETALLE[mr.num]||[]).indexOf(filtroD)===-1) saltados.push('«'+detTxt(filtroD)+'»');
+    lista=[mr];
+  } else if(rd) lista=[];
+  var res=document.getElementById('catRes'), activo=!!(filtro || filtroD || toks.length || rd);   /* v0.1.15 */
+  if(res){
+    res.hidden=!activo;
+    if(activo) res.querySelector('span').textContent = (rd && rd.modelo)
+      ? 'Mostramos el modelo '+rd.modelo+' de vuestra referencia.'+(saltados.length ? ' '+(saltados.length>1?'Los filtros ':'El filtro ')+saltados.join(' y ')+(saltados.length>1?' no se han aplicado.':' no se ha aplicado.') : '')
+      : (rd ? 'Ningún modelo con esa referencia.'
+      : lista.length+(lista.length===1?' modelo':' modelos')+' con '+((filtro||filtroD)&&toks.length?'estos filtros y la búsqueda':(toks.length?'esta búsqueda':(filtro&&filtroD?'estos filtros':'este filtro'))));
+  }
   var g=document.getElementById('grid');
   g.innerHTML='';
   if(rd){
-    var dest=((usuarioOk && esProfesional) ? 'configurador-pro.html' : 'configurador-particular.html')+'#ref='+encodeURIComponent(rd.ref);
-    var box=document.createElement('div'); box.className='ref-abrir';
-    var pr=document.createElement('p'); pr.textContent='Es una referencia del modelo '+rd.modelo+'. La tarjeta abre el modelo; para abrir el diseño tal cual, con su ancho, colores y acabado:';
-    var ab=document.createElement('a'); ab.className='ref-abrir-btn'; ab.href=dest; ab.textContent='Abrir este diseño de '+rd.mm+' mm';
-    box.appendChild(pr); box.appendChild(ab); g.appendChild(box);
+    var base=((usuarioOk && esProfesional) ? 'configurador-pro.html' : 'configurador-particular.html');
+    var box=document.createElement('div'); box.className='ref-abrir'+(rd.ok?'':' ref-mal');
+    var pr=document.createElement('p'), ab=null;
+    if(rd.ok){
+      pr.textContent='Es una referencia del modelo '+rd.modelo+'. La tarjeta abre el modelo; para abrir el diseño tal cual, con su ancho, colores y acabado:';
+      ab=document.createElement('a'); ab.className='ref-abrir-btn'; ab.href=base+'#ref='+encodeURIComponent(rd.ref); ab.textContent='Abrir este diseño de '+rd.mm+' mm';
+    } else if(rd.modelo){
+      var qu=rd.fallos.map(function(f){ return FALLO_TXT[f]; });
+      pr.textContent='Hemos encontrado el modelo '+rd.modelo+'. Revisad '+(qu.length>1 ? qu.slice(0,-1).join(', ')+' y '+qu[qu.length-1] : qu[0])+' o consultad sus opciones.';
+      ab=document.createElement('a'); ab.className='ref-abrir-btn'; ab.href=base+'#modelo='+rd.modelo; ab.textContent='Ver modelo '+rd.modelo;
+    } else {
+      pr.textContent='Comprobad la referencia o buscad por modelo (por ejemplo, 400).';
+    }
+    box.appendChild(pr); if(ab) box.appendChild(ab); g.appendChild(box);
+    if(!lista.length) return;
   }
   if(!lista.length){ g.innerHTML='<div class="nada">No hay modelos que coincidan.</div>'; return; }
   lista.forEach(function(m){ g.appendChild(cardModelo(m)); });

@@ -46,7 +46,10 @@ if((location.hash || '').toLowerCase() === '#tallas'){ location.replace('bibliot
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO WEB · index.html · v0.5.9 (10/12) — AUDITORÍAS DEL 10/12 (noche, 2.ª tanda): iconos de la web; primera capa de protección de datos en «Ayudadnos a mejorar».
+   SYCCORO WEB · index.html · v0.5.11 (14/12 noche) — AUDITORÍA DEL 14/12 (tarde, p. 7): en la nota de plazos, «deja margen ante
+   imprevistos» en vez de «cubre cualquier imprevisto» (no se puede prometer). Nada más: la portada sigue en pausa.
+   (La v0.5.10 fue la vista previa del 11/12, PREVIA_index_v0_5_10 en Drive, que NO se publicó: se salta el número para no confundirlas.)
+   v0.5.9 (10/12) — AUDITORÍAS DEL 10/12 (noche, 2.ª tanda): iconos de la web; primera capa de protección de datos en «Ayudadnos a mejorar».
    Formulario de consulta con la primera capa de protección de datos (antes del botón). El acceso al área
    profesional del menú, solo a profesionales aprobados, como las reglas.
    v0.5.8 (10/12) — AUDITORÍA DEL 10/12 (noche): estadísticas v2 (hora del servidor, pasos de una lista cerrada, el pedido cuenta
@@ -931,7 +934,7 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
         <a class="btn btn-az" href="express.html">Consultar disponibilidad</a>
       </div>
     </div>
-    <p class="modelos-nota">* Plazos orientativos: <b>10-20 días</b>, y <b>20-30</b> si la alianza lleva engastes o es un encargo o un grabado especial. Aun así os recomendamos encargarlas con <b>un mes de margen</b>: da tiempo a ajustar una talla con calma y cubre cualquier imprevisto. Si las necesitáis para una fecha concreta, decídselo a vuestra joyería al hacer el pedido y le daremos prioridad; si corre mucha prisa, hay un servicio urgente, con suplemento de fabricación y envío por cada pieza. Confirmamos el plazo de entrega al formalizar cada pedido.</p>
+    <p class="modelos-nota">* Plazos orientativos: <b>10-20 días</b>, y <b>20-30</b> si la alianza lleva engastes o es un encargo o un grabado especial. Aun así os recomendamos encargarlas con <b>un mes de margen</b>: da tiempo a ajustar una talla con calma y deja margen ante imprevistos. Si las necesitáis para una fecha concreta, decídselo a vuestra joyería al hacer el pedido y le daremos prioridad; si corre mucha prisa, hay un servicio urgente, con suplemento de fabricación y envío por cada pieza. Confirmamos el plazo de entrega al formalizar cada pedido.</p>
     <p class="modelos-nota nota-express">** Alianzas Express: plazo orientativo en días laborables, sujeto a disponibilidad, horario de recepción del pedido y servicio de transporte.</p>
   </div>
 </section>
@@ -1907,7 +1910,7 @@ function bocetoPerfil(perfil, confort, alto){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Portada v0.5.9"};
+  var OP = {"pagina": "Portada v0.5.11"};
   var T = {"tit": "Ayudadnos a mejorar", "sub": "Contadnos qué no funciona o qué os gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejoraríais, retocaríais o añadiríais?", "phErr": "Qué estabais haciendo y qué ha ocurrido", "phSug": "Vuestra idea, con el detalle que queráis", "correo": "Vuestro correo, para poder contestaros", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escribidnos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribid al menos unas palabras.", "correoMal": "Revisad el correo: lo necesitamos para contestaros.", "muchos": "Ya nos habéis escrito varias veces seguidas: esperad unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
