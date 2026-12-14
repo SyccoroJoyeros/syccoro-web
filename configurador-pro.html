@@ -9,7 +9,13 @@
 <meta name="robots" content="noindex, nofollow">   <!-- v0.6.9 · página con acceso: fuera de los buscadores -->
 <title>Configurador de Alianzas · Syccoro</title>
 <!-- ============================================================
-   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.32
+   CONFIGURADOR PROFESIONAL · configurador-pro.html · v0.6.33
+   v0.6.33 (14/12 tarde): AUDITORÍA DEL 14/12 POR LA TARDE. El tamaño pendiente de las piedras va por alianza y por
+   grupo: cargar la segunda alianza o confirmar ya no borra el aviso de la primera, y «Revisar alianza 1» lleva a la pieza
+   y a su selector. «Aplicar y guardar» no vuelve a abrir el diálogo si falta un dato. La boca que falta se pregunta grupo
+   a grupo; al quitar la nota de engaste, solo la de la alianza que cambia. Al dividir líneas, si se pasa de 30 se avisa
+   (el enlace para la pareja). Con 0,70 mm, aviso fijo junto a las piedras. El guardado es un diálogo accesible y dice si
+   falta el nombre; los avisos se anuncian a los lectores de pantalla. Desde el catálogo, una referencia entera (#ref=).
    v0.6.32 (14/12): AUDITORÍA DEL 14/12. Piedras: al cargar una referencia se vacían las tres distribuciones (un
    diamante ya no queda «3 en línea»), una distribución fija solo vale si suma las piedras, la nota de «Detalles del
    engaste» se pregunta, y el tamaño queda pendiente de confirmar (la referencia no lo dice). Con 0,70 mm no hay
@@ -968,6 +974,15 @@
   .gitem.gitem-edit-on{outline:2px solid var(--oro);outline-offset:2px;border-radius:10px}
   .gitem-enedicion{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:#7A4A06}
   .chip.bloq{opacity:.45;cursor:not-allowed}
+  /* v0.6.33 · auditoría 14/12 tarde: lo pendiente por alianza, el aviso fijo sin tamaño y el error del nombre */
+  .eng-pend p{margin:0 0 6px}
+  .eng-pend p:last-child{margin-bottom:0}
+  .res-pend-btn{margin-left:4px;padding:2px 10px;border-radius:999px;border:1px solid currentColor;background:#fff;color:inherit;font:inherit;font-weight:600;font-size:12px;cursor:pointer}
+  .campo-err{margin:6px 0 0;color:#A02020;font-size:13px;font-weight:600}
+  .campo-err[hidden]{display:none}
+  /* v0.6.33 · auditoría 14/12 tarde (p. 7): con textos largos o a 320 px, el aviso ya no se queda en media pantalla ni se sale
+     de su forma (la píldora se vuelve un rectángulo redondeado cuando ocupa varias líneas) */
+  #toastCarrito.toast-carrito{width:max-content;max-width:min(560px,calc(100vw - 32px));box-sizing:border-box;border-radius:22px;line-height:1.4;text-align:center}
   .modal-tit{font-family:"Playfair Display",serif;font-size:22px;font-weight:700;color:var(--tinta);margin:0 0 14px}
   .modal-lab{display:block;font-size:11px;font-weight:600;color:var(--tinta-72);margin-bottom:6px}
   .modal-input{width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid var(--borde-fuerte);border-radius:9px;
@@ -2943,7 +2958,8 @@ return qrcode;
             <div class="eng-extra" id="circExtra"></div>
           </div>
           <!-- v0.5.15 · piedras adicionales: otro tamaño, otra boca u otro tipo en la misma alianza (cfg.engExtra) -->
-          <p class="eng-pend" id="engTamPend" role="status" hidden><span>Tamaño de las piedras pendiente de confirmar: la referencia no lo indica.</span><button type="button" id="engTamOk">Confirmar tamaño</button></p>   <!-- v0.6.32 -->
+          <p class="eng-pend" id="engSinTam" role="status" hidden></p>
+          <div class="eng-pend" id="engTamPend" role="status" hidden></div>   <!-- v0.6.33 · lo pendiente, por alianza -->
           <div id="engMasLista"></div>
           <button type="button" class="eng-mas" id="engMasBtn">+ Añadir otra piedra <span>· de otro tamaño o boca</span></button>
           <div class="eng-dist-lab">Distribución de las piedras</div>
@@ -2982,7 +2998,7 @@ return qrcode;
   </section>
 
   <div class="nota-pie">
-    Configurador Profesional Syccoro · v0.6.32 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se te ocurre una mejora? Cuéntanoslo</button>
+    Configurador Profesional Syccoro · v0.6.33 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se te ocurre una mejora? Cuéntanoslo</button>
   </div>
 </main>
 
@@ -3246,12 +3262,13 @@ try{ window.Syccoro3D.libre(); }catch(e){}
 
 <!-- Modal: guardar presupuesto en el carrito -->
 <div class="modal-ov" id="guardarModal" hidden>
-  <div class="modal-card">
-    <h3 class="modal-tit">Guardar presupuesto</h3>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="guardarTit">   <!-- v0.6.33 -->
+    <h3 class="modal-tit" id="guardarTit">Guardar presupuesto</h3>
     <p class="modal-pista" id="guardarCuenta" role="status"></p>   <!-- v0.6.32 -->
     <label class="modal-lab" for="guardarCliente">Nombre del cliente</label>
-    <input id="guardarCliente" class="modal-input" type="text" autocomplete="off" maxlength="120" placeholder="Ej.: María y Juan, o tu referencia">
-    <p class="modal-pista">Basta un nombre corto o tu referencia (iniciales, n.º de encargo): no hace falta el nombre completo del cliente.</p>
+    <input id="guardarCliente" class="modal-input" type="text" autocomplete="off" maxlength="120" placeholder="Ej.: María y Juan, o tu referencia" aria-describedby="guardarErr guardarPista">
+    <p class="campo-err" id="guardarErr" role="alert" hidden></p>   <!-- v0.6.33 -->
+    <p class="modal-pista" id="guardarPista">Basta un nombre corto o tu referencia (iniciales, n.º de encargo): no hace falta el nombre completo del cliente.</p>
     <div id="guardarVersiones" class="modal-versiones">
       <span class="modal-lab">¿Qué versiones guardar?</span>
       <label class="modal-chk"><input type="checkbox" id="guardarCoste" checked> PRO (interno)</label>
@@ -4349,7 +4366,7 @@ function engMasSet(i, campo, val){
     var x=lista[i]; if(!x) return false;
     if(campo==='tipo') x.tipo=(val==='circ'?'circ':'diam');
     else if(campo==='boca') x.boca=(val==='C'?'C':'R');
-    else if(campo==='size'){ x.size=String(val); estado.tamPend=[]; }
+    else if(campo==='size'){ x.size=String(val); tpConfirmar(objetivos(), 'extra'); }
     else return false;
   });
 }
@@ -4672,17 +4689,19 @@ function entradaCargada(){
   return cargarCarrito().find(function(e){ return e.id===cargadoId; }) || null;
 }
 function abrirGuardar(){
-  /* v0.6.32 · auditoría 14/12: el tamaño de las piedras de una referencia, confirmado; una línea del grupo en edición, aplicada
-     o no (sin dejarla fuera); y siempre, cuántas líneas y alianzas se guardan */
-  if(estado.tipo!=='varias' && tamPendiente()){ toastCarrito('Antes de guardar, confirma el tamaño de las piedras: la referencia no lo indica.', 7000); var okT=document.getElementById('engTamOk'); if(okT) okT.focus(); return; }
+  /* v0.6.33 · auditoría 14/12 tarde (p. 3): primero la línea en edición y sus datos. Si falta un dato, se dice y se lleva al
+     control; «Aplicar y guardar» solo vuelve a abrir el guardado si la línea se ha aplicado. Y siempre, cuántas líneas y
+     alianzas se guardan. */
+  if(estado.tipo==='varias' && grupoEditIdx()!==-1 && tamPendiente(estado.a1)){ tpAntesDe('anadir'); return; }
   if(edicionPendiente()){
     var eIg=grupoEditIdx();
     preguntar({ titulo:'Línea en edición', texto:'Estás editando la línea N del grupo y sus cambios aún no están aplicados.'.replace('línea N', 'línea '+(eIg+1)),
       opciones:[{ id:'aplicar', txt:'Aplicar y guardar', pri:true }], cancelar:'Volver a editar' })
-      .then(function(r){ if(r==='aplicar'){ addAlGrupo(); abrirGuardar(); } });
+      .then(function(r){ if(r==='aplicar' && addAlGrupo()) abrirGuardar(); });
     return;
   }
   if(estado.tipo==='varias' && grupoEditIdx()!==-1) estado.editItem=null;   /* sin cambios: la línea ya está como estaba */
+  if(estado.tipo!=='varias' && tpAntesDe('guardar')) return;
   var lineas=lineasActuales();
   if(!lineas.length){ alert('No hay nada que guardar. Configura una alianza o añade al grupo.'); return; }
   var s=sumaPrecios(lineas.map(function(l){ return {c:l.cfg, cant:l.cant}; }));
@@ -4698,16 +4717,43 @@ function abrirGuardar(){
   else { rep.hidden=true; }
   var gcu=document.getElementById('guardarCuenta');   /* v0.6.32 */
   if(gcu){ var lsC=lineasActuales(); gcu.textContent='Se guarda: '+(estado.tipo==='pareja' ? 'una pareja (2 alianzas)' : lineasYAlianzasTxt(lsC.length, lsC.reduce(function(s,l){ return s+(l.cant||1); },0)))+'.'; }
+  if(document.getElementById('guardarModal').hidden){ _guardarOrigen=document.activeElement; document.addEventListener('keydown', guardarTecla, true); }   /* v0.6.33 */
   document.getElementById('guardarModal').hidden=false;
   setTimeout(function(){ var i=document.getElementById('guardarCliente'); if(i){ i.focus(); i.select(); } }, 30);
 }
 function setReemplazo(val){
   document.querySelectorAll('#guardarReemplazo .seg-rep').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.rep===val)); });
 }
-function cerrarGuardar(){ document.getElementById('guardarModal').hidden=true; }
+/* v0.6.33 · auditoría 14/12 tarde (p. 7): el guardado es un diálogo de verdad: el foco no sale mientras está abierto, Escape
+   lo cierra y al cerrarlo vuelve al botón de origen */
+var _guardarOrigen = null;
+function guardarTecla(ev){
+  var m = document.getElementById('guardarModal');
+  if(!m || m.hidden){ document.removeEventListener('keydown', guardarTecla, true); return; }
+  if(ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); cerrarGuardar(); return; }
+  if(ev.key !== 'Tab') return;
+  var f = [].filter.call(m.querySelectorAll('button, input, select, textarea, [tabindex]:not([tabindex="-1"])'), function(x){ return !x.disabled && !x.closest('[hidden]'); });
+  if(!f.length) return;
+  var pri = f[0], ult = f[f.length - 1], a = document.activeElement;
+  if(!m.contains(a)){ ev.preventDefault(); pri.focus(); }
+  else if(ev.shiftKey && a === pri){ ev.preventDefault(); ult.focus(); }
+  else if(!ev.shiftKey && a === ult){ ev.preventDefault(); pri.focus(); }
+}
+function cerrarGuardar(){
+  document.getElementById('guardarModal').hidden=true;
+  document.removeEventListener('keydown', guardarTecla, true);
+  var e=document.getElementById('guardarErr'); if(e) e.hidden=true;
+  var i=document.getElementById('guardarCliente'); if(i) i.removeAttribute('aria-invalid');
+  var o=_guardarOrigen; _guardarOrigen=null;
+  try{ if(o && o.focus && document.contains(o)) o.focus(); }catch(err){}
+}
 function confirmarGuardar(){
   var cliente=(document.getElementById('guardarCliente').value||'').trim();
-  if(!cliente){ document.getElementById('guardarCliente').focus(); return; }
+  if(!cliente){   /* v0.6.33 · se dice junto al campo */
+    var gi=document.getElementById('guardarCliente'), ge=document.getElementById('guardarErr');
+    if(ge){ ge.textContent='Escribe un nombre o tu referencia para reconocer el presupuesto.'; ge.hidden=false; }
+    gi.setAttribute('aria-invalid', 'true'); gi.focus(); return;
+  }
   var modos;
   if(MODO_PRECIO==='pvp'){ modos=['pvp']; }
   else {
@@ -5638,7 +5684,7 @@ function cargarEntradaEnConfig(id){
   var avisoAlto=altosCargadosARegla(e.tipo, 'este presupuesto');   /* v0.5.16 · antes de normalizar: corrige (también el grupo) y avisa */
   [estado.a1, estado.a2].forEach(normalizar);
   cargadoId=id;   /* recordar de qué presupuesto viene, para el guardado nuevo/sustituir */
-  estado.editItem=null; estado.tamPend=[];   /* v0.6.32 */
+  estado.editItem=null; estado.tamPend={};   /* v0.6.33 */
   if(MODO_PRECIO!==e.modo) setModo(e.modo);
   irModo('cfg');
   refrescar();
@@ -6368,13 +6414,17 @@ doc.setTextColor.apply(doc,GR); doc.text(esPVP ? '+34 91 604 85 81' : '+34 630 9
 
   /* Condiciones (según el modo) */
   /* v0.5.17 · con tildes: la helvetica del PDF es Latin-1 y las pinta (el nombre del cliente ya salía con ellas) */
+  /* v0.6.33 · auditoría 14/12 tarde (p. 6): la validez, con su fecha: el domingo de la semana de la fecha de cálculo */
+  var _vd = isNaN(fechaEnt.getTime()) ? new Date() : new Date(fechaEnt.getTime());
+  _vd.setDate(_vd.getDate() + ((7 - _vd.getDay()) % 7));
+  var VALIDEZ = 'Presupuesto válido hasta el domingo ' + _vd.getDate() + ' de ' + ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][_vd.getMonth()] + ' de ' + _vd.getFullYear() + ' (semana de la fecha de cálculo).';
   var URGENTE = 'Para una fecha concreta, indíquese al hacer el pedido y se le dará prioridad. Si corre mucha prisa: servicio urgente (desde 5 días laborables), sujeto a disponibilidad, con suplemento de fabricación y envío por cada pieza.';
   var bullets = esPVP
     ? ['Fabricación personalizada según la configuración seleccionada.',
-       'Presupuesto válido durante la semana de la fecha de cálculo.',
+       VALIDEZ,
        'Plazo orientativo de entrega: 10-20 días (20-30 días con engastes o en encargos y grabados especiales).',
        URGENTE]
-    : ['Presupuesto válido durante la semana de la fecha de cálculo.',
+    : [VALIDEZ,
        'El peso indicado es una aproximación; el peso definitivo se confirma una vez fabricada la alianza.',
        'El precio definitivo será calculado con la media de la cotización semanal del oro.',
        'Plazo orientativo de entrega: 10-20 días (20-30 días con engastes o en encargos y grabados especiales).',
@@ -6383,18 +6433,18 @@ doc.setTextColor.apply(doc,GR); doc.text(esPVP ? '+34 91 604 85 81' : '+34 630 9
   if(entry.lineas.some(function(le){ return !esPlata(le.cfg) && esAnchoEspecial(le.cfg); }))
     bullets.splice(esPVP?1:2, 0, 'Ancho especial (más de 6,0 mm): el '+(esPVP?'precio':'peso y el precio')+' de esa alianza es una estimación y se confirma al fabricarla.');
   var INNERW = W-MARG*2-9;
-  doc.setFont('helvetica','normal'); doc.setFontSize(6.5);
+  doc.setFont('helvetica','normal'); doc.setFontSize(7.5);   /* auditoría 14/12 tarde (p. 6): antes 6,5 pt */
   var bLines = bullets.map(function(t){ return doc.splitTextToSize('- '+t, INNERW); });
   var nBulletLines = bLines.reduce(function(a,l){ return a+l.length; }, 0);
-  var COND_H = 9 + nBulletLines*3.4 + 2.5;
+  var COND_H = 9 + nBulletLines*3.7 + 2.5;
   if(y+COND_H > H-18){ doc.addPage(); footer(); y=16; }
   doc.setFillColor.apply(doc,GRC); doc.roundedRect(MARG,y,W-MARG*2,COND_H,1.5,1.5,'F');
   doc.setDrawColor.apply(doc,GRB); doc.setLineWidth(0.1); doc.roundedRect(MARG,y,W-MARG*2,COND_H,1.5,1.5,'S');
   doc.setFillColor.apply(doc,VE); doc.rect(MARG,y,1.0,COND_H,'F');
   doc.setFont('helvetica','bold'); doc.setFontSize(6.5); doc.setTextColor.apply(doc,VE); doc.text('CONDICIONES DEL PRESUPUESTO',MARG+5,y+5);
-  doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.setTextColor.apply(doc,GR);
+  doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc,GR);
   var cyc=y+9;
-  bLines.forEach(function(lines){ doc.text(lines,MARG+5,cyc); cyc+=lines.length*3.4; });
+  bLines.forEach(function(lines){ doc.text(lines,MARG+5,cyc); cyc+=lines.length*3.7; });
 
   /* v0.5.17 · primero se quitan los acentos (ñ → n, ú → u) y luego lo que no valga para un nombre de archivo:
      «Lucía y Begoña Núñez» quedaba en Luca_y_Begoa_Nez */
@@ -7039,7 +7089,7 @@ function pintarInterior(){
 }
 function pintarEngastes(){
   var c=activa();
-  var tp=document.getElementById("engTamPend"); if(tp) tp.hidden=!(tamPendiente(c) || (estado.tipo==='pareja' && estado.par==='pareja' && tamPendiente()));   /* v0.6.32 */
+  pintarTamPend(); pintarSinTam(c);   /* v0.6.33 */
   document.getElementById("diamVal").textContent=c.diamQty;
   document.getElementById("circVal").textContent=c.circQty;
   pintarEngExtra("diam", c);
@@ -7069,7 +7119,7 @@ function pintarEngExtra(tipo, c){
 }
 function setSize(tipo, ct){
   var k = tipo==='diam' ? 'diamSize' : 'circSize';
-  estado.tamPend = [];   /* v0.6.32 · elegir el tamaño lo confirma */
+  tpConfirmar(objetivos(), tipo);   /* v0.6.33 · elegir el tamaño confirma ese grupo, en las alianzas que se ven */
   var kQ = tipo==='diam' ? 'diamQty' : 'circQty';
   objetivos().forEach(function(c){
     c[k]=ct;
@@ -7135,6 +7185,16 @@ function setModelo(num){
    que un enlace inventado no puede dejar una alianza imposible. */
 function aplicarAnclaCatalogo(){
   var h = location.hash || '';
+  /* v0.6.33 · auditoría 14/12 tarde (p. 7): desde el catálogo con una referencia entera (#ref=18K-P10-40-400A-B): se carga
+     como si se escribiera en el catálogo de aquí, con sus preguntas si las hay */
+  var r = h.match(/[#&]ref=([^&]{4,90})/);
+  if(r){
+    var txtR = ''; try{ txtR = decodeURIComponent(r[1]); }catch(e){ txtR = ''; }
+    if(txtR && typeof cargarReferencia === 'function'){
+      setTimeout(function(){ var inp = document.getElementById('catInput'); if(!inp) return; inp.value = txtR; cargarReferencia(); }, 350);
+      return true;
+    }
+  }
   var m = h.match(/modelo=([A-Za-z]?\d{3})/);
   if(!(m && typeof MODELO_POR_NUM !== 'undefined' && MODELO_POR_NUM[m[1]]
        && typeof setModelo === 'function')) return false;
@@ -7221,18 +7281,21 @@ function resumenCard(c, etiqueta, extraDerecha){
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
 function grupoTotal(){ return estado.grupo.reduce(function(s,it){ return s+(it.cant||1); },0); }
-/* v0.6.32 · auditoría 14/12 (p. 4): al editar una línea del grupo, la original se queda en la lista hasta «Aplicar cambios»
+/* v0.6.33 · auditoría 14/12 (p. 4): al editar una línea del grupo, la original se queda en la lista hasta «Aplicar cambios»
    (antes salía de la lista y «Guardar» podía dejarla fuera). estado.editItem es esa línea (el objeto, no su número:
    así sigue valiendo aunque se quite otra línea o se cargue otro grupo). */
 function grupoEditIdx(){ var i=(estado.editItem && estado.grupo) ? estado.grupo.indexOf(estado.editItem) : -1; if(i===-1) estado.editItem=null; return i; }
+/* v0.6.33 · auditoría 14/12 tarde (p. 3): devuelve true si se ha aplicado; si falta un dato (el tamaño), lo dice, lleva al
+   control y devuelve false, para que «Aplicar y guardar» no vuelva a abrir el diálogo de la línea */
 function addAlGrupo(){
-  if(tamPendiente(estado.a1)){ toastCarrito('Antes de añadirla, confirma el tamaño de las piedras: la referencia no lo indica.', 7000); var ok=document.getElementById('engTamOk'); if(ok) ok.focus(); return; }
+  if(tpAntesDe('anadir')) return false;
   var nueva={ cfg: JSON.parse(JSON.stringify(estado.a1)), cant: Math.max(1, estado.cantidad||1) };
   var i=grupoEditIdx();
   if(i!==-1){ estado.grupo[i]=nueva; estado.editItem=null; toastCarrito('Cambios aplicados a la línea '+(i+1)+'.'); }
   else estado.grupo.push(nueva);
   estado.cantidad=1;
   refrescar();
+  return true;
 }
 function delDelGrupo(idx){ var it=estado.grupo[idx]; estado.grupo.splice(idx,1); if(it && it===estado.editItem) estado.editItem=null; refrescar(); }
 function editarDelGrupo(idx){
@@ -7252,8 +7315,9 @@ function edicionPendiente(){
   var o=JSON.parse(JSON.stringify(estado.grupo[i].cfg)); normalizar(o);
   return JSON.stringify(o)!==JSON.stringify(estado.a1) || (estado.grupo[i].cant||1)!==Math.max(1, estado.cantidad||1);
 }
-/* v0.6.32 · auditoría 14/12 (p. 4): líneas de más de CANT_MAX alianzas (de antes del tope), partidas en CANT_MAX y el resto:
-   la misma alianza y las mismas unidades. Solo en lo que se está editando: lo guardado y los pedidos no cambian. */
+/* v0.6.33 · auditoría 14/12 (p. 4): líneas de más de CANT_MAX alianzas (de antes del tope), partidas en CANT_MAX y el resto:
+   la misma alianza y las mismas unidades. Solo en lo que se está editando: lo guardado y los pedidos no cambian.
+   Tarde (p. 3): si al dividir se pasa de DISENO_MAX_LINEAS líneas, se avisa antes (el enlace no admite más). */
 function filasGrandes(grupo){ return (grupo||[]).filter(function(it){ return Math.floor(+it.cant||1) > CANT_MAX; }); }
 function partesTxt(n){ var p=[]; n=Math.floor(+n)||0; while(n>0){ var q=Math.min(CANT_MAX, n); p.push(q); n-=q; } return p.join(' + '); }
 function dividirFilas(grupo){
@@ -7269,7 +7333,9 @@ function ofrecerDividir(){
   var g=filasGrandes(estado.grupo);
   if(!g.length) return Promise.resolve(false);
   var txt=g.map(function(it){ return '· La línea '+(estado.grupo.indexOf(it)+1)+' tiene '+Math.floor(+it.cant)+' alianzas: quedaría en '+partesTxt(it.cant)+'.'; }).join('\n');
-  return preguntar({ titulo:'Líneas de más de '+CANT_MAX+' alianzas', texto:'Caben '+CANT_MAX+' alianzas por línea.\n'+txt+'\nLas alianzas no cambian. '+'Lo guardado no cambia hasta que lo guardes de nuevo.',
+  var nTras=dividirFilas(estado.grupo).length;
+  var mas30=(nTras>DISENO_MAX_LINEAS) ? '\n'+'Al dividirlas, el presupuesto pasa a N líneas y el enlace para la pareja admite M: mándale el PDF. No se pierde ninguna línea.'.replace('N líneas', nTras+' líneas').replace('admite M', 'admite '+DISENO_MAX_LINEAS) : '';
+  return preguntar({ titulo:'Líneas de más de '+CANT_MAX+' alianzas', texto:'Caben '+CANT_MAX+' alianzas por línea.\n'+txt+'\nLas alianzas no cambian. '+'Lo guardado no cambia hasta que lo guardes de nuevo.'+mas30,
     opciones:[{ id:'dividir', txt:'Dividir las líneas', pri:true }], cancelar:'Dejarlas así' })
     .then(function(r){ if(r!=='dividir') return false; estado.editItem=null; estado.grupo=dividirFilas(estado.grupo); refrescar(); toastCarrito('Líneas divididas: '+lineasYAlianzasTxt(estado.grupo.length, grupoTotal())+'.', 6000); return true; });
 }
@@ -7309,7 +7375,7 @@ function pintarResumen(){
   var cont=document.getElementById("resumen");
   var html="";
   html += notaCotiz();
-  if(tamPendiente()) html += '<p class="res-pend" role="status">Tamaño de las piedras pendiente de confirmar: la referencia no lo indica.</p>';   /* v0.6.32 */
+  html += resumenTamPend();   /* v0.6.33 · por alianza, con «Revisar alianza N» */
   if(estado.tipo==="pareja"){
     if(estado.par==="pareja"){
       html += '<div class="res-titulo">Tu pareja de alianzas</div>';
@@ -7482,7 +7548,7 @@ function pintarCatalogo(){
   lista.forEach(function(m){ grid.appendChild(cardModelo(m)); });
 }
 
-/* ====== Preguntas con varias salidas · v0.6.32 · auditoría 14/12 (p. 4) ======
+/* ====== Preguntas con varias salidas · v0.6.33 · auditoría 14/12 (p. 4) ======
    confirm() solo tiene Aceptar y Cancelar, y cerrar el cuadro podía querer decir otra cosa. preguntar() enseña un diálogo
    con sus opciones y un botón para cancelar. Devuelve una promesa con el id de la opción elegida, o null si se cancela
    (botón, Escape o un toque fuera): con null, quien pregunta no cambia nada. El foco entra y no sale mientras está. */
@@ -7529,6 +7595,121 @@ function preguntar(o){
   });
 }
 
+/* ====== Tamaño de las piedras pendiente de confirmar · v0.6.33 · auditoría 14/12 tarde (p. 2) ======
+   Una referencia dice cuántas piedras lleva y su boca, no su tamaño. Lo pendiente va POR ALIANZA y POR GRUPO de piedras
+   (diamantes, circonitas, adicionales): estado.tamPend = { a1:{ c:<la alianza>, g:['diam', …] }, a2:{ … } }. Cargar una
+   referencia solo toca las alianzas a las que se aplica; confirmar, solo lo que se está viendo (antes, cargar la segunda
+   alianza o confirmar borraba el aviso de la primera). c es el objeto de la alianza: si se abre otro diseño, son otras
+   alianzas y deja de estar pendiente solo. El borrador guarda g. */
+function tpSlot(c){ return (c && c === estado.a1) ? 'a1' : ((c && c === estado.a2) ? 'a2' : null); }
+function tpGrupos(c){ var g = []; if(c.diamQty > 0) g.push('diam'); if(c.circQty > 0) g.push('circ'); if(engExtraLista(c).length) g.push('extra'); return g; }
+function tpLista(c){
+  var s = tpSlot(c), e = s && estado.tamPend && estado.tamPend[s];
+  if(!e || e.c !== c || !Array.isArray(e.g)) return [];
+  var vivos = tpGrupos(c);
+  return e.g.filter(function(k){ return vivos.indexOf(k) !== -1; });
+}
+/* las alianzas con algo pendiente (la 2, solo en pareja) */
+function tpPendientes(){ return [estado.a1, estado.a2].filter(function(c, i){ return c && (i === 0 || estado.tipo === 'pareja') && tpLista(c).length > 0; }); }
+function tamPendiente(c){ return c ? tpLista(c).length > 0 : tpPendientes().length > 0; }
+function tpMarcar(c, si){
+  var s = tpSlot(c); if(!s) return;
+  if(!estado.tamPend || Array.isArray(estado.tamPend)) estado.tamPend = {};
+  var g = si ? tpGrupos(c) : [];
+  if(g.length) estado.tamPend[s] = { c:c, g:g }; else delete estado.tamPend[s];
+}
+/* confirma, en las alianzas dadas, un grupo ('diam', 'circ', 'extra') o todos; devuelve lo confirmado */
+function tpConfirmar(lista, grupo){
+  var hecho = [];
+  (lista || []).forEach(function(c){
+    var s = tpSlot(c), e = s && estado.tamPend && estado.tamPend[s];
+    if(!e || e.c !== c) return;
+    var antes = tpLista(c);
+    e.g = grupo ? e.g.filter(function(k){ return k !== grupo; }) : [];
+    if(!e.g.length) delete estado.tamPend[s];
+    var ahora = tpLista(c), quitados = antes.filter(function(k){ return ahora.indexOf(k) === -1; });
+    if(quitados.length) hecho.push({ c:c, g:quitados });
+  });
+  return hecho;
+}
+function tpNumero(c){ return (estado.tipo === 'pareja') ? (c === estado.a2 ? 2 : 1) : 0; }
+function tpGrupoTxt(c, k){
+  if(k === 'diam') return c.diamQty === 1 ? 'del diamante' : 'de los diamantes';
+  if(k === 'circ') return c.circQty === 1 ? 'de la circonita' : 'de las circonitas';
+  return 'de las piedras adicionales';
+}
+function tpParte(c){   /* «del diamante de la alianza 1» */
+  var gs = tpLista(c).map(function(k){ return tpGrupoTxt(c, k); });
+  if(!gs.length) return '';
+  var n = tpNumero(c);
+  return (gs.length > 1 ? gs.slice(0, -1).join(', ') + ' y ' + gs[gs.length - 1] : gs[0]) + (n ? ' de la alianza ' + n : '');
+}
+function tpFrase(lista){   /* «Falta confirmar el tamaño del diamante de la alianza 1 y de los diamantes de la alianza 2» */
+  var ps = (lista || []).map(tpParte).filter(Boolean);
+  return ps.length ? 'Falta confirmar el tamaño ' + ps.join(' y ') : '';
+}
+function tpTamTxt(c, k){
+  var l = (k === 'diam') ? [c.diamSize] : ((k === 'circ') ? [c.circSize] : engExtraLista(c).map(function(x){ return x.size; }));
+  return l.filter(function(x, i, a){ return a.indexOf(x) === i; }).map(function(x){ return String(x).replace('.', ',') + ' ct'; }).join(' y ');
+}
+function tpConfirmadoTxt(hecho){   /* «Tamaño confirmado: alianza 1, diamante de 0,010 ct; alianza 2, diamantes de 0,015 ct.» */
+  return 'Tamaño confirmado: ' + hecho.map(function(h){
+    var n = tpNumero(h.c);
+    return (n ? 'alianza ' + n + ', ' : '') + h.g.map(function(k){
+      var nom = (k === 'diam') ? (h.c.diamQty === 1 ? 'diamante' : 'diamantes') : ((k === 'circ') ? (h.c.circQty === 1 ? 'circonita' : 'circonitas') : 'piedras adicionales');
+      return nom + ' de ' + tpTamTxt(h.c, k);
+    }).join(' y ');
+  }).join('; ') + '.';
+}
+/* lleva a la alianza y a su selector de tamaño, también si se está mirando la otra */
+function tpRevisar(slot){
+  if(estado.tipo === 'pareja' && (slot === 'a1' || slot === 'a2') && estado.par !== slot) estado.par = slot;
+  irModo('cfg'); refrescar();
+  setTimeout(function(){
+    var c = activa(), k = tpLista(c)[0] || 'diam';
+    var sel = (k === 'circ') ? document.querySelector('#circExtra select')
+            : ((k === 'extra') ? document.querySelector('#engMasLista select[data-k="size"]') : document.querySelector('#diamExtra select'));
+    var dest = sel || document.getElementById('engTamPend');
+    if(!dest) return;
+    try{ dest.scrollIntoView({ block:'center' }); }catch(e){}
+    try{ dest.focus({ preventScroll:true }); }catch(e){ try{ dest.focus(); }catch(e2){} }
+  }, 80);
+}
+/* junto a las piedras: lo de la alianza que se ve, con «Confirmar tamaño»; lo de la otra, con «Revisar alianza N» */
+function pintarTamPend(){
+  var box = document.getElementById('engTamPend'); if(!box) return;
+  var vistas = objetivos(), pend = tpPendientes();
+  var aqui = pend.filter(function(c){ return vistas.indexOf(c) !== -1; }), otras = pend.filter(function(c){ return vistas.indexOf(c) === -1; });
+  if(!aqui.length && !otras.length){ box.hidden = true; box.innerHTML = ''; return; }
+  var html = '';
+  if(aqui.length) html += '<p><span>' + esc(tpFrase(aqui)) + ': la referencia no lo indica.</span> <button type="button" data-tpok="1">' + (aqui.length > 1 ? 'Confirmar los dos tamaños' : 'Confirmar tamaño') + '</button></p>';
+  otras.forEach(function(c){ html += '<p><span>' + esc(tpFrase([c])) + '.</span> <button type="button" data-tprev="' + tpSlot(c) + '">Revisar alianza ' + tpNumero(c) + '</button></p>'; });
+  box.innerHTML = html; box.hidden = false;
+}
+/* en el resumen, hasta resolverlo */
+function resumenTamPend(){
+  return tpPendientes().map(function(c){
+    var n = tpNumero(c);
+    return '<p class="res-pend" role="status">' + esc(tpFrase([c])) + '. <button type="button" class="res-pend-btn" data-tprev="' + tpSlot(c) + '">' + (n ? 'Revisar alianza ' + n : 'Revisar el tamaño') + '</button></p>';
+  }).join('');
+}
+/* antes de guardar o de añadir al grupo: si falta, se dice, sin otro diálogo, y se lleva a la pieza y a su selector
+   (true = parar). La auditoría (p. 3): «si falta un dato, cerrar el diálogo y enfocar el control». */
+function tpAntesDe(que){
+  var pend = (que === 'anadir') ? (tamPendiente(estado.a1) ? [estado.a1] : []) : tpPendientes();
+  if(!pend.length) return false;
+  toastCarrito(tpFrase(pend) + '. ' + (que === 'anadir' ? 'La referencia no lo indica: revísalo antes de añadirla al grupo.' : 'La referencia no lo indica: revísalo antes de guardar.'), 8000);
+  tpRevisar(tpSlot(pend[0]));
+  return true;
+}
+/* aviso fijo junto a las piedras si con el grosor no hay ningún tamaño (no solo un aviso que se va) */
+function pintarSinTam(c){
+  var p = document.getElementById('engSinTam'); if(!p) return;
+  var sin = !tallasEngaste(c).length;
+  p.hidden = !sin;
+  p.textContent = sin ? ('Con ' + fmtMm(c.grosor) + ' mm de grosor no hay tamaños de piedra disponibles: ' + 'para poner piedras, elige otro grosor (desde 0,85 mm) o consúltalo con el taller.') : '';
+}
+
 /* ====== Referencia (parser) ======
    v0.6.31 / v0.5.26 · auditoría 13/12 (pp. 2 y 3): la referencia se lee entera y sin inventar nada.
    · AG es plata: con (BI), bicolor, y con una N detrás, rodio negro (antes se convertía en 18K).
@@ -7537,13 +7718,16 @@ function preguntar(o){
    · El modelo, de 2 a 5 cifras (10511): si no está en el configurador, se dice.
    · Las piedras del final: -3PR = 3 diamantes con boca redonda; -2ZC = 2 circonitas con boca cuadrada.
    · Lo que sobre al final se devuelve en «resto», para decir que no se ha podido leer.
-   v0.6.32 · auditoría 14/12 (pp. 2 a 4):
+   v0.6.33 · auditoría 14/12 (pp. 2 a 4):
    · -3P (sin boca, como en el catálogo en papel) se lee con la boca por decidir (boca:null): se pregunta antes de cargar.
    · Al cambiar las piedras se vacían las tres distribuciones (engDist y sus espejos diamDist/circDist): antes la de
      «3 en línea» volvía sola con un diamante. Si había una nota en «Detalles del engaste», se pregunta qué hacer con ella.
    · Si con el grosor de la referencia no hay ningún tamaño de piedra (0,70 mm), no se carga nada y se dice por qué.
    · El tamaño de las piedras no viene en la referencia: queda «pendiente de confirmar» hasta que se confirme.
-   · Sin metal en la referencia, tres salidas: mantener la plata, cambiar a oro de 18 K o cancelar (no cambia nada). */
+   · Sin metal en la referencia, tres salidas: mantener la plata, cambiar a oro de 18 K o cancelar (no cambia nada).
+   v0.6.33 · auditoría 14/12 tarde (pp. 2 y 4): la boca que falta se pregunta grupo a grupo (1P-2Z: dos preguntas); al quitar
+   la nota de engaste, solo se quita la de las alianzas cuyas piedras cambian; lo pendiente se marca solo en las alianzas
+   cargadas (la otra conserva el suyo). */
 function parseRef(txt){
   if(!txt) return null;
   var s = String(txt).trim().toUpperCase().replace(/\s+/g, "");
@@ -7569,7 +7753,7 @@ function parseRef(txt){
   if(color.charAt(0) === "("){ plataTipo = "bi"; plataRodio = /N$/.test(color); color = "B"; if(!metal) metal = "Plata"; }
   else if(metal === "Plata"){ plataTipo = "base"; plataRodio = (color === "BN"); color = "B"; }
   var pm;
-  while((pm = s.match(/^[-_](\d{1,3})([PZ])([RC])?(?=$|[-_])/))){   /* v0.6.32 · -3P: boca por decidir */
+  while((pm = s.match(/^[-_](\d{1,3})([PZ])([RC])?(?=$|[-_])/))){   /* v0.6.33 · -3P: boca por decidir */
     piedras.push({ tipo:(pm[2] === "Z" ? "circ" : "diam"), qty:+pm[1], boca:(pm[3] || null) });
     s = s.slice(pm[0].length);
   }
@@ -7598,7 +7782,7 @@ function piedrasRefTxt(lista){
 }
 /* Pone en c lo que dice la referencia p. metalSinRef: lo decidido cuando la referencia no dice el metal y la alianza es de
    plata con colores de oro en la referencia ('plata' se queda; 'oro' pasa a 18K). Las piedras, las de la referencia y
-   ninguna más: las que tuviera la alianza no se heredan, ni su distribución (v0.6.32: tampoco por los espejos). */
+   ninguna más: las que tuviera la alianza no se heredan, ni su distribución (v0.6.33: tampoco por los espejos). */
 function refAplicar(c, p, metalSinRef){
   c.modelo = p.modelo; c.acabado = p.acabado; c.ancho = p.ancho;
   var colorPlata = /^BN?$/.test(p.color);
@@ -7637,7 +7821,7 @@ function refDiferencias(p, x, quien){
   if(sufP !== sufX) d.push("las piedras (" + (piedrasRefTxt(p.piedras) || "ninguna") + ") no se pueden poner así: quedarían " + (piedrasRefTxt(engGrupos(x)) || "sin piedras") + quien);
   return d;
 }
-/* v0.6.32 · auditoría 14/12 (p. 4): lo que la carga cambiaría de la plata que ya tiene la alianza (bicolor, rodio). */
+/* v0.6.33 · auditoría 14/12 (p. 4): lo que la carga cambiaría de la plata que ya tiene la alianza (bicolor, rodio). */
 function refPerdidas(c, x, quien){
   var d = [];
   if(esPlata(c) && esPlata(x)){
@@ -7646,16 +7830,10 @@ function refPerdidas(c, x, quien){
   }
   return d;
 }
-/* v0.6.32 · ¿la alianza lleva piedras y no tiene ningún tamaño posible? (con 0,70 mm de grosor no cabe ninguna) */
+/* v0.6.33 · ¿la alianza lleva piedras y no tiene ningún tamaño posible? (con 0,70 mm de grosor no cabe ninguna) */
 function sinTamanos(c){ return engTotal(c) > 0 && !tallasEngaste(c).length; }
 function sinTamanosCon(c, cambios){ return sinTamanos(Object.assign({}, c, cambios)); }
-/* v0.6.32 · el tamaño de las piedras de una referencia queda pendiente hasta que se confirma. estado.tamPend es la lista de
-   alianzas (los objetos) cargadas así: si se abre otro diseño, son otras alianzas y deja de estar pendiente solo. */
-function tamPendiente(c){
-  var l = estado.tamPend || [];
-  if(c) return l.indexOf(c) !== -1 && engTotal(c) > 0;
-  return [estado.a1, estado.a2].some(function(x){ return x && l.indexOf(x) !== -1 && engTotal(x) > 0; });
-}
+/* (tamPendiente, por alianza y por grupo: más arriba, con tpLista) */
 var TXT_SIN_TAM = 'Con este grosor no hay tamaños de piedra disponibles. Elige otro grosor o consúltalo con el taller.';
 function cargarReferencia(){
   var raw = document.getElementById("catInput").value;
@@ -7681,15 +7859,18 @@ function cargarReferencia(){
   var donde = (estado.tipo === "pareja") ? (dest.length > 1 ? "Se carga en las dos alianzas de la pareja." : "Se carga solo en la alianza " + (estado.par === "a2" ? 2 : 1) + ": la otra no cambia.") : "";
   var sinBoca = (p.piedras || []).filter(function(x){ return !x.boca; });
   var paso = Promise.resolve(true);
-  /* a) -3P sin boca: se elige antes de cargar (o se cancela) */
-  if(sinBoca.length){
-    var cortos = sinBoca.map(function(x){ return x.qty + (x.tipo === "circ" ? "Z" : "P"); }).join(", ");
-    paso = preguntar({ titulo:"Piedras sin la boca",
-      texto:"La referencia trae «" + cortos + "», sin la boca de la piedra (redonda o cuadrada). " + '¿Cómo es la boca?',
-      opciones:[{ id:"R", txt:"Boca redonda (" + sinBoca.map(function(x){ return x.qty + (x.tipo === "circ" ? "Z" : "P") + "R"; }).join(", ") + ")", pri:true },
-                { id:"C", txt:"Boca cuadrada (" + sinBoca.map(function(x){ return x.qty + (x.tipo === "circ" ? "Z" : "P") + "C"; }).join(", ") + ")" }] })
-      .then(function(b){ if(!b) return false; sinBoca.forEach(function(x){ x.boca = b; }); return true; });
-  }
+  /* a) -3P sin boca: se elige antes de cargar, una pregunta por grupo (o se cancela y no cambia nada) */
+  sinBoca.forEach(function(x, i){
+    paso = paso.then(function(sigue){
+      if(!sigue) return false;
+      var cod = x.qty + (x.tipo === "circ" ? "Z" : "P");
+      var nom = (x.tipo === "circ") ? (x.qty === 1 ? "una circonita" : x.qty + " circonitas") : (x.qty === 1 ? "un diamante" : x.qty + " diamantes");
+      return preguntar({ titulo:"Piedras sin la boca" + (sinBoca.length > 1 ? " (" + (i + 1) + " de " + sinBoca.length + ")" : ""),
+        texto:"La referencia trae «" + cod + "» (" + nom + "), sin la boca de la piedra (redonda o cuadrada). " + '¿Cómo es la boca?',
+        opciones:[{ id:"R", txt:"Boca redonda (" + cod + "R)", pri:true }, { id:"C", txt:"Boca cuadrada (" + cod + "C)" }] })
+        .then(function(b){ if(!b) return false; x.boca = b; return true; });
+    });
+  });
   paso.then(function(sigue){
     if(!sigue) return;
     /* b) el metal: el de la referencia; si no lo dice, se queda el que hay. Solo se pregunta si la alianza es de plata y
@@ -7703,7 +7884,7 @@ function cargarReferencia(){
   }).then(function(dec){
     if(!dec) return;
     var metalSinRef = dec.metal;
-    var lin = [], notas = [], sinTam = null;
+    var lin = [], notas = [], notaIdx = [], sinTam = null;
     dest.forEach(function(c, i){
       var x = clon(c), quien = (dest.length > 1) ? (" (alianza " + (i + 1) + ")") : "";
       refAplicar(x, p, metalSinRef);
@@ -7711,7 +7892,7 @@ function cargarReferencia(){
       lin = lin.concat(refDiferencias(p, x, quien), refPerdidas(c, x, quien));
       if(engTotal(c) > 0 && !(p.piedras || []).length) lin.push("la referencia no lleva piedras y la alianza tiene " + piedrasRefTxt(engGrupos(c)) + quien + ": se quitarían");
       var nota = String(c.engasteTxt || "").trim();
-      if(nota && engasteSuffix(c) !== engasteSuffix(x)) notas.push("«" + nota.slice(0, 80) + (nota.length > 80 ? "…" : "") + "»" + quien);
+      if(nota && engasteSuffix(c) !== engasteSuffix(x)){ notas.push("«" + nota.slice(0, 80) + (nota.length > 80 ? "…" : "") + "»" + quien); notaIdx.push(i); }
     });
     /* c) 0,70 mm con piedras: no hay tamaño posible, así que no se carga (ni se sube el grosor ni se quita la piedra) */
     if(sinTam){
@@ -7719,8 +7900,11 @@ function cargarReferencia(){
       return;
     }
     function aplicar(quitarNota){
-      dest.forEach(function(c){ refAplicar(c, p, metalSinRef); if(quitarNota) c.engasteTxt = ""; });
-      estado.tamPend = (p.piedras || []).length ? dest.slice() : [];   /* la referencia no dice el tamaño de las piedras */
+      dest.forEach(function(c, i){
+        refAplicar(c, p, metalSinRef);
+        if(quitarNota && notaIdx.indexOf(i) !== -1) c.engasteTxt = "";   /* solo la de las alianzas cuyas piedras cambian */
+        tpMarcar(c, (p.piedras || []).length > 0);   /* la referencia no dice el tamaño: pendiente en estas, la otra no cambia */
+      });
       irModo("cfg"); refrescar();
       var avisos = [];
       if(donde && !lin.length && !notas.length) avisos.push(donde);
@@ -7849,7 +8033,14 @@ document.getElementById("circMas").addEventListener("click", function(){ setEngQ
 /* Las bocas y el tamaño de piedra se cablean dinámicamente en pintarEngExtra() */
 /* v0.5.15 · las filas de las piedras adicionales se cablean en pintarEngMas() */
 document.getElementById("engMasBtn").addEventListener("click", engMasAdd);
-document.getElementById("engTamOk").addEventListener("click", function(){ estado.tamPend=[]; refrescar(); toastCarrito('Tamaño de las piedras confirmado.'); });   /* v0.6.32 */
+document.addEventListener('click', function(ev){   /* v0.6.33 · tamaño pendiente: confirmar lo que se ve o ir a la otra alianza */
+  var b = (ev.target && ev.target.closest) ? ev.target.closest('[data-tpok],[data-tprev]') : null;
+  if(!b) return;
+  if(b.hasAttribute('data-tprev')){ tpRevisar(b.getAttribute('data-tprev')); return; }
+  var hecho = tpConfirmar(objetivos()); refrescar();
+  if(hecho.length) toastCarrito(tpConfirmadoTxt(hecho), 6000);
+});
+document.getElementById("guardarCliente").addEventListener("input", function(){ var e=document.getElementById('guardarErr'); if(e){ e.hidden=true; } this.removeAttribute('aria-invalid'); });   /* v0.6.33 */
 document.getElementById("engTxt").addEventListener("input", function(e){ setEngTxt(e.target.value); });
 document.getElementById("grosorOtroInput").addEventListener("change", onGrosorOtro);
 
@@ -9330,7 +9521,7 @@ function cargarAvisosFabPro(){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Configurador PRO v0.6.32"};
+  var OP = {"pagina": "Configurador PRO v0.6.33"};
   var T = {"tit": "Ayúdanos a mejorar", "sub": "Cuéntanos qué no funciona o qué te gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejorarías, retocarías o añadirías?", "phErr": "Qué estabas haciendo y qué ha ocurrido", "phSug": "Tu idea, con el detalle que quieras", "correo": "Tu correo, para poder contestarte", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escríbenos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribe al menos unas palabras.", "correoMal": "Revisa el correo: lo necesitamos para contestarte.", "muchos": "Ya nos has escrito varias veces seguidas: espera unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
@@ -9618,5 +9809,6 @@ function cargarAvisosFabPro(){
   verAlAbrir('wizBg', 'guiado');
 })();
 </script>
+<div id="toastCarrito" class="toast-carrito" role="status" aria-live="polite" aria-atomic="true"></div>   <!-- v0.6.33 · los avisos, también para lectores de pantalla -->
 </body>
 </html>

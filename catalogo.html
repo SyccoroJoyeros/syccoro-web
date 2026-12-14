@@ -18,7 +18,10 @@
 <meta property="og:url" content="https://syccorojoyeros.github.io/syccoro-web/catalogo.html">
 <meta name="twitter:card" content="summary_large_image">
 <!-- ============================================================
-   CATÁLOGO PÚBLICO · catalogo.html · v0.1.17
+   CATÁLOGO PÚBLICO · catalogo.html · v0.1.18
+   v0.1.18 (14/12 tarde): AUDITORÍA DEL 14/12 POR LA TARDE (p. 7). Una referencia entera en el buscador (18K-P10-40-400A-B)
+   ya no da cero modelos: sale su tarjeta y «Abrir este diseño de 4 mm», que lleva al configurador con la referencia
+   tal cual (#ref=). La tarjeta sigue abriendo solo el modelo.
    v0.1.17 (12/12): AUDITORÍA DEL 12/12 (p. 9): el modelo de un QR ya no puede quedar oculto por un filtro de detalles
    puesto en la misma pestaña (se quitan todos, como con «Quitar filtros», y se ponen al día los botones); «Ver el
    catálogo entero» también quita todos los filtros. El buscador lleva su etiqueta visible: «Buscar modelo».
@@ -192,6 +195,11 @@ h1{font-family:"Playfair Display",serif;font-size:1.9rem;margin-bottom:6px}
 .meta .mboceto svg{width:100%;height:auto;display:block}
 .combi{font-size:.7rem;color:var(--gris);padding:0 12px 9px;min-height:1.4em;letter-spacing:.02em}
 .nada{color:var(--gris);font-style:italic;padding:20px 4px}
+/* v0.1.18 · referencia entera en el buscador */
+.ref-abrir{grid-column:1/-1;margin:0 0 4px;padding:12px 14px;border:1px solid var(--borde,#E5E1D8);border-radius:12px;background:#FBF8F2;font-size:.92rem;line-height:1.5}
+.ref-abrir p{margin:0 0 8px}
+.ref-abrir-btn{display:inline-block;padding:8px 16px;border-radius:999px;background:var(--azul,#13306B);color:#fff;font-weight:600;text-decoration:none}
+.ref-abrir-btn:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
 .cat-res{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:.92rem;color:#5F6673;margin:4px 0 14px}
 .cat-res[hidden]{display:none}
 .cat-res button{background:#fff;border:1px solid #D8D0BF;border-radius:999px;padding:6px 14px;font:inherit;font-size:.88rem;color:#123781;cursor:pointer}
@@ -679,8 +687,17 @@ function elegirModelo(num, cb){
                 + '#modelo=' + num
                 + (cb ? '&a=' + cb.a + '&c=' + cb.c + '&x=' + cb.x : '');
 }
+/* v0.1.18 · una referencia entera pegada en el buscador (18K-P10-40-400A-B, 40-400A-B…): su modelo y su ancho */
+function refDeBusqueda(raw){
+  var s = String(raw || '').toUpperCase().replace(/\s+/g, '');
+  var m = s.match(/^(?:(?:18K|9K|AG)[-_]?)?(?:[PK]\d{2,3}[-_])?(\d{2,3})[-_](\d{2,5})(?!\d)(.*)$/);
+  if(!m || !MODELO_POR_NUM[m[2]]) return null;
+  var a = m[1]; if(a.length === 3 && a.charAt(0) === '0') a = a.slice(1);
+  return { modelo:m[2], mm:(+a / 10).toLocaleString('es-ES'), ref:s };
+}
 function pintar(){
   var q=norm((document.getElementById('q').value||'').trim());
+  var rd=refDeBusqueda(document.getElementById('q').value);   /* v0.1.18 */
   var toks=q.split(/\s+/).filter(Boolean);
   var lista=MODELOS.filter(function(m){
     if(filtro && m.perfil!==filtro) return false;
@@ -691,10 +708,18 @@ function pintar(){
     }
     return true;
   });
+  if(rd) lista=[MODELO_POR_NUM[rd.modelo]];   /* v0.1.18 · la referencia manda: su modelo, aunque el texto no esté en la ficha */
   var res=document.getElementById('catRes'), activo=!!(filtro || filtroD || toks.length);   /* v0.1.15 */
   if(res){ res.hidden=!activo; if(activo) res.querySelector('span').textContent=lista.length+(lista.length===1?' modelo':' modelos')+' con '+((filtro||filtroD)&&toks.length?'estos filtros y la búsqueda':(toks.length?'esta búsqueda':(filtro&&filtroD?'estos filtros':'este filtro'))); }
   var g=document.getElementById('grid');
   g.innerHTML='';
+  if(rd){
+    var dest=((usuarioOk && esProfesional) ? 'configurador-pro.html' : 'configurador-particular.html')+'#ref='+encodeURIComponent(rd.ref);
+    var box=document.createElement('div'); box.className='ref-abrir';
+    var pr=document.createElement('p'); pr.textContent='Es una referencia del modelo '+rd.modelo+'. La tarjeta abre el modelo; para abrir el diseño tal cual, con su ancho, colores y acabado:';
+    var ab=document.createElement('a'); ab.className='ref-abrir-btn'; ab.href=dest; ab.textContent='Abrir este diseño de '+rd.mm+' mm';
+    box.appendChild(pr); box.appendChild(ab); g.appendChild(box);
+  }
   if(!lista.length){ g.innerHTML='<div class="nada">No hay modelos que coincidan.</div>'; return; }
   lista.forEach(function(m){ g.appendChild(cardModelo(m)); });
 }
