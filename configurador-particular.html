@@ -22,7 +22,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO · configurador-particular.html · v0.5.28
+   SYCCORO · configurador-particular.html · v0.5.29
+   v0.5.29 (14/12 tarde): CALENDARIO DE CIERRES DE FÁBRICA (Jorge, 14/12: Navidad 2026). En un cierre, lo que se encarga se
+   entrega desde una fecha: se dice en el resumen y en el PDF (que, en esas fechas, no ofrece servicio urgente).
    v0.5.28 (14/12 tarde): AUDITORÍA DEL 14/12 POR LA TARDE. El tamaño pendiente de las piedras va por alianza y por
    grupo: cargar la segunda alianza o confirmar ya no borra el aviso de la primera, y «Revisar alianza 1» lleva a la pieza
    y a su selector. «Aplicar y guardar» no vuelve a abrir el diálogo si falta un dato. El borrador guarda lo pendiente y la
@@ -957,6 +959,8 @@
   /* v0.5.28 · auditoría 14/12 tarde: lo pendiente por alianza, el aviso fijo sin tamaño y el error del nombre */
   .eng-pend p{margin:0 0 6px}
   .eng-pend p:last-child{margin-bottom:0}
+  /* v0.5.29 · cierre de fábrica: el aviso del resumen, a la vista */
+  .res-cierre{background:#FDF3E8;border:1px solid #EBC99A;color:#7A4A06;border-radius:8px;padding:8px 10px;font-weight:600;margin-bottom:8px}
   .res-pend-btn{margin-left:4px;padding:2px 10px;border-radius:999px;border:1px solid currentColor;background:#fff;color:inherit;font:inherit;font-weight:600;font-size:12px;cursor:pointer}
   .campo-err{margin:6px 0 0;color:#A02020;font-size:13px;font-weight:600}
   .campo-err[hidden]{display:none}
@@ -2977,7 +2981,7 @@ return qrcode;
   </button>
 
   <div class="nota-pie">
-    Configurador Particular Syccoro · v0.5.28 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se os ocurre una mejora? Contádnoslo</button>
+    Configurador Particular Syccoro · v0.5.29 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se os ocurre una mejora? Contádnoslo</button>
   </div>
 </main>
 
@@ -4086,7 +4090,47 @@ function notaCotiz(){
 }
 
 /* Nota neutra de condiciones, sin pesos ni precios. */
-function notaCondiciones(){
+/* ====== CALENDARIO DE CIERRES DE FÁBRICA · v0.5.29 (Jorge, 14/12/2026) ======
+   En un cierre (Navidad, vacaciones de verano), lo que se encarga a medida no se entrega con el plazo de siempre. Se dice
+   con su fecha donde el cliente lo va a ver: resumen y PDF. Alianzas Express (stock) sigue activo.
+   Para añadir otro cierre (agosto), otra línea con sus fechas, AAAA-MM-DD:
+     motivo · «Cierre por …» · desde · primer día de pedidos que ya no se entregan antes del cierre ·
+     cierre · días sin fabricar, ambos incluidos · entregas · día desde el que se vuelve a entregar.
+   Se avisa desde «desde» hasta el último día de cierre (después vale el plazo de siempre, que ya cae más tarde). */
+var CIERRES_FABRICA = [
+  { motivo:'Navidad', desde:'2026-12-14', cierre:['2026-12-21', '2027-01-11'], entregas:'2027-01-21' }
+];
+function cierreDia(f){   /* Date, milisegundos, «dd/mm/aaaa» o ISO → «aaaa-mm-dd» (hora de aquí) */
+  var d = null;
+  if(f instanceof Date) d = f;
+  else if(typeof f === 'number') d = new Date(f);
+  else if(typeof f === 'string'){ var m = f.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); d = m ? new Date(+m[3], +m[2] - 1, +m[1]) : new Date(f); }
+  if(!d || isNaN(d.getTime())) return '';
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+/* el cierre que afecta a lo encargado ese día (sin fecha: hoy), o null */
+function cierreQueAfecta(f){
+  var k = cierreDia(f == null ? new Date() : f); if(!k) return null;
+  for(var i = 0; i < CIERRES_FABRICA.length; i++){ var c = CIERRES_FABRICA[i]; if(c && k >= c.desde && k <= c.cierre[1]) return c; }
+  return null;
+}
+function cierreFechaTxt(s, conDia, conAnyo){
+  var p = String(s).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+  return (conDia ? ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()] + ' ' : '') + d.getDate() + ' de '
+    + ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()] + (conAnyo ? ' de ' + d.getFullYear() : '');
+}
+function cierreEntregaTxt(c){ return 'a partir del ' + cierreFechaTxt(c.entregas, true, true); }                        /* a partir del jueves 21 de enero de 2027 */
+function cierreDiasTxt(c){ return 'del ' + cierreFechaTxt(c.cierre[0]) + ' al ' + cierreFechaTxt(c.cierre[1]) + ', ambos incluidos'; }   /* del 21 de diciembre al 11 de enero, ambos incluidos */
+/* la línea del plazo en los PDF: «Plazo de entrega: a partir del jueves 21 de enero de 2027 (la fábrica cierra por Navidad del
+   21 de diciembre al 11 de enero, ambos incluidos).» */
+function cierrePlazoPdf(c){ return 'Plazo de entrega: ' + cierreEntregaTxt(c) + ' (la fábrica cierra por ' + c.motivo + ' ' + cierreDiasTxt(c) + ').'; }
+/* v0.5.29 · en un cierre de fábrica, el aviso va primero en el resumen (y en el PDF y al tramitar) */
+function notaCierre(){
+  var c = cierreQueAfecta(); if(!c) return '';
+  return '<div class="res-condic res-cierre" role="note">' + esc('Cierre por ' + c.motivo + ': lo que se encargue desde el ' + cierreFechaTxt(c.desde) + ' se entrega ' + cierreEntregaTxt(c) + ' (la fábrica cierra ' + cierreDiasTxt(c) + ').') + '</div>';
+}
+function notaCondiciones(){ return notaCierre() + notaCondicionesBase(); }
+function notaCondicionesBase(){
   return '<div class="res-condic">Diseño orientativo: vuestra joyería confirmará medidas, disponibilidad y presupuesto antes de fabricar.</div>';
 }
 
@@ -5610,6 +5654,9 @@ doc.setTextColor.apply(doc,GR); doc.text('+34 91 604 85 81',FC-11,FY+9.5);
     'Solicitad presupuesto de este diseño en vuestra joyería de confianza, de las que trabajan con Syccoro.',
     'Plazo orientativo de entrega: 10-20 días (20-30 días con engastes o en encargos y grabados especiales).',
     URGENTE];
+  /* v0.5.29 · cierre de fábrica: el plazo, con la fecha desde la que se entrega, y sin servicio urgente */
+  var CIERRE_P = cierreQueAfecta() || cierreQueAfecta(fechaEnt);
+  if(CIERRE_P) bullets = bullets.map(function(t){ return /^Plazo orientativo de entrega/.test(t) ? cierrePlazoPdf(CIERRE_P) : (t === URGENTE ? 'Si las necesitáis para una fecha concreta, decídselo a vuestra joyería al hacer el pedido. Durante el cierre no hay servicio urgente de fabricación.' : t); });
   var INNERW = W-MARG*2-9;
   doc.setFont('helvetica','normal'); doc.setFontSize(7.5);   /* auditoría 14/12 tarde (p. 6): antes 6,5 pt */
   var bLines = bullets.map(function(t){ return doc.splitTextToSize('- '+t, INNERW); });
@@ -8715,7 +8762,7 @@ window.SyccoroGuiado = (function(){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Configurador particular v0.5.28"};
+  var OP = {"pagina": "Configurador particular v0.5.29"};
   var T = {"tit": "Ayudadnos a mejorar", "sub": "Contadnos qué no funciona o qué os gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejoraríais, retocaríais o añadiríais?", "phErr": "Qué estabais haciendo y qué ha ocurrido", "phSug": "Vuestra idea, con el detalle que queráis", "correo": "Vuestro correo, para poder contestaros", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escribidnos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribid al menos unas palabras.", "correoMal": "Revisad el correo: lo necesitamos para contestaros.", "muchos": "Ya nos habéis escrito varias veces seguidas: esperad unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
