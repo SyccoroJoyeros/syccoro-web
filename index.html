@@ -46,7 +46,9 @@ if((location.hash || '').toLowerCase() === '#tallas'){ location.replace('bibliot
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO WEB · index.html · v0.5.11 (14/12 noche) — AUDITORÍA DEL 14/12 (tarde, p. 7): en la nota de plazos, «deja margen ante
+   SYCCORO WEB · index.html · v0.5.12 (15/12) — AUDITORÍA DEL 15/12 (p. 5): región principal (<main id="contenido">) y enlace
+   «Saltar al contenido» (solo se ve al llegar con el tabulador). Nada cambia a la vista: la portada sigue en pausa.
+   v0.5.11 (14/12 noche) — AUDITORÍA DEL 14/12 (tarde, p. 7): en la nota de plazos, «deja margen ante
    imprevistos» en vez de «cubre cualquier imprevisto» (no se puede prometer). Nada más: la portada sigue en pausa.
    (La v0.5.10 fue la vista previa del 11/12, PREVIA_index_v0_5_10 en Drive, que NO se publicó: se salta el número para no confundirlas.)
    v0.5.9 (10/12) — AUDITORÍAS DEL 10/12 (noche, 2.ª tanda): iconos de la web; primera capa de protección de datos en «Ayudadnos a mejorar».
@@ -759,9 +761,12 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
 .zoomCar{position:fixed;inset:0;background:rgba(11,34,85,.88);display:none;align-items:center;justify-content:center;z-index:600;padding:24px;cursor:zoom-out}
 .zoomCar.open{display:flex}
 .zoomCar img{max-width:min(92vw,860px);max-height:86vh;object-fit:contain;background:#fff;border-radius:12px;padding:18px}
+.saltar{position:absolute;left:8px;top:-80px;z-index:200;background:#123781;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;text-decoration:none}
+.saltar:focus{top:8px;outline:3px solid #C9A227;outline-offset:2px}
 </style>
 </head>
 <body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>   <!-- v0.5.12 -->
 
 <header>
   <div class="wrap nav">
@@ -814,6 +819,7 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
   </div>
 </header>
 
+<main id="contenido" tabindex="-1">   <!-- v0.5.12 · la región principal -->
 <!-- ============ HERO ============ -->
 <div class="hero" id="inicio">
   <div class="wrap hero-grid">
@@ -1080,6 +1086,7 @@ footer{background:var(--az-noche);color:#8FA2C4;padding:44px 0;font-size:.85rem}
     </div>
   </div>
 </section>
+</main>
 
 <footer>
   <div class="wrap" style="text-align:center;margin-bottom:34px">
@@ -1910,7 +1917,7 @@ function bocetoPerfil(perfil, confort, alto){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Portada v0.5.11"};
+  var OP = {"pagina": "Portada v0.5.12"};
   var T = {"tit": "Ayudadnos a mejorar", "sub": "Contadnos qué no funciona o qué os gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejoraríais, retocaríais o añadiríais?", "phErr": "Qué estabais haciendo y qué ha ocurrido", "phSug": "Vuestra idea, con el detalle que queráis", "correo": "Vuestro correo, para poder contestaros", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escribidnos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribid al menos unas palabras.", "correoMal": "Revisad el correo: lo necesitamos para contestaros.", "muchos": "Ya nos habéis escrito varias veces seguidas: esperad unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';

@@ -22,7 +22,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   SYCCORO · configurador-particular.html · v0.5.30
+   SYCCORO · configurador-particular.html · v0.5.31
+   v0.5.31 (15/12): AUDITORÍA DEL 15/12. Llegando del catálogo con una referencia que no se puede abrir tal cual (piedras
+   con 0,70 mm, cambios que se cancelan, un modelo que no está), queda un aviso fijo arriba con «Volver al catálogo»; antes
+   era un aviso que se iba y el diseño de partida parecía el pedido. normalizar se parte: normalizarRef (lo de la
+   referencia) va copiado tal cual en el catálogo. En plata, otro color que B, BN o (BI) y los grupos de cero piedras se
+   dicen antes de cargar. En el aviso de tamaños, cada botón lleva la descripción de su fila, las dos acciones van juntas
+   y el foco vuelve a la fila pendiente siguiente.
    v0.5.30 (14/12 noche): AUDITORÍA DEL 14/12 POR LA NOCHE. Cada piedra adicional se confirma aparte: cambiar el tamaño
    de una ya no da por confirmadas las demás. El aviso enseña cada piedra pendiente con su valor, «Revisar tamaño» y
    «Mantener 0,010 ct» (ya no hay «confirmar todo»). El borrador guarda cuáles quedan. Cada selector de tamaño se anuncia
@@ -968,6 +974,15 @@
   /* v0.5.30 · auditoría 14/12 noche: cabecera del aviso de tamaños y ayuda de la tira de distribuciones */
   .eng-pend .tp-cab{font-weight:400}
   .eng-pend button[data-tpok]{margin-left:4px}
+  /* v0.5.31 · auditoría 15/12: las dos acciones de cada piedra, juntas; y el aviso fijo de la referencia del catálogo */
+  .eng-pend .tp-acc{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle}
+  .eng-pend .tp-acc button{margin:0;padding:3px 8px}   /* a 320 px caben las dos en una línea */
+  .aviso-ref{background:#FFF4E5;border:1px solid #E7B26A;color:#5C3A00;border-radius:10px;padding:12px 14px;margin:0 0 16px;scroll-margin-top:110px}   /* que no quede bajo la cabecera */
+  .aviso-ref[hidden]{display:none}
+  .aviso-ref p{margin:0 0 10px;font-weight:600;line-height:1.45}
+  .aviso-ref-acc{display:flex;gap:8px;flex-wrap:wrap}
+  .aviso-ref-btn{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--tinta);color:#fff;text-decoration:none;font:inherit;font-weight:600;font-size:14px;border:1px solid var(--tinta);cursor:pointer}
+  .aviso-ref-btn.sec{background:#fff;color:var(--tinta)}
   .eng-dist-ayuda{font-weight:400;opacity:.75}
   .res-pend-btn{margin-left:4px;padding:2px 10px;border-radius:999px;border:1px solid currentColor;background:#fff;color:inherit;font:inherit;font-weight:600;font-size:12px;cursor:pointer}
   .campo-err{margin:6px 0 0;color:#A02020;font-size:13px;font-weight:600}
@@ -2741,6 +2756,10 @@ return qrcode;
 
 <main>
   <h1 class="sr-solo" id="tituloPagina" tabindex="-1">Configurador de alianzas Syccoro</h1>   <!-- v0.5.26 · auditoría 13/12 (p. 8) -->
+  <div class="aviso-ref" id="avisoRef" role="alert" hidden>   <!-- v0.5.31 · auditoría 15/12 (p. 4): la referencia del catálogo no se pudo abrir tal cual -->
+    <p id="avisoRefTxt"></p>
+    <div class="aviso-ref-acc"><a class="aviso-ref-btn" id="avisoRefVolver" href="catalogo.html">Volver al catálogo</a><button type="button" class="aviso-ref-btn sec" id="avisoRefCerrar">Seguir aquí</button></div>
+  </div>
   <!-- Modos -->
   <div class="modos" role="group" aria-label="Modo de entrada">
     <button class="modo" type="button" aria-pressed="true" data-modo="cfg">
@@ -2989,7 +3008,7 @@ return qrcode;
   </button>
 
   <div class="nota-pie">
-    Configurador Particular Syccoro · v0.5.30 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se os ocurre una mejora? Contádnoslo</button>
+    Configurador Particular Syccoro · v0.5.31 (base v0.23.1).<br><button type="button" class="opn-lnk" data-opinion="">¿Algo no funciona o se os ocurre una mejora? Contádnoslo</button>
   </div>
 </main>
 
@@ -3742,7 +3761,20 @@ function altosCargadosARegla(tipo, que){
   return 'Ojo: '+que+' llevaba '+(una?'una alianza':lista.length+' alianzas')+' con un alto que no se fabrica en ese modelo y ancho:\n'
        + lista.join('\n')+'\n\n'+(una?'Se ha puesto':'Se han puesto')+' en 1,00 mm.';
 }
+/* v0.5.31 · auditoría 15/12 (p. 4): lo que toca a la referencia (modelo, color, ancho, acabado, grosor, interior y piedras)
+   va aparte, en normalizarRef, para que el catálogo aplique LAS MISMAS reglas antes de ofrecer «Abrir este diseño»
+   (allí van copiadas tal cual; la prueba t92 comprueba que son iguales y que dan lo mismo). */
 function normalizar(c){
+  normalizarRef(c);
+  grabVarNormalizar(c);
+  if(ENG_DIST_IDS.indexOf(c.engDist)===-1) c.engDist='';
+  if(!(engTotal(c)>0)) c.engDist='';
+  engDistRevisar(c);
+  engDistEspejo(c);
+  /* v0.5.5 · la separación: solo si vale para lo que lleva la alianza y no es la de serie */
+  if(c.engSep != null){ var sp = +c.engSep; if(!engSepAplica(c) || ENG_SEPS.indexOf(sp) === -1 || sp === ENG_SEP_SERIE) delete c.engSep; else c.engSep = sp; }
+}
+function normalizarRef(c){
   var info = IMG[c.modelo];
   if(info){
     if(info.c.indexOf(c.color)===-1)   c.color   = info.d[1];
@@ -3765,13 +3797,6 @@ function normalizar(c){
   if(!c.engDist && (c.diamDist || c.circDist)) c.engDist = c.diamDist || c.circDist;
   /* v0.4.17 · piedras adicionales y variante del grabado: se sanean igual que lo demás */
   engExtraNormalizar(c, sz);
-  grabVarNormalizar(c);
-  if(ENG_DIST_IDS.indexOf(c.engDist)===-1) c.engDist='';
-  if(!(engTotal(c)>0)) c.engDist='';
-  engDistRevisar(c);
-  engDistEspejo(c);
-  /* v0.5.5 · la separación: solo si vale para lo que lleva la alianza y no es la de serie */
-  if(c.engSep != null){ var sp = +c.engSep; if(!engSepAplica(c) || ENG_SEPS.indexOf(sp) === -1 || sp === ENG_SEP_SERIE) delete c.engSep; else c.engSep = sp; }
 }
 
 /* ====== Referencia (mismo formato que la calculadora) ====== */
@@ -6480,7 +6505,7 @@ function aplicarAnclaCatalogo(){
   if(r){
     var txtR = ''; try{ txtR = decodeURIComponent(r[1]); }catch(e){ txtR = ''; }
     if(txtR && typeof cargarReferencia === 'function'){
-      setTimeout(function(){ var inp = document.getElementById('catInput'); if(!inp) return; inp.value = txtR; cargarReferencia(); }, 350);
+      setTimeout(function(){ var inp = document.getElementById('catInput'); if(!inp) return; inp.value = txtR; refCatalogo = txtR; cargarReferencia(); }, 350);   /* v0.5.31 */
       return true;
     }
   }
@@ -7029,13 +7054,15 @@ function pintarTamPend(){
   var aqui = pend.filter(function(c){ return vistas.indexOf(c) !== -1; }), otras = pend.filter(function(c){ return vistas.indexOf(c) === -1; });
   if(!aqui.length && !otras.length){ box.hidden = true; box.innerHTML = ''; return; }
   var html = aqui.length ? '<p class="tp-cab">' + 'La referencia no indica el tamaño de las piedras: revisad o mantened cada uno.' + '</p>' : '';   /* v0.5.30 */
-  html += tpFilas(aqui).map(function(f){
-    var quien = f.ambas ? ' de las dos alianzas' : (f.n ? ' de la alianza ' + f.n : '');
-    return '<p><span>Falta confirmar el tamaño ' + esc(f.pieza + quien) + ' (ahora ' + esc(f.val) + ').</span> '
-      + '<button type="button" data-tprev="' + (f.ambas ? 'ambas' : f.slots[0]) + '" data-tpk="' + f.k + '">Revisar tamaño</button> '
-      + '<button type="button" data-tpok="' + f.slots.join(',') + '" data-tpk="' + f.k + '">Mantener ' + esc(f.val) + '</button></p>';
+  /* v0.5.31 · auditoría 15/12 (p. 5): cada botón lleva la descripción de su fila (al recorrerlos con el teclado o el lector,
+     «Mantener 0,010 ct» dice de qué piedra es) y las dos acciones van juntas */
+  html += tpFilas(aqui).map(function(f, i){
+    var quien = f.ambas ? ' de las dos alianzas' : (f.n ? ' de la alianza ' + f.n : ''), id = 'tpFila' + i;
+    return '<p><span id="' + id + '">Falta confirmar el tamaño ' + esc(f.pieza + quien) + ' (ahora ' + esc(f.val) + ').</span> <span class="tp-acc">'
+      + '<button type="button" data-tprev="' + (f.ambas ? 'ambas' : f.slots[0]) + '" data-tpk="' + f.k + '" aria-describedby="' + id + '">Revisar tamaño</button>'
+      + '<button type="button" data-tpok="' + f.slots.join(',') + '" data-tpk="' + f.k + '" aria-describedby="' + id + '">Mantener ' + esc(f.val) + '</button></span></p>';
   }).join('');
-  otras.forEach(function(c){ html += '<p><span>' + esc(tpFrase([c])) + '.</span> <button type="button" data-tprev="' + tpSlot(c) + '">Revisar alianza ' + tpNumero(c) + '</button></p>'; });
+  otras.forEach(function(c, i){ var id = 'tpOtra' + i; html += '<p><span id="' + id + '">' + esc(tpFrase([c])) + '.</span> <button type="button" data-tprev="' + tpSlot(c) + '" aria-describedby="' + id + '">Revisar alianza ' + tpNumero(c) + '</button></p>'; });
   box.innerHTML = html; box.hidden = false;
 }
 /* en el resumen, hasta resolverlo */
@@ -7105,7 +7132,7 @@ function parseRef(txt){
   s = s.slice(am[0].length);
   var m = s.match(/^(\(BI\)N?|[ABRN]{1,3})[-_]?([BDRNHELG]{1,2})(?=$|[-_])/);   /* v0.5.2 · también L y G */
   if(!m) return null;
-  var color = m[1], acabado = m[2];
+  var color = m[1], colorPedido = m[1], acabado = m[2];   /* v0.5.31 · la letra tal cual: en plata se lee «B», así se sabe si venía otra */
   s = s.slice(m[0].length);
   if(color.charAt(0) === "("){ plataTipo = "bi"; plataRodio = /N$/.test(color); color = "B"; if(!metal) metal = "Plata"; }
   else if(metal === "Plata"){ plataTipo = "base"; plataRodio = (color === "BN"); color = "B"; }
@@ -7115,7 +7142,7 @@ function parseRef(txt){
     s = s.slice(pm[0].length);
   }
   return { ancho:ancho, modelo:modelo, color:color, acabado:acabado, metal:metal, grosor:grosor, grosorCod:grosorCod,
-           confort:confort, plataTipo:plataTipo, plataRodio:plataRodio, piedras:piedras, resto:s.replace(/^[-_]+/, "") };
+           confort:confort, plataTipo:plataTipo, plataRodio:plataRodio, piedras:piedras, resto:s.replace(/^[-_]+/, ""), colorPedido:colorPedido };
 }
 /* Las piedras de una referencia, juntadas como las escribe engasteSuffix (diamantes primero, por boca). */
 function sufijoPiedrasRef(lista){
@@ -7174,7 +7201,11 @@ function refDiferencias(p, x, quien){
   if(p.confort === true && !x.confort) d.push("el interior confort no se hace con " + fmtMm(x.grosor) + " mm de grosor: quedaría plano" + quien);
   if(!esPlata(x) && x.color !== p.color) d.push("el color " + colorNombre(p.color).toLowerCase() + " no lo tiene este modelo: quedaría " + colorNombre(x.color).toLowerCase() + quien);
   if(x.acabado !== p.acabado) d.push("el acabado " + acab(p.acabado) + " no lo tiene este modelo: quedaría " + acab(x.acabado) + quien);
-  var sufP = sufijoPiedrasRef(p.piedras), sufX = engasteSuffix(x);
+  /* v0.5.31 · auditoría 15/12 (p. 4): una referencia de plata (AG) solo lleva B, BN o (BI); y un grupo de 0 piedras no es una cantidad */
+  if(esPlata(x) && p.metal === "Plata" && p.colorPedido && !/^(B|BN|\(BI\)N?)$/.test(p.colorPedido)) d.push("en plata no existe el color «" + p.colorPedido + "»: quedaría plata" + quien);
+  var cero = (p.piedras || []).filter(function(g){ return !(g.qty > 0); });
+  if(cero.length) d.push("la referencia trae " + (cero.length > 1 ? cero.length + " grupos" : "un grupo") + " de cero piedras: no " + (cero.length > 1 ? "se ponen" : "se pone") + quien);
+  var sufP = sufijoPiedrasRef((p.piedras || []).filter(function(g){ return g.qty > 0; })), sufX = engasteSuffix(x);
   if(sufP !== sufX) d.push("las piedras (" + (piedrasRefTxt(p.piedras) || "ninguna") + ") no se pueden poner así: quedarían " + (piedrasRefTxt(engGrupos(x)) || "sin piedras") + quien);
   return d;
 }
@@ -7192,6 +7223,38 @@ function sinTamanos(c){ return engTotal(c) > 0 && !tallasEngaste(c).length; }
 function sinTamanosCon(c, cambios){ return sinTamanos(Object.assign({}, c, cambios)); }
 /* (tamPendiente, por alianza y por grupo: más arriba, con tpLista) */
 var TXT_SIN_TAM = 'Con este grosor no hay tamaños de piedra disponibles. Elegid otro grosor o consultadlo en vuestra joyería.';
+/* v0.5.31 · auditoría 15/12 (p. 4): «el modelo 400 admite diamantes a partir de 0,85 mm de grosor» (lo dice la tabla de
+   tamaños de engaste: el tamaño más pequeño que cabe con ese ancho). La misma frase sale en el catálogo. */
+function piedrasDesdeTxt(x, piedras){
+  var anchoMm = parseFloat(x.ancho) / 10, tipos = (piedras || []).map(function(g){ return g.tipo; });
+  var nom = !tipos.length ? 'piedras' : (tipos.every(function(t){ return t === 'circ'; }) ? 'circonitas' : (tipos.every(function(t){ return t !== 'circ'; }) ? 'diamantes' : 'piedras'));
+  var sz = ENGASTES_SIZES.filter(function(s){ return anchoMm >= s.anchoMin; });
+  if(!sz.length) return 'el modelo ' + x.modelo + ' admite ' + nom + ' a partir de ' + String(Math.min.apply(null, ENGASTES_SIZES.map(function(s){ return s.anchoMin; }))).replace('.', ',') + ' mm de ancho';
+  return 'el modelo ' + x.modelo + ' admite ' + nom + ' a partir de ' + fmtMm(Math.min.apply(null, sz.map(function(s){ return s.grosorMin; }))) + ' mm de grosor';
+}
+/* v0.5.31 · auditoría 15/12 (p. 4): llegada desde el catálogo con una referencia (#ref=). Si no se puede abrir tal cual
+   (piedras con 0,70 mm, cambios que se cancelan, un modelo que no está…), queda un aviso FIJO arriba con «Volver al
+   catálogo». Antes era un aviso que se iba y el diseño de partida (el 601 de 4 mm) parecía el pedido. Al escribir una
+   referencia aquí, todo sigue como antes. */
+var refCatalogo = null;
+function avisoRefFijo(ref, motivo){
+  var box = document.getElementById('avisoRef'); if(!box) return;
+  if(!ref){ box.hidden = true; return; }
+  var t = document.getElementById('avisoRefTxt'), vo = document.getElementById('avisoRefVolver');
+  if(t) t.textContent = 'No hemos podido abrir el diseño de la referencia ' + ref + ' tal cual: ' + motivo + '. ' + "Lo que veis debajo es el diseño de partida, no el de la referencia.";
+  if(vo) vo.href = 'catalogo.html#ref=' + encodeURIComponent(ref);
+  box.hidden = false;
+  try{ box.scrollIntoView({ block:'start' }); }catch(e){}
+  try{ (vo || box).focus({ preventScroll:true }); }catch(e){}
+}
+function refFallo(motivo, toastTxt, ms){
+  if(refCatalogo){ var r = refCatalogo; refCatalogo = null; avisoRefFijo(r, motivo); return; }
+  if(toastTxt) toastCarrito(toastTxt, ms || 8000);
+}
+function refListo(){ if(refCatalogo){ refCatalogo = null; } avisoRefFijo(null); }
+/* las diferencias de «Antes de cargar», sin repetir la misma en las dos alianzas */
+function refMotivoTxt(lin){ var u = []; (lin || []).forEach(function(x){ var y = String(x).replace(/ \(alianza \d\)$/, ''); if(u.indexOf(y) === -1) u.push(y); }); return u.join('; '); }
+(function(){ var b = document.getElementById('avisoRefCerrar'); if(b) b.addEventListener('click', function(){ avisoRefFijo(null); var h = document.getElementById('tituloPagina'); if(h) try{ h.focus(); }catch(e){} }); })();
 function cargarReferencia(){
   var raw = document.getElementById("catInput").value;
   if(!raw || !raw.trim()){ return; }
@@ -7202,16 +7265,16 @@ function cargarReferencia(){
   if(/^\d{2,5}$/.test(soloNum)){
     if(MODELO_POR_NUM[soloNum]){
       objetivos().forEach(function(c){ c.modelo = soloNum; normalizar(c); });
-      irModo("cfg"); refrescar();
+      irModo("cfg"); refrescar(); refListo();
     } else if(soloNum.length >= 3){
-      toastCarrito("El modelo " + soloNum + " todavía no está en el configurador.", 6000);
+      refFallo("el modelo " + soloNum + " todavía no está en el configurador", "El modelo " + soloNum + " todavía no está en el configurador.", 6000);
     }
     return;
   }
   /* 2) Referencia completa o central */
   var p = parseRef(txt);
-  if(!p) return;
-  if(!MODELO_POR_NUM[p.modelo]){ toastCarrito("Esa referencia es del modelo " + p.modelo + ", que todavía no está en el configurador: no se ha cargado nada.", 7000); return; }
+  if(!p){ refFallo('no hemos podido leer la referencia'); return; }
+  if(!MODELO_POR_NUM[p.modelo]){ refFallo("el modelo " + p.modelo + " todavía no está en el configurador", "Esa referencia es del modelo " + p.modelo + ", que todavía no está en el configurador: no se ha cargado nada.", 7000); return; }
   var dest = objetivos();
   var donde = (estado.tipo === "pareja") ? (dest.length > 1 ? "Se carga en las dos alianzas de la pareja." : "Se carga solo en la alianza " + (estado.par === "a2" ? 2 : 1) + ": la otra no cambia.") : "";
   var sinBoca = (p.piedras || []).filter(function(x){ return !x.boca; });
@@ -7229,7 +7292,7 @@ function cargarReferencia(){
     });
   });
   paso.then(function(sigue){
-    if(!sigue) return;
+    if(!sigue){ refFallo('falta saber la boca de las piedras (redonda o cuadrada)'); return; }
     /* b) el metal: el de la referencia; si no lo dice, se queda el que hay. Solo se pregunta si la alianza es de plata y
        la referencia trae colores de oro: mantener la plata, cambiar a oro de 18 K o cancelar. */
     if(!p.metal && !/^BN?$/.test(p.color) && dest.some(esPlata)){
@@ -7239,7 +7302,7 @@ function cargarReferencia(){
     }
     return { metal:null };
   }).then(function(dec){
-    if(!dec) return;
+    if(!dec){ refFallo('falta decidir el metal'); return; }
     var metalSinRef = dec.metal;
     var lin = [], notas = [], notaIdx = [], sinTam = null;
     dest.forEach(function(c, i){
@@ -7253,10 +7316,11 @@ function cargarReferencia(){
     });
     /* c) 0,70 mm con piedras: no hay tamaño posible, así que no se carga (ni se sube el grosor ni se quita la piedra) */
     if(sinTam){
-      toastCarrito("La referencia lleva piedras y con " + fmtMm(sinTam.grosor) + " mm de grosor no hay tamaños de piedra disponibles: " + 'no se ha cargado nada. Elegid otro grosor o consultadlo en vuestra joyería.', 10000);
+      refFallo(piedrasDesdeTxt(sinTam, p.piedras), "La referencia lleva piedras y con " + fmtMm(sinTam.grosor) + " mm de grosor no hay tamaños de piedra disponibles: " + 'no se ha cargado nada. Elegid otro grosor o consultadlo en vuestra joyería.', 10000);   /* v0.5.31 */
       return;
     }
     function aplicar(quitarNota){
+      refListo();   /* v0.5.31 */
       dest.forEach(function(c, i){
         refAplicar(c, p, metalSinRef);
         if(quitarNota && notaIdx.indexOf(i) !== -1) c.engasteTxt = "";   /* solo la de las alianzas cuyas piedras cambian */
@@ -7284,7 +7348,7 @@ function cargarReferencia(){
     preguntar({ titulo:"Antes de cargar", texto:texto,
       opciones: notas.length ? [{ id:"quitar", txt:"Cargar y quitar la nota", pri:true }, { id:"mantener", txt:"Cargar y mantener la nota" }]
                              : [{ id:"si", txt:"Cargar así", pri:true }] })
-      .then(function(r){ if(r) aplicar(r === "quitar"); });
+      .then(function(r){ if(r) aplicar(r === "quitar"); else refFallo(lin.length ? refMotivoTxt(lin) : 'la nota de «Detalles del engaste» era para las piedras de antes'); });
   });
 }
 
@@ -7387,6 +7451,11 @@ document.addEventListener('click', function(ev){   /* v0.5.30 · tamaño pendien
   var anillos = String(b.getAttribute('data-tpok') || '').split(',').map(function(s){ return (s === 'a1' || s === 'a2') ? estado[s] : null; }).filter(Boolean);
   var hecho = tpConfirmar(anillos, k || null); refrescar();
   if(hecho.length) toastCarrito(tpConfirmadoTxt(hecho), 6000);
+  /* v0.5.31 · auditoría 15/12 (p. 5): el foco vuelve a la fila pendiente siguiente («Revisar tamaño»); si ya no queda
+     ninguna, al selector de la piedra que se acaba de mantener */
+  var sig = document.querySelector('#engTamPend:not([hidden]) [data-tprev]');
+  var foco = sig || tpSelector(k) || document.getElementById('tituloPagina');
+  if(foco && foco.focus) try{ foco.focus(); }catch(e){}
 });
 document.getElementById("guardarCliente").addEventListener("input", function(){ var e=document.getElementById('guardarErr'); if(e){ e.hidden=true; } this.removeAttribute('aria-invalid'); });   /* v0.5.28 */
 document.getElementById("engTxt").addEventListener("input", function(e){ setEngTxt(e.target.value); });
@@ -8847,7 +8916,7 @@ window.SyccoroGuiado = (function(){
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Configurador particular v0.5.30"};
+  var OP = {"pagina": "Configurador particular v0.5.31"};
   var T = {"tit": "Ayudadnos a mejorar", "sub": "Contadnos qué no funciona o qué os gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejoraríais, retocaríais o añadiríais?", "phErr": "Qué estabais haciendo y qué ha ocurrido", "phSug": "Vuestra idea, con el detalle que queráis", "correo": "Vuestro correo, para poder contestaros", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escribidnos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribid al menos unas palabras.", "correoMal": "Revisad el correo: lo necesitamos para contestaros.", "muchos": "Ya nos habéis escrito varias veces seguidas: esperad unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';

@@ -18,7 +18,13 @@
 <meta property="og:url" content="https://syccorojoyeros.github.io/syccoro-web/catalogo.html">
 <meta name="twitter:card" content="summary_large_image">
 <!-- ============================================================
-   CATÁLOGO PÚBLICO · catalogo.html · v0.1.19
+   CATÁLOGO PÚBLICO · catalogo.html · v0.1.20
+   v0.1.20 (15/12): AUDITORÍA DEL 15/12 (p. 4). «Abrir este diseño» solo cuando el configurador lo puede abrir TAL CUAL:
+   además de ancho, color y acabado se miran el grosor, el interior, el metal y las piedras, con las reglas del
+   configurador copiadas tal cual (normalizarRef y lo que usa). 18K-P70-30-400A-B-1PR → «El modelo 400 admite diamantes a
+   partir de 0,85 mm de grosor. Revisad las opciones disponibles.» y «Ver modelo 400». Igual con K85 (confort), P99, 0PR,
+   la plata con otro color y las piedras sin boca. La vuelta desde el configurador (#ref=) enseña la referencia con su
+   explicación.
    v0.1.19 (14/12 noche): AUDITORÍA DEL 14/12 POR LA NOCHE (p. 4). La referencia se lee con el mismo lector que los
    configuradores y se mira si el modelo admite ese ancho, color y acabado: válida → «Abrir este diseño»; modelo
    reconocido con algo que no encaja → «Hemos encontrado el modelo 400…» y «Ver modelo 400»; nada → «Comprobad la
@@ -729,7 +735,7 @@ function parseRef(txt){
   s = s.slice(am[0].length);
   var m = s.match(/^(\(BI\)N?|[ABRN]{1,3})[-_]?([BDRNHELG]{1,2})(?=$|[-_])/);   /* v0.5.2 · también L y G */
   if(!m) return null;
-  var color = m[1], acabado = m[2];
+  var color = m[1], colorPedido = m[1], acabado = m[2];   /* v0.5.31 · la letra tal cual: en plata se lee «B», así se sabe si venía otra */
   s = s.slice(m[0].length);
   if(color.charAt(0) === "("){ plataTipo = "bi"; plataRodio = /N$/.test(color); color = "B"; if(!metal) metal = "Plata"; }
   else if(metal === "Plata"){ plataTipo = "base"; plataRodio = (color === "BN"); color = "B"; }
@@ -739,7 +745,7 @@ function parseRef(txt){
     s = s.slice(pm[0].length);
   }
   return { ancho:ancho, modelo:modelo, color:color, acabado:acabado, metal:metal, grosor:grosor, grosorCod:grosorCod,
-           confort:confort, plataTipo:plataTipo, plataRodio:plataRodio, piedras:piedras, resto:s.replace(/^[-_]+/, "") };
+           confort:confort, plataTipo:plataTipo, plataRodio:plataRodio, piedras:piedras, resto:s.replace(/^[-_]+/, ""), colorPedido:colorPedido };
 }
 var ANCHO_HABITUAL_MAX = 60, ANCHO_MAX_ORO = 100, ANCHO_MAX_PLATA = 80;
 var ANCHOS_SIN_FOTO = { "590":["40","45"], "592":["35"], "597":["35"] };
@@ -774,6 +780,214 @@ function acabadosModelo(modeloNum){
   }
   return x;
 }
+/* ====== v0.1.20 · REGLAS DE LA REFERENCIA (auditoría del 15/12, p. 4) ======
+   Antes de ofrecer «Abrir este diseño», el catálogo aplica la referencia a una alianza de partida con LAS MISMAS reglas que
+   el configurador al cargarla: grosor, interior, metal y piedras, además de ancho, color y acabado. Lo que sigue va COPIADO
+   TAL CUAL del configurador particular 0.5.31 (normalizarRef y lo que usa); esPlata, parseRef, grosorDesdeCode y
+   acabadosModelo ya estaban arriba, iguales. La prueba t92 comprueba que las copias son iguales en el catálogo y en los dos
+   configuradores y que, con muchas referencias, el catálogo y el configurador dicen lo mismo. Si se cambia una regla en el
+   configurador, hay que copiarla aquí (la prueba avisa). */
+MODELOS.forEach(function(m){ m.mc = m.familia.toLowerCase().indexOf("media caña")!==-1; });   /* como en el configurador */
+const GROSORES_STD = [0.70,0.85,1.00,1.15,1.30,1.40,1.50,1.80,2.00];   /* v0.5.0 · 2,00: el alto máximo, como en el visor 3D */
+const CONFORT_MIN = 1.15;          /* el interior confort se ofrece a partir de 1,15 mm */
+const ENGASTES_SIZES = [
+  {ct:"0.010", disp:"0,010 ct · 1,30 mm", grosorMin:0.85, anchoMin:2.0},
+  {ct:"0.015", disp:"0,015 ct · 1,50 mm", grosorMin:1.00, anchoMin:2.0},
+  {ct:"0.020", disp:"0,020 ct · 1,70 mm", grosorMin:1.00, anchoMin:2.5},
+  {ct:"0.025", disp:"0,025 ct · 1,80 mm", grosorMin:1.30, anchoMin:3.0},
+  {ct:"0.030", disp:"0,030 ct · 2,00 mm", grosorMin:1.50, anchoMin:3.5},
+  {ct:"0.040", disp:"0,040 ct · 2,20 mm", grosorMin:1.50, anchoMin:3.5},
+  {ct:"0.060", disp:"0,060 ct · 2,60 mm", grosorMin:1.80, anchoMin:4.0}
+];
+var BASE_MEDIA_CANA = ["351","352","360","362","191"];   /* v0.5.3 · 191: base media caña en REF_PERFIL (peso). 10/12: su nombre pasa a «Plano con bordes redondos» (Alianza Arte); el peso no cambia */
+var MODELOS_LISOS = ["400","330","040"];
+var ENG_MAS_MAX = 6;
+function anchoNum(cod){ var n=parseInt(cod,10); return isFinite(n) ? n : NaN; }
+function anchosModelo(c){
+  var info=IMG[c.modelo]; if(!info) return ["40"];
+  var tope = esPlata(c) ? ANCHO_MAX_PLATA : ANCHO_MAX_ORO, out=info.a.concat(ANCHOS_SIN_FOTO[c.modelo]||[]), v;
+  for(v=ANCHO_HABITUAL_MAX+5; v<=tope; v+=5) out.push(String(v));
+  out = out.filter(function(a,i){ return out.indexOf(a)===i; });
+  out.sort(function(p,q){ return anchoNum(p)-anchoNum(q); });
+  return out;
+}
+function anchoCercano(lista, pedido, defecto){
+  var n=anchoNum(pedido); if(!isFinite(n) || !lista.length) return defecto;
+  return lista.slice().sort(function(p,q){ return Math.abs(anchoNum(p)-n)-Math.abs(anchoNum(q)-n) || anchoNum(p)-anchoNum(q); })[0];
+}
+function grosorCode(v){
+  var map={'0.7':'70','0.85':'85','1':'10','1.15':'115','1.2':'12','1.3':'13','1.4':'14','1.5':'15','1.6':'16','1.8':'18','2':'20'};
+  var k=String(parseFloat(v));
+  if(map[k])return map[k];
+  var n=Math.round(v*100), ns=String(n);
+  if(ns.length===3&&ns[2]==='0')return ns.slice(0,2);
+  return ns;
+}
+function fmtMm(v){ return Number(v).toFixed(2).replace('.',','); }
+function esMediaCana(modeloNum){ var m=MODELO_POR_NUM[modeloNum]; return m ? !!m.mc : false; }
+function esLisa(modeloNum){ return MODELOS_LISOS.indexOf(String(modeloNum))!==-1; }
+function esBaseMediaCana(modeloNum){ return esMediaCana(modeloNum) || BASE_MEDIA_CANA.indexOf(String(modeloNum))!==-1; }
+function grosoresDisponibles(c){
+  if(esPlata(c)) return [1.0, 1.5, 1.8];   /* plata: solo estos altos */
+  var mcBase=esBaseMediaCana(c.modelo);   /* v0.4.18 · también los de base media caña (351, 352, 360, 362) */
+  var anchoMm=parseFloat(c.ancho)/10;
+  return GROSORES_STD.filter(function(g){
+    if(g===0.70 && !(esLisa(c.modelo) && anchoMm<=3)) return false;   /* v0.5.1 · 0,70: solo las lisas, hasta 3,0 mm de ancho */
+    /* 0,85 · regla del taller: en media caña, hasta 4,5 mm de ancho incluido; de 5,0 mm en
+       adelante el alto mínimo es 1,00 mm */
+    if(g===0.85 && mcBase && anchoMm>=5) return false;
+    return true;
+  });
+}
+function tallasEngaste(c){
+  var anchoMm = parseFloat(c.ancho)/10;
+  return ENGASTES_SIZES.filter(function(s){ return c.grosor>=s.grosorMin && anchoMm>=s.anchoMin; });
+}
+function engExtraLista(c){
+  var out=[];
+  ((c && Array.isArray(c.engExtra)) ? c.engExtra : []).forEach(function(x){
+    if(!x || typeof x!=='object' || out.length>=ENG_MAS_MAX) return;
+    var q=Math.floor(+x.qty);
+    if(!(q>=1)) return;
+    out.push({tipo:(x.tipo==='circ'?'circ':'diam'), size:String(x.size==null?'':x.size), qty:Math.min(30,q), boca:(x.boca==='C'?'C':'R')});
+  });
+  return out;
+}
+function engGrupos(c){
+  var out=[];
+  if(c.diamQty>0) out.push({tipo:'diam', size:c.diamSize, qty:+c.diamQty, boca:c.diamBoca, extra:false});
+  if(c.circQty>0) out.push({tipo:'circ', size:c.circSize, qty:+c.circQty, boca:c.circBoca, extra:false});
+  engExtraLista(c).forEach(function(x){ out.push({tipo:x.tipo, size:x.size, qty:x.qty, boca:x.boca, extra:true}); });
+  return out;
+}
+function engTotal(c){ return engGrupos(c).reduce(function(s,g){ return s+g.qty; },0); }
+function engExtraNormalizar(c, sz){
+  c.engExtra = engExtraLista(c).map(function(x){
+    if(sz.indexOf(x.size)===-1) x.size = sz[0] || "0.010";
+    return x;
+  });
+}
+function normalizarRef(c){
+  var info = IMG[c.modelo];
+  if(info){
+    if(info.c.indexOf(c.color)===-1)   c.color   = info.d[1];
+    /* v0.5.1 · vale lo que se fabrica, tenga foto o no; un ancho que no es del modelo (o del metal) pasa al más cercano */
+    var anchosOk = anchosModelo(c);
+    if(anchosOk.indexOf(c.ancho)===-1) c.ancho = anchoCercano(anchosOk, c.ancho, info.d[0]);
+    if(acabadosModelo(c.modelo).indexOf(c.acabado)===-1) c.acabado = info.d[2];
+  }
+  if(esPlata(c)) c.grosorOtro=false;   /* plata no admite alto manual */
+  var disp=grosoresDisponibles(c);
+  if(!c.grosorOtro && disp.indexOf(c.grosor)===-1){
+    c.grosor = disp.indexOf(1.00)!==-1 ? 1.00 : disp[0];
+  }
+  if(c.grosor < CONFORT_MIN) c.confort=false;
+  var sz = tallasEngaste(c).map(function(s){ return s.ct; });
+  if(sz.indexOf(c.diamSize)===-1) c.diamSize = sz[0] || "0.010";
+  if(sz.indexOf(c.circSize)===-1) c.circSize = sz[0] || "0.010";
+  /* Distribución del engaste: UNA para toda la alianza (v0.4.8). Los diseños
+     guardados antes traían una por tipo de piedra: se toma la que hubiera. */
+  if(!c.engDist && (c.diamDist || c.circDist)) c.engDist = c.diamDist || c.circDist;
+  /* v0.4.17 · piedras adicionales y variante del grabado: se sanean igual que lo demás */
+  engExtraNormalizar(c, sz);
+}
+function grosorPrefijo(c){ return (c.confort && c.grosor>=CONFORT_MIN) ? 'K' : 'P'; }
+function engasteSuffix(c){
+  /* v0.4.17 · suma las piedras del mismo tipo y boca, diamantes primero (el tamaño nunca ha
+     ido en la referencia): IGUAL que la calculadora del taller. Sin piedras adicionales da
+     exactamente lo de siempre. */
+  var agg={}, ord=[];
+  function add(k, q){ if(!(q>0)) return; if(agg[k]==null){ agg[k]=0; ord.push(k); } agg[k]+=q; }
+  var ex=engExtraLista(c);
+  if(c.diamQty>0) add('P'+c.diamBoca, +c.diamQty);
+  ex.forEach(function(x){ if(x.tipo!=='circ') add('P'+x.boca, x.qty); });
+  if(c.circQty>0) add('Z'+c.circBoca, +c.circQty);
+  ex.forEach(function(x){ if(x.tipo==='circ') add('Z'+x.boca, x.qty); });
+  return ord.map(function(k){ return agg[k]+k; }).join('-');
+}
+function refCompleta(c){
+  var gp = grosorPrefijo(c) + grosorCode(c.grosor);
+  var eng = engasteSuffix(c);
+  if(esPlata(c)){
+    var marca = (c.plataTipo==='bi') ? '(BI)' : 'B';
+    if(c.plataRodio) marca += 'N';
+    var baseP = 'AG-' + gp + '-' + c.ancho + '-' + c.modelo + marca + '-' + c.acabado;
+    return eng ? baseP + '-' + eng : baseP;
+  }
+  var base = c.metal + '-' + gp + '-' + c.ancho + '-' + c.modelo + c.color + '-' + c.acabado;
+  return eng ? base + '-' + eng : base;
+}
+function refAplicar(c, p, metalSinRef){
+  c.modelo = p.modelo; c.acabado = p.acabado; c.ancho = p.ancho;
+  var colorPlata = /^BN?$/.test(p.color);
+  if(p.metal){
+    c.metal = p.metal;
+    if(p.metal === "Plata"){ c.plataTipo = p.plataTipo || "base"; c.plataRodio = !!p.plataRodio; }
+    else c.color = p.color;
+  } else if(esPlata(c)){
+    if(metalSinRef === "oro"){ c.metal = "18K"; c.color = p.color; }
+    else if(colorPlata){ c.plataTipo = "base"; c.plataRodio = (p.color === "BN"); }
+  } else {
+    c.color = p.color;
+  }
+  if(p.grosor != null) c.grosor = p.grosor;
+  if(p.confort != null) c.confort = p.confort;
+  c.diamQty = 0; c.circQty = 0; c.engExtra = []; c.engDist = ""; c.diamDist = ""; c.circDist = ""; delete c.engSep;
+  var sz = tallasEngaste(c).map(function(t){ return t.ct; }), hayD = false, hayZ = false;
+  (p.piedras || []).forEach(function(x){
+    var boca = x.boca || "R";
+    if(x.tipo === "diam" && !hayD){ c.diamQty = x.qty; c.diamBoca = boca; hayD = true; }
+    else if(x.tipo === "circ" && !hayZ){ c.circQty = x.qty; c.circBoca = boca; hayZ = true; }
+    else c.engExtra.push({ tipo:x.tipo, size:(sz[0] || "0.010"), qty:x.qty, boca:boca });
+  });
+  normalizar(c);
+}
+function sinTamanos(c){ return engTotal(c) > 0 && !tallasEngaste(c).length; }
+function sufijoPiedrasRef(lista){
+  var agg = {}, ord = [];
+  ["diam", "circ"].forEach(function(t){
+    (lista || []).forEach(function(x){
+      if(x.tipo !== t) return;
+      var k = (t === "circ" ? "Z" : "P") + (x.boca || "");
+      if(agg[k] == null){ agg[k] = 0; ord.push(k); }
+      agg[k] += x.qty;
+    });
+  });
+  return ord.map(function(k){ return agg[k] + k; }).join("-");
+}
+function piedrasDesdeTxt(x, piedras){
+  var anchoMm = parseFloat(x.ancho) / 10, tipos = (piedras || []).map(function(g){ return g.tipo; });
+  var nom = !tipos.length ? 'piedras' : (tipos.every(function(t){ return t === 'circ'; }) ? 'circonitas' : (tipos.every(function(t){ return t !== 'circ'; }) ? 'diamantes' : 'piedras'));
+  var sz = ENGASTES_SIZES.filter(function(s){ return anchoMm >= s.anchoMin; });
+  if(!sz.length) return 'el modelo ' + x.modelo + ' admite ' + nom + ' a partir de ' + String(Math.min.apply(null, ENGASTES_SIZES.map(function(s){ return s.anchoMin; }))).replace('.', ',') + ' mm de ancho';
+  return 'el modelo ' + x.modelo + ' admite ' + nom + ' a partir de ' + fmtMm(Math.min.apply(null, sz.map(function(s){ return s.grosorMin; }))) + ' mm de grosor';
+}
+/* lo demás de normalizar (grabado, distribución…) no toca a la referencia */
+function normalizar(c){ normalizarRef(c); }
+function listaY(a){ return a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : (a[0] || ''); }
+function anchoMmTxt(cod){ var n = parseInt(cod, 10); return isFinite(n) ? (n / 10).toFixed(1).replace('.', ',') : String(cod); }
+/* ¿se puede abrir TAL CUAL? Lo que cambiaría al cargarla en el configurador, en palabras (vacío = tal cual). La alianza de
+   partida es la del configurador; lo que la referencia no dice (el metal) se queda como en ella. */
+function refMotivos(p){
+  var x = { modelo:"601", color:"A", acabado:"B", ancho:"40", metal:"18K", grosor:1.00, grosorOtro:false, confort:false,
+            diamQty:0, diamBoca:"R", diamSize:"0.010", diamDist:"", circQty:0, circBoca:"R", circSize:"0.010", circDist:"", engDist:"",
+            engExtra:[], plataTipo:"base", plataRodio:false };
+  refAplicar(x, p, null);
+  var m = [], plata = esPlata(x), piedras = p.piedras || [];
+  var cero = piedras.filter(function(g){ return !(g.qty > 0); }), sinBoca = piedras.filter(function(g){ return g.qty > 0 && !g.boca; });
+  if(p.grosor != null && Math.abs(x.grosor - p.grosor) > 0.001){
+    if(p.grosor > 2.0001) m.push('El grosor «' + (p.confort ? 'K' : 'P') + p.grosorCod + '» no existe: como mucho, 2,00 mm.');
+    else m.push('El grosor de ' + fmtMm(p.grosor) + ' mm no se hace ' + (plata ? 'en plata' : 'en el modelo ' + x.modelo + ' con ' + anchoMmTxt(x.ancho) + ' mm de ancho')
+      + ': se hace en ' + listaY(grosoresDisponibles(x).map(fmtMm)) + ' mm.');
+  }
+  if(p.confort === true && !x.confort) m.push('El interior confort se hace a partir de ' + fmtMm(CONFORT_MIN) + ' mm de grosor.');
+  if(plata && p.metal === 'Plata' && p.colorPedido && !/^(B|BN|\(BI\)N?)$/.test(p.colorPedido)) m.push('En plata no existe el color «' + p.colorPedido + '».');
+  if(cero.length) m.push('La referencia trae ' + (cero.length > 1 ? 'grupos' : 'un grupo') + ' de cero piedras («' + cero.map(function(g){ return '0' + (g.tipo === 'circ' ? 'Z' : 'P') + (g.boca || ''); }).join(', ') + '»).');
+  if(sinBoca.length) m.push('Falta la boca de las piedras («' + sinBoca.map(function(g){ return g.qty + (g.tipo === 'circ' ? 'Z' : 'P'); }).join(', ') + '»): R (redonda) o C (cuadrada).');
+  else if(!cero.length && sufijoPiedrasRef(piedras) !== engasteSuffix(x)) m.push('Las piedras no se pueden poner así.');
+  if(!m.length && sinTamanos(x)){ var f = piedrasDesdeTxt(x, piedras); m.push(f.charAt(0).toUpperCase() + f.slice(1) + '.'); }
+  return m;
+}
 var FALLO_TXT = { ancho:'el ancho', color:'el color', acabado:'el acabado', resto:'el final de la referencia', lectura:'la referencia' };
 function refDeBusqueda(raw){
   var s = String(raw || '').toUpperCase().replace(/\s+/g, '');
@@ -787,7 +1001,8 @@ function refDeBusqueda(raw){
     if(!plata && (info.c || []).indexOf(p.color) === -1) fallos.push('color');
     if(acabadosModelo(p.modelo).indexOf(p.acabado) === -1) fallos.push('acabado');
     if(p.resto) fallos.push('resto');
-    return { modelo:p.modelo, ok:!fallos.length, fallos:fallos, mm:(+p.ancho / 10).toLocaleString('es-ES'), ref:s };
+    var motivos = fallos.length ? [] : refMotivos(p);   /* v0.1.20 · y que se pueda abrir tal cual */
+    return { modelo:p.modelo, ok:!fallos.length && !motivos.length, fallos:fallos, motivos:motivos, mm:(+p.ancho / 10).toLocaleString('es-ES'), ref:s };
   }
   var m = s.match(/^(?:(?:18K|9K|AG)[-_]?)?(?:[PK]\d{2,3}[-_])?(\d{2,3})[-_]?(\d{3,5})/);
   if(m && MODELO_POR_NUM[m[2]]) return { modelo:m[2], ok:false, fallos:['lectura'], ref:s };
@@ -832,6 +1047,9 @@ function pintar(){
     if(rd.ok){
       pr.textContent='Es una referencia del modelo '+rd.modelo+'. La tarjeta abre el modelo; para abrir el diseño tal cual, con su ancho, colores y acabado:';
       ab=document.createElement('a'); ab.className='ref-abrir-btn'; ab.href=base+'#ref='+encodeURIComponent(rd.ref); ab.textContent='Abrir este diseño de '+rd.mm+' mm';
+    } else if(rd.modelo && rd.motivos && rd.motivos.length){   /* v0.1.20 · el modelo está, pero el diseño no se puede abrir tal cual */
+      pr.textContent=rd.motivos.join(' ')+' Revisad las opciones disponibles.';
+      ab=document.createElement('a'); ab.className='ref-abrir-btn'; ab.href=base+'#modelo='+rd.modelo; ab.textContent='Ver modelo '+rd.modelo;
     } else if(rd.modelo){
       var qu=rd.fallos.map(function(f){ return FALLO_TXT[f]; });
       pr.textContent='Hemos encontrado el modelo '+rd.modelo+'. Revisad '+(qu.length>1 ? qu.slice(0,-1).join(', ')+' y '+qu[qu.length-1] : qu[0])+' o consultad sus opciones.';
@@ -853,6 +1071,17 @@ document.getElementById('q').addEventListener('input', pintar);
    catálogo con una sola pieza parece averiado. Si el número no existe, no
    pasa nada: el catálogo se abre entero, como siempre. */
 function verModeloDelAncla(){
+  /* v0.1.20 · vuelta desde el configurador («Volver al catálogo», #ref=…): la referencia en el buscador, con su explicación */
+  var r = (location.hash || '').match(/[#&]ref=([^&]{4,90})/);
+  if(r){
+    var t = ''; try{ t = decodeURIComponent(r[1]); }catch(e){ t = ''; }
+    if(t){
+      limpiarFiltros(); document.getElementById('q').value = t; pintar();
+      var av = document.getElementById('avisoModelo'); if(av) av.hidden = true;
+      var bx = document.querySelector('.ref-abrir'); if(bx) try{ bx.scrollIntoView({ block:'center' }); }catch(e){}
+      return;
+    }
+  }
   var m = (location.hash || '').match(/modelo=([A-Za-z]?\d{3})/);
   var aviso = document.getElementById('avisoModelo');
   if(!m || !MODELO_POR_NUM[m[1]]){ if(aviso) aviso.hidden = true; return; }
@@ -957,7 +1186,7 @@ verModeloDelAncla();   /* v0.1.5 · después del primer pintado */
    (Biblioteca) carga sus dos scripts solo al enviar. Anti-abuso: campo trampa y como mucho 3 envíos cada 10 minutos. */
 (function(){
   "use strict";
-  var OP = {"pagina": "Catálogo v0.1.17"};
+  var OP = {"pagina": "Catálogo v0.1.20"};
   var T = {"tit": "Ayudadnos a mejorar", "sub": "Contadnos qué no funciona o qué os gustaría encontrar en la web. Lo leemos todo personalmente.", "labErr": "¿Qué ha pasado?", "labSug": "¿Qué mejoraríais, retocaríais o añadiríais?", "phErr": "Qué estabais haciendo y qué ha ocurrido", "phSug": "Vuestra idea, con el detalle que queráis", "correo": "Vuestro correo, para poder contestaros", "notaErr": "Con el aviso se envían también la página, su versión, el navegador y el tamaño de la pantalla, para poder reproducirlo.", "ok": "Gracias. Nos llega a alianzas@syccoro.es y lo revisamos personalmente.", "mal": "No se ha podido enviar. Escribidnos a alianzas@syccoro.es y lo vemos igual.", "falta": "Escribid al menos unas palabras.", "correoMal": "Revisad el correo: lo necesitamos para contestaros.", "muchos": "Ya nos habéis escrito varias veces seguidas: esperad unos minutos, por favor."};
   var CFG = { apiKey: "AIzaSyDakUsgbwpp-ZCBKy9J8YmUvgo5rQFSWa4", authDomain: "syccoro-web.firebaseapp.com", projectId: "syccoro-web", storageBucket: "syccoro-web.firebasestorage.app", messagingSenderId: "548259273508", appId: "1:548259273508:web:3076eee1fe220a73dc31b1" };
   var LIM_KEY = 'syccoro_opinion_envios';
